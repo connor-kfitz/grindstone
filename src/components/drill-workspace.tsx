@@ -1,15 +1,22 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import type { KeyboardEvent } from "react";
 
+import { Button } from "@/components/ui/button";
+import { SegmentedRadioGroup } from "@/components/ui/segmented-radio-group";
+import { TextAreaField } from "@/components/ui/text-area-field";
 import { useDrillRunner } from "@/hooks/use-drill-runner";
 import { formatCall, insertIndent, resultSummary } from "@/lib/helpers";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
+import type { RadioOption } from "@/types/ui.types";
 
-const languageLabels: Record<DrillLanguageId, string> = { python: "Python", typescript: "TypeScript" }
+const languageOptions: RadioOption<DrillLanguageId>[] = [
+  { value: "python", label: "Python" },
+  { value: "typescript", label: "TypeScript" }
+];
 
 const indents: Record<DrillLanguageId, string> = { python: "    ", typescript: "  " }
 
@@ -24,7 +31,6 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
   const [code, setCode] = useState(() => starterCode(drill));
   const { state, run } = useDrillRunner(drill);
   const busy = state.status === "loading" || state.status === "running";
-  const codeId = useId();
   const escapedRef = useRef(false);
 
   function handleCodeKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -39,44 +45,35 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
     requestAnimationFrame(() => textarea.setSelectionRange(cursor, cursor));
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <fieldset className="flex gap-4">
-        <legend className="sr-only">Language</legend>
-        {(Object.keys(languageLabels) as DrillLanguageId[]).map((option) => (
-          <label key={option} className="flex items-center gap-2">
-            <input type="radio" name="language" value={option} checked={language === option} onChange={() => setLanguage(option)}/>
-            {languageLabels[option]}
-          </label>
-        ))}
-      </fieldset>
+  const statusTone = state.status === "done"
+    ? state.result.passed ? "text-pass" : "text-fail"
+    : state.status === "error" ? "text-fail" : "text-muted";
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={codeId} className="text-sm font-medium">Code</label>
-        <textarea
-          id={codeId}
-          aria-describedby={`${codeId}-hint`}
-          className="min-h-64 rounded border border-neutral-300 p-3 font-mono text-sm"
-          spellCheck={false}
-          value={code[language]}
-          onChange={(event) => setCode({ ...code, [language]: event.target.value })}
-          onKeyDown={handleCodeKeyDown}
-        />
-        <p id={`${codeId}-hint`} className="text-xs text-neutral-600">Tab indents. Press Esc, then Tab, to leave the code box.</p>
-      </div>
+  return (
+    <div className="flex flex-col gap-5">
+      <SegmentedRadioGroup label="Language" options={languageOptions} value={language} onChange={setLanguage}/>
+
+      <TextAreaField
+        label="Code"
+        description="Tab indents. Press Esc, then Tab, to leave the code box."
+        monospace
+        value={code[language]}
+        onChange={(value) => setCode({ ...code, [language]: value })}
+        textAreaProps={{ spellCheck: false, onKeyDown: handleCodeKeyDown }}
+      />
 
       <div className="flex gap-2">
-        <button type="button" className="rounded bg-neutral-900 px-4 py-2 text-white disabled:opacity-50" disabled={busy} onClick={() => run(language, code[language])}>
+        <Button variant="primary" isDisabled={busy} onPress={() => run(language, code[language])}>
           Run tests
-        </button>
-        <button type="button" className="rounded border border-neutral-300 px-4 py-2" onClick={() => setCode({ ...code, [language]: starterCode(drill)[language] })}>
+        </Button>
+        <Button onPress={() => setCode({ ...code, [language]: starterCode(drill)[language] })}>
           Reset code
-        </button>
+        </Button>
       </div>
 
-      <section aria-labelledby="results-heading" className="flex flex-col gap-2">
-        <h2 id="results-heading" className="text-lg font-semibold">Results</h2>
-        <p role="status">
+      <section aria-labelledby="results-heading" className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+        <h2 id="results-heading" className="text-xs font-medium uppercase tracking-wider text-muted">Results</h2>
+        <p role="status" className={`font-mono text-sm ${statusTone}`}>
           {(state.status === "idle" || state.status === "loading" || state.status === "running") && statusMessages[state.status]}
           {state.status === "error" && state.message}
           {state.status === "done" && resultSummary(state.result)}
@@ -84,10 +81,16 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
         {state.status === "done" && (
           <ul className="flex flex-col gap-1 font-mono text-sm">
             {state.result.outcomes.map((outcome, index) => (
-              <li key={index} className={outcome.passed ? "text-green-700" : "text-red-700"}>
-                {outcome.passed ? "Pass" : "Fail"}: {formatCall(drill.languages[state.result.language].functionName, outcome.args)}
-                {" "}expected {JSON.stringify(outcome.expected)}
-                {outcome.error ? `, error: ${outcome.error}` : `, got ${JSON.stringify(outcome.actual ?? null)}`}
+              <li
+                key={index}
+                className={`border-l-2 py-1 pl-3 ${outcome.passed ? "border-pass text-foreground" : "border-fail bg-fail/5 text-foreground"}`}
+              >
+                <span className={outcome.passed ? "text-pass" : "text-fail"}>{outcome.passed ? "Pass" : "Fail"}</span>
+                : {formatCall(drill.languages[state.result.language].functionName, outcome.args)}
+                <span className="text-muted">
+                  {" "}expected {JSON.stringify(outcome.expected)}
+                  {outcome.error ? `, error: ${outcome.error}` : `, got ${JSON.stringify(outcome.actual ?? null)}`}
+                </span>
               </li>
             ))}
           </ul>

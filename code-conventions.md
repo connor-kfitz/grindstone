@@ -20,6 +20,7 @@ fails if a rule in the table isn't switched on.
 | No `console.log` in `src/` | `no-console` |
 | No blanket `eslint-disable` | `@eslint-community/eslint-comments/no-unlimited-disable` |
 | No `fetch` in `useEffect`: use a Server Component or a hook in `src/hooks/` | `no-restricted-syntax` |
+| No raw `<button>`, `<input>`, `<select>` or `<textarea>` outside `src/components/ui/`: use the React Aria wrappers there | `grindstone/ui-primitives` |
 
 ## Judgment calls lint can't check
 
@@ -32,3 +33,6 @@ fails if a rule in the table isn't switched on.
 - Pure helpers (formatting, labels, slugs, parsing) go in `src/lib/helpers.ts`. A helper
   returns data; the component wraps it in markup.
 - Code that does IO gets its own module under `src/lib/`.
+- UI controls are React Aria Components wrapped once in `src/components/ui/`, styled with
+  the theme tokens in `src/app/globals.css` (`bg-surface`, `text-muted`, `text-accent`, …)
+  rather than raw Tailwind palette colors. Need a new control? Add a wrapper there first.

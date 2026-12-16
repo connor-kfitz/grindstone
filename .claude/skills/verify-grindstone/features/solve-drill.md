@@ -32,11 +32,12 @@ reference solutions from `drills/for-loop-range.json`.
 - **Tab indents.** `pnpm verify --grep drill-tab-indents` clears the Code textbox, presses
   Tab and types `x`, and expects the value `    x` with focus still in the box. Then it
   presses Escape and Tab and expects the "Run tests" button to be focused.
-- **Fail.** `pnpm verify --grep drill-run-fail` checks the TypeScript radio, clicks
+- **Fail.** `pnpm verify --grep drill-run-fail` clicks "TypeScript" in the Language
+  radiogroup, expects the TypeScript radio to be checked, clicks
   "Run tests" and expects the status "1 of 3 tests passed" and a row starting
   `Fail: sumRange(0, 5, 1)`.
-- **Pass in TypeScript.** `pnpm verify --grep drill-run-pass-typescript` checks the
-  TypeScript radio, fills the Code textbox with the reference solution, runs, and expects
+- **Pass in TypeScript.** `pnpm verify --grep drill-run-pass-typescript` picks
+  TypeScript the same way, fills the Code textbox with the reference solution, runs, and expects
   "All 3 tests passed".
 - **Pass in Python.** `pnpm verify --grep drill-run-pass-python` fills the Python reference
   solution, runs, sees "Loading Python…" or skips straight to the result, and expects
@@ -59,3 +60,6 @@ reference solutions from `drills/for-loop-range.json`.
 - Don't assert a 404 status for unknown drills. With Cache Components the page streams, so
   the first request for an unknown id returns 200 with the not-found UI and `noindex`
   (`dynamicParams` is unavailable). Later requests for the same id may return 404 from cache.
+- The language picker is a React Aria RadioGroup. Its native radio inputs are visually
+  hidden under their labels, so `getByRole("radio").check()` retries until it times out.
+  Click the visible option text inside the radiogroup, then assert the radio is checked.

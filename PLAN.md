@@ -60,6 +60,7 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 | Layer | Choice |
 |---|---|
 | Framework | Next.js (App Router) + TypeScript, pnpm |
+| UI | React Aria Components, styled with Tailwind v4 tokens in `src/app/globals.css`; wrappers in `src/components/ui/` |
 | Editor | Monaco (`@monaco-editor/react`), the editor inside VS Code |
 | Python runtime | Pyodide in a Web Worker |
 | TS runtime | `typescript` (or `esbuild-wasm`) in a Web Worker → run the emitted JS |
