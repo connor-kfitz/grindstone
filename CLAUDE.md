@@ -14,10 +14,16 @@ Grindstone: a coding practice app. See `PLAN.md` for phases, stack, and backlog.
 ## Trust workflow
 
 Code is untrusted until it passes the checks. Before saying a change is done, run
-`pnpm check` (typecheck + lint + unit tests). If the change touches UI, also run `pnpm test:e2e`.
+`pnpm check` (typecheck + lint + unit tests). If the change touches UI, also verify it in
+the browser (see below).
 
 Hooks in `.claude/settings.json` lint each edited file and run `pnpm check` before a turn
 ends. A lefthook pre-commit hook and GitHub Actions CI run it too.
+
+For user-facing changes, follow the `verify-grindstone` skill: update the feature file in
+`.claude/skills/verify-grindstone/features/` and its spec in `e2e/features/` in the same
+change, run `pnpm verify`, and report the sub-features with their proof in
+`artifacts/verify/`.
 
 Fix what they report rather than disabling rules. If a rule seems wrong, ask.
 

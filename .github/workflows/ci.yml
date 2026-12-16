@@ -36,6 +36,13 @@ jobs:
           CI: true
 
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: artifacts/verify
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report

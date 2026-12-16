@@ -84,7 +84,8 @@ the tooling enforces is a guarantee, so conventions get turned into lint rules, 
 Layers, bottom to top:
 
 1. **Constraints**: strict TypeScript, my conventions as ESLint *rules*, banned patterns
-2. **Verification**: typecheck + lint + tests, run automatically on every change
+2. **Verification**: typecheck + lint + tests, run automatically on every change, plus
+   runtime verification: the agent drives the real app and brings back proof
 3. **Documentation**: `CLAUDE.md` + `code-conventions.md`
 4. **Human review**: I read every diff. No commit or push without my say-so.
 
@@ -108,18 +109,25 @@ Layers, bottom to top:
 - [x] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
 - [x] Zod schema for drill/problem files, so a malformed problem fails the build
 
-**Layer 2: Verification** (done, except the drill flow in the smoke test)
+**Layer 2: Verification** (done, except the drill-page journey, which waits on the drill page)
 
 - [x] Vitest for unit tests (helpers, drill loader, test runner logic)
 - [x] `pnpm check` script: `next typegen && tsc --noEmit`, `eslint`, `vitest run`
 - [x] Drill validation test: every drill's reference solution passes its own tests in
       both languages (the same check later used for community uploads)
-- [x] Playwright set up, with a home page smoke test (`pnpm test:e2e`)
-- [ ] Playwright smoke test: open a drill, type a solution, run it, see "pass" (needs the drill page)
+- [x] Playwright set up; journeys live in `e2e/features/` (`pnpm test:e2e`, `pnpm verify`)
+- [ ] Playwright journey: open a drill, type a solution, run it, see "pass" (needs the drill page)
 - [x] Claude Code hooks (`.claude/settings.json`): lint/format the file after each edit;
       run `pnpm check` before the agent can finish a turn
 - [x] Git pre-commit hook (lefthook) running `pnpm check`
 - [x] GitHub Actions CI running `pnpm check` + build + e2e on every PR
+- [x] Runtime verification skill + feature map (see below): `verify-grindstone` skill,
+      `pnpm verify` / `pnpm verify:doctor`, proof in `artifacts/verify/`, seeded with the home page
+- [ ] Add the drill-page feature (`solve-drill.md` + `e2e/features/solve-drill.spec.ts`) when the page exists
+- [x] Every new user-facing feature adds or updates its feature file in the same PR
+      (enforced: `pnpm check` fails if a route has no feature file or a feature file and its spec disagree)
+- [x] Periodic feature map upkeep: `maintain-verification` skill re-drives every feature and
+      reports clean / changed / blocked
 
 **Layer 3: Documentation**
 
@@ -130,7 +138,49 @@ Layers, bottom to top:
 **Layer 4: Human review**
 
 - [ ] Small PRs, one feature each, so diffs stay readable
+- [ ] Review proof, not just code: each UI PR includes the screenshots / snapshots its
+      feature file says to capture
 - [ ] Branch protection on `main` once on GitHub: CI must pass before merge
+
+### Runtime verification: feature map
+
+From Lauren Tan's talk "All Code Is Slop (Except Mine)" and the `create-verification-skill`
+in pstack (`github.com/cursor/plugins`, folder `pstack`). The agent runs the real app itself (dev
+server + Chrome DevTools / Playwright) and returns evidence, so review shifts from reading
+every line to checking proof.
+
+A **feature map** is a site map of the app's features from the user's point of view:
+what features exist → how users reach them → what proves they work. It gives the agent
+and me shared names for things ("the run button in the drill editor", not "the thingy").
+
+Layout (Markdown, not YAML):
+
+```
+.claude/skills/verify-grindstone/
+  SKILL.md              Launch, Doctor (health check), Drive, Evidence, Cleanup
+  features/
+    README.md           baseline state, driving conventions, proof rules, list of features
+    solve-drill.md      one file per user-facing feature
+    browse-drills.md
+```
+
+Each feature file: an H1 title, one paragraph on the user-visible behavior, then exactly
+these sections:
+
+1. **Sub-features**: short IDs, e.g. `drill-open`, `drill-run-pass`, `drill-run-fail`
+2. **How to get to it (user POV)**: every entry point a user has
+3. **Driving it with Playwright**: preconditions, then each user action paired with the exact
+   command and the result to observe, plus where screenshots / snapshots get saved
+4. **Gotchas**: traps that waste or invalidate a run (e.g. Pyodide's first load is slow)
+
+Rules:
+
+- A feature counts as verified only with captured proof of the action *and* the resulting
+  state, labeled with the sub-feature ID. A skipped entry point is reported as skipped,
+  never as verified another way.
+- Never weaken a journey to make it pass.
+- Start with the top 3-5 features. Prove the skill by running it once end to end before
+  calling it done.
 
 ### Conventions to lint rules
 
