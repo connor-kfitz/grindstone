@@ -29,7 +29,11 @@ Fix what they report rather than disabling rules. If a rule seems wrong, ask.
 
 ## Code style
 
-Follow `code-conventions.md`.
+Lint enforces style and the edit hook auto-fixes most of it. Read `code-conventions.md` only
+when deciding where new code goes.
 
-- **No comments.** Never write comments in code, not even to explain why. Make the code
-  self-explanatory through names and structure instead.
+## Recurring mistakes
+
+When the user corrects the same mistake a second time, don't add another line to this file.
+Propose a lint rule or test that catches it, and add a row for it to the table in
+`code-conventions.md`. Keep this file short: rules belong in tooling, and this file points to them.

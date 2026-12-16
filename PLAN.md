@@ -129,11 +129,19 @@ Layers, bottom to top:
 - [x] Periodic feature map upkeep: `maintain-verification` skill re-drives every feature and
       reports clean / changed / blocked
 
-**Layer 3: Documentation**
+**Layer 3: Documentation** (done)
 
-- [ ] Keep `CLAUDE.md` short; point to `code-conventions.md` and this plan
-- [ ] Whenever a review catches the same mistake twice, add a lint rule or test,
-      not just another line in the docs
+- [x] Keep `CLAUDE.md` short; point to `code-conventions.md` and this plan
+      (enforced: `scripts/docs/docs.test.ts` caps it at 50 lines, requires both pointers, and
+      fails if `CLAUDE.md`, `AGENTS.md` or `README.md` names a file that doesn't exist)
+- [x] Whenever a review catches the same mistake twice, add a lint rule or test,
+      not just another line in the docs (the rule is in `CLAUDE.md` → Recurring mistakes)
+- [x] `code-conventions.md` is a short table (convention → rule) plus the judgment calls lint
+      can't check. Autofixed style needs no prose, and lint messages explain themselves, so agents
+      only read it when deciding where code goes. The docs test fails if a row names no rule or a
+      rule that isn't switched on
+- [x] Close the prose-only gaps: `grindstone/no-comments` (only tooling directives with a
+      reason are allowed) and `no-restricted-imports` keeping `src/lib/helpers.ts` browser-safe
 
 **Layer 4: Human review**
 
@@ -184,12 +192,5 @@ Rules:
 
 ### Conventions to lint rules
 
-| Convention | Enforce with |
-|---|---|
-| No trailing commas | `@stylistic/comma-dangle: never` |
-| Default imports before named, sorted alphabetically | custom `grindstone/import-order` (no stock rule splits default vs named) + `sort-imports` for `{ }` members |
-| Types in `src/types/*.types.ts` | `no-restricted-syntax` on type declarations outside that folder |
-| `import type` for types | `@typescript-eslint/consistent-type-imports` |
-| No end-of-line comments | `@stylistic/line-comment-position` + `no-inline-comments` |
-| No semicolon after `}` | custom `grindstone/brace-semicolons` (also requires `;` everywhere else) |
-| JSX self-closing spacing | `@stylistic/jsx-tag-spacing` |
+The mapping lives in the table in `code-conventions.md`, and `scripts/docs/docs.test.ts` checks
+it against the live ESLint config.

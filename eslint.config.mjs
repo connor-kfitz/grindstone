@@ -5,10 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 import grindstone from "./eslint-rules/index.mjs";
 
 import { defineConfig, globalIgnores } from "eslint/config";
+import { builtinModules } from "node:module";
 
 const typesOutsideTypesFolder = {
   selector: "TSTypeAliasDeclaration, TSInterfaceDeclaration",
-  message: "Named types and interfaces live in src/types/*.types.ts (see code-conventions.md)."
+  message: "Named types and interfaces live in src/types/*.types.ts: add to an existing file there, then import with `import type`."
 }
 
 const fetchInEffect = {
@@ -17,6 +18,16 @@ const fetchInEffect = {
     "CallExpression[callee.property.name=/^use(Layout)?Effect$/] CallExpression[callee.name='fetch']"
   ].join(", "),
   message: "Don't fetch data in useEffect. Fetch in a Server Component, or put the fetch in a hook under src/hooks/."
+}
+
+const nodeBuiltins = builtinModules.filter((name) => !name.startsWith("_"));
+
+const helpersStayPure = {
+  patterns: [{
+    regex: `^(node:.*|(${nodeBuiltins.join("|")})(/.*)?|react(-dom)?(/.*)?|next(/.*)?|@/lib/.*)$`,
+    allowTypeImports: true,
+    message: "src/lib/helpers.ts is imported by client components: keep it pure and browser-safe. Put IO in its own module under src/lib/."
+  }]
 }
 
 const tsFiles = ["**/*.ts", "**/*.tsx", "**/*.mts"];
@@ -37,6 +48,7 @@ export default defineConfig([
       "no-inline-comments": "error",
       "grindstone/brace-semicolons": "error",
       "grindstone/import-order": "error",
+      "grindstone/no-comments": "error",
       "sort-imports": ["error", { ignoreCase: true, ignoreDeclarationSort: true }],
       "@eslint-community/eslint-comments/require-description": "error",
       "@eslint-community/eslint-comments/no-unlimited-disable": "error",
@@ -65,6 +77,10 @@ export default defineConfig([
   {
     files: hookFiles,
     rules: { "no-restricted-syntax": ["error", typesOutsideTypesFolder] }
+  },
+  {
+    files: ["src/lib/helpers.ts"],
+    rules: { "no-restricted-imports": ["error", helpersStayPure] }
   },
   {
     files: ["src/**"],

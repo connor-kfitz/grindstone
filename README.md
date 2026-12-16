@@ -9,4 +9,5 @@ pnpm install
 pnpm dev
 ```
 
-Before calling a change done, run `pnpm exec tsc --noEmit` and `pnpm lint`. Code style is in `code-conventions.md`.
+Before calling a change done, run `pnpm check` (typecheck + lint + unit tests). For UI changes, also run
+`pnpm verify`. ESLint enforces code style; `code-conventions.md` maps each convention to its rule.
