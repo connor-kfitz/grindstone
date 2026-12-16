@@ -48,3 +48,6 @@ next-env.d.ts
 
 # verification evidence
 /artifacts/
+
+# pyodide runtime, copied from node_modules by scripts/copy-pyodide.ts
+/public/pyodide/

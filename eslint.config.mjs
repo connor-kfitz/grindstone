@@ -86,5 +86,5 @@ export default defineConfig([
     files: ["src/**"],
     rules: { "no-console": ["error", { allow: ["warn", "error"] }] }
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"])
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "public/pyodide/**"])
 ]);

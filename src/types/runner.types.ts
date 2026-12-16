@@ -1,4 +1,4 @@
-import type { DrillTest } from "@/types/drill.types";
+import type { Drill, DrillTest } from "@/types/drill.types";
 
 export type JsonValue = DrillTest["expected"];
 
@@ -17,3 +17,22 @@ export interface DrillRunResult {
   passed: boolean;
   outcomes: TestOutcome[];
 }
+
+export interface RunRequest {
+  id: number;
+  language: DrillLanguageId;
+  drill: Drill;
+  code: string;
+}
+
+export type RunnerMessage =
+  | { kind: "started"; id: number }
+  | { kind: "finished"; id: number; result: DrillRunResult }
+  | { kind: "failed"; id: number; error: string }
+
+export type RunState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "running" }
+  | { status: "done"; result: DrillRunResult }
+  | { status: "error"; message: string }

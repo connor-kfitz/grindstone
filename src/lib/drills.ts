@@ -52,14 +52,14 @@ export function parseDrill(file: string, raw: string): Drill {
   return result.data;
 }
 
-export function loadDrills(dir: string = drillsDir): Drill[] {
-  const files = fs.readdirSync(dir).filter((file) => file.endsWith(".json")).sort();
+export function loadDrills(): Drill[] {
+  const files = fs.readdirSync(path.join(process.cwd(), "drills")).filter((file) => file.endsWith(".json")).sort();
   const errors: string[] = [];
   const drills: Drill[] = [];
 
   for (const file of files) {
     try {
-      drills.push(parseDrill(file, fs.readFileSync(path.join(dir, file), "utf8")));
+      drills.push(parseDrill(file, fs.readFileSync(path.join(process.cwd(), "drills", file), "utf8")));
     } catch (error) {
       errors.push((error as Error).message);
     }
