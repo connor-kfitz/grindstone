@@ -15,12 +15,12 @@ async function DrillDetails({ params }: Pick<PageProps<"/drills/[id]">, "params"
 
   return (
     <>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{drill.title}</h1>
-        <p className="text-sm text-neutral-600">
-          {drill.difficulty} · {drill.tags.join(", ")}
+      <header className="flex flex-col gap-3 border-b border-border pb-6">
+        <p className="font-mono text-xs uppercase tracking-wider text-muted">
+          <span className="text-accent">{drill.difficulty}</span> · {drill.tags.join(", ")}
         </p>
-        <p>{drill.prompt}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{drill.title}</h1>
+        <p className="leading-relaxed text-foreground/85">{drill.prompt}</p>
       </header>
       <DrillWorkspace drill={drill}/>
     </>

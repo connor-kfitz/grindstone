@@ -83,6 +83,11 @@ export default defineConfig([
     rules: { "no-restricted-imports": ["error", helpersStayPure] }
   },
   {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: { "grindstone/ui-primitives": "error" }
+  },
+  {
     files: ["src/**"],
     rules: { "no-console": ["error", { allow: ["warn", "error"] }] }
   },

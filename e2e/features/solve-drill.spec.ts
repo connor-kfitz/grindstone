@@ -17,7 +17,8 @@ async function openDrill(page: Page) {
 }
 
 async function runCode(page: Page, language: "Python" | "TypeScript", code?: string) {
-  await page.getByRole("radio", { name: language }).check();
+  await page.getByRole("radiogroup", { name: "Language" }).getByText(language, { exact: true }).click();
+  await expect(page.getByRole("radio", { name: language })).toBeChecked();
   if (code !== undefined) await page.getByRole("textbox", { name: "Code" }).fill(code);
   await page.getByRole("button", { name: "Run tests" }).click();
 }

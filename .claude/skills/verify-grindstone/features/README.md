@@ -14,6 +14,8 @@ how a user reaches it, and what proves it works.
 - Journeys are Playwright specs in `e2e/features/<feature>.spec.ts`.
 - One test per sub-feature, titled `<sub-feature-id>: <what the user sees>`.
 - Locate elements by role and accessible name.
+- React Aria radios, checkboxes and switches hide the native input under the label: click
+  the visible label text, then assert with `getByRole(...)` (`toBeChecked()`). Never `force`.
 
 ## Proof and skip reporting
 

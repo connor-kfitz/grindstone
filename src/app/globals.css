@@ -1,23 +1,36 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@plugin "tailwindcss-react-aria-components";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-background: #0e0f11;
+  --color-surface: #16181b;
+  --color-surface-raised: #1e2125;
+  --color-border: #2b2f35;
+  --color-border-strong: #41464e;
+  --color-foreground: #e8e6e1;
+  --color-muted: #9d9a93;
+  --color-accent: #ff7a1a;
+  --color-accent-hover: #ff9142;
+  --color-accent-foreground: #1a0b00;
+  --color-pass: #5fd38d;
+  --color-fail: #ff6b6b;
+}
+
+:root {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
 }
