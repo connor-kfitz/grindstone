@@ -44,7 +44,9 @@ Every sub-feature saves to `artifacts/verify/<feature>/`:
 - `<sub-feature-id>.png`: full-page screenshot of the resulting state
 - `<sub-feature-id>.aria.yml`: ARIA snapshot of the page
 
-Capture the state *after* the user action, not just the page before it. When reporting,
+Capture the state *after* the user action, not just the page before it. After a full
+`pnpm verify`, run `pnpm verify:proof`: it fails if any sub-feature in the feature map has
+no screenshot or ARIA snapshot, and prints the proof table (CI adds it to the run summary). When reporting,
 list each sub-feature ID with passed / failed / skipped and its artifact paths, and
 open at least one screenshot to confirm it shows what the test claims. A skipped entry
 point is reported as skipped with the reason, never as verified through another path.

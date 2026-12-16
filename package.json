@@ -14,7 +14,9 @@
     "validate:drills": "tsx scripts/validate-drills.ts",
     "prepare": "lefthook install",
     "verify": "playwright test e2e/features",
-    "verify:doctor": "tsx scripts/verify/doctor.mjs"
+    "verify:doctor": "tsx scripts/verify/doctor.mjs",
+    "verify:proof": "tsx scripts/verify/proof-summary.ts",
+    "review:scope": "tsx scripts/review/check-pr-scope.ts"
   },
   "dependencies": {
     "next": "16.5.2",

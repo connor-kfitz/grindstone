@@ -145,10 +145,16 @@ Layers, bottom to top:
 
 **Layer 4: Human review**
 
-- [ ] Small PRs, one feature each, so diffs stay readable
-- [ ] Review proof, not just code: each UI PR includes the screenshots / snapshots its
-      feature file says to capture
-- [ ] Branch protection on `main` once on GitHub: CI must pass before merge
+- [x] Small PRs, one feature each, so diffs stay readable (enforced: the `scope` workflow
+      fails a PR over 400 changed lines or touching more than one feature, unless it's labeled
+      `large-pr` or `multi-feature`; `scripts/review/pr-scope.ts`)
+- [x] Review proof, not just code: each UI PR includes the screenshots / snapshots its
+      feature file says to capture (enforced: `pnpm verify:proof` runs in CI after the e2e
+      journeys, fails if any sub-feature lacks its screenshot or ARIA snapshot, and writes the
+      proof table to the run summary; the PR template asks the reviewer to open it)
+- [ ] Branch protection on `main`: PRs required, `check` and `scope` must pass before merge
+      (settings in `.github/branch-protection.json`; apply with
+      `gh api -X PUT repos/connor-kfitz/grindstone/branches/main/protection --input .github/branch-protection.json`)
 
 ### Runtime verification: feature map
 

@@ -10,6 +10,8 @@ Grindstone: a coding practice app. See `PLAN.md` for phases, stack, and backlog.
 
 - **Never commit without explicit permission.** Make changes, show what changed, and wait for the user to review and say to commit, every time. Approval for one commit does not carry over to the next.
 - **Never push without explicit permission.**
+- `main` is protected: work on a branch and open a PR, one feature per PR. CI must pass
+  before it merges, and the user reviews the diff and the proof.
 
 ## Trust workflow
 

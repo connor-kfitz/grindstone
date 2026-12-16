@@ -2,10 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { featureFiles, featureName, featuresDir, readFeature, root, sectionBody, specsDir, subFeatureIds } from "./feature-map";
 
-const root = process.cwd();
-const featuresDir = path.join(root, ".claude", "skills", "verify-grindstone", "features");
-const specsDir = path.join(root, "e2e", "features");
 const appDir = path.join(root, "src", "app");
 
 const requiredSections = [
@@ -14,26 +12,6 @@ const requiredSections = [
   "Driving it with Playwright",
   "Gotchas"
 ];
-
-function featureFiles() {
-  return fs.readdirSync(featuresDir).filter((file) => file.endsWith(".md") && file !== "README.md").sort();
-}
-
-function sectionBody(markdown: string, heading: string) {
-  const start = markdown.indexOf(`## ${heading}\n`);
-  if (start === -1) return "";
-  const rest = markdown.slice(start + heading.length + 4);
-  const end = rest.search(/^## /m);
-  return end === -1 ? rest : rest.slice(0, end);
-}
-
-function readFeature(file: string) {
-  return fs.readFileSync(path.join(featuresDir, file), "utf8").replace(/\r\n/g, "\n");
-}
-
-function subFeatureIds(markdown: string) {
-  return [...sectionBody(markdown, "Sub-features").matchAll(/^- `([a-z0-9-]+)`:/gm)].map((match) => match[1]);
-}
 
 function specTestIds(specFile: string) {
   const source = fs.readFileSync(specFile, "utf8");
@@ -73,7 +51,7 @@ describe("feature map", () => {
 
   describe.each(files)("%s", (file) => {
     const markdown = readFeature(file);
-    const feature = file.replace(/\.md$/, "");
+    const feature = featureName(file);
     const specFile = path.join(specsDir, `${feature}.spec.ts`);
 
     it("starts with an H1 and has the four sections in order", () => {
