@@ -97,16 +97,16 @@ Layers, bottom to top:
 - [x] `code-conventions.md` carried over from `qa-pov`
 - [x] ESLint with Next.js rules + `@stylistic/jsx-tag-spacing`
 
-**Layer 1: Constraints**
+**Layer 1: Constraints** (done)
 
-- [ ] Stricter `tsconfig`: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+- [x] Stricter `tsconfig`: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
       `noImplicitOverride`, `noFallthroughCasesInSwitch`
-- [ ] Port conventions into lint (table below)
-- [ ] Custom ESLint rule: no semicolon after `}`, with its own tests
-- [ ] Banned patterns: no `any`, no non-null `!`, no `@ts-ignore` (use `@ts-expect-error`
+- [x] Port conventions into lint (table below)
+- [x] Custom ESLint rule: no semicolon after `}`, with its own tests
+- [x] Banned patterns: no `any`, no non-null `!`, no `@ts-ignore` (use `@ts-expect-error`
       with a reason), no `console.log` in `src/`, no `eslint-disable` without a description
-- [ ] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
-- [ ] Zod schema for drill/problem files, so a malformed problem fails the build
+- [x] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
+- [x] Zod schema for drill/problem files, so a malformed problem fails the build
 
 **Layer 2: Verification**
 
@@ -136,9 +136,9 @@ Layers, bottom to top:
 | Convention | Enforce with |
 |---|---|
 | No trailing commas | `@stylistic/comma-dangle: never` |
-| Default imports before named | `import/order` or `simple-import-sort` |
+| Default imports before named, sorted alphabetically | custom `grindstone/import-order` (no stock rule splits default vs named) + `sort-imports` for `{ }` members |
 | Types in `src/types/*.types.ts` | `no-restricted-syntax` on type declarations outside that folder |
 | `import type` for types | `@typescript-eslint/consistent-type-imports` |
-| No end-of-line comments | `@stylistic/line-comment-position` |
-| No semicolon after `}` | small custom ESLint rule (no stock rule does exactly this) |
-| JSX self-closing spacing | `@stylistic/jsx-tag-spacing` (done) |
+| No end-of-line comments | `@stylistic/line-comment-position` + `no-inline-comments` |
+| No semicolon after `}` | custom `grindstone/brace-semicolons` (also requires `;` everywhere else) |
+| JSX self-closing spacing | `@stylistic/jsx-tag-spacing` |

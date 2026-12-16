@@ -1,0 +1,24 @@
+{
+  "id": "for-loop-range",
+  "title": "Sum a range with a step",
+  "prompt": "Return the sum of every number from start (inclusive) to stop (exclusive), counting up by step.",
+  "difficulty": "easy",
+  "tags": ["loops", "ranges"],
+  "languages": {
+    "python": {
+      "functionName": "sum_range",
+      "starter": "def sum_range(start, stop, step):\n    pass\n",
+      "solution": "def sum_range(start, stop, step):\n    total = 0\n    for i in range(start, stop, step):\n        total += i\n    return total\n"
+    },
+    "typescript": {
+      "functionName": "sumRange",
+      "starter": "function sumRange(start: number, stop: number, step: number): number {\n  return 0;\n}\n",
+      "solution": "function sumRange(start: number, stop: number, step: number): number {\n  let total = 0;\n  for (let i = start; i < stop; i += step) {\n    total += i;\n  }\n  return total;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [0, 5, 1], "expected": 10 },
+    { "args": [0, 10, 2], "expected": 20 },
+    { "args": [3, 3, 1], "expected": 0 }
+  ]
+}

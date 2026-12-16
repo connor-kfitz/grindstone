@@ -23,3 +23,6 @@ Fix what they report rather than disabling rules. If a rule seems wrong, ask.
 ## Code style
 
 Follow `code-conventions.md`.
+
+- **No comments.** Never write comments in code, not even to explain why. Make the code
+  self-explanatory through names and structure instead.

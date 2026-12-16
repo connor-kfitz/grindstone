@@ -1,7 +1,8 @@
 # Code Conventions
 
-Applies to all TypeScript in this repo. Carried over from `qa-pov`. The plan is to move
-each of these into ESLint rules (see `PLAN.md` → Trust workflow).
+Applies to all TypeScript in this repo. Carried over from `qa-pov`. ESLint enforces each of
+these (`eslint.config.mjs`, custom rules in `eslint-rules/`); `pnpm exec eslint . --fix` fixes
+most of them. See `PLAN.md` → Trust workflow.
 
 ## Where code goes
 
@@ -76,10 +77,18 @@ export interface DrillRange {
 
 Default imports first, then a blank line, then named/specific (`{ }`) imports.
 
+Within each group, sort by module path: packages first, then `@/` imports, then relative
+(`./`) imports, each alphabetical (case-insensitive). Names inside `{ }` are alphabetical too.
+Side-effect imports (`import "./globals.css"`) stay where they are, since moving them can
+change CSS order. `pnpm exec eslint . --fix` sorts everything else.
+
 ```ts
 import Editor from "@monaco-editor/react";
+import Link from "next/link";
+import DrillCard from "@/components/drill-card";
 
-import type { Drill } from "@/types/drill.types";
+import { useState } from "react";
+import type { Drill, DrillTest } from "@/types/drill.types";
 ```
 
 ## No trailing commas
@@ -109,8 +118,5 @@ opening `<`.
 
 ## Comments
 
-Code should document itself through clear names and structure. Add a comment only when
-it's necessary to explain a non-obvious *why* (a workaround, a constraint, a surprising
-requirement) that the code can't express. Never restate what the code does.
-
-Comments always go on their own line, never at the end of a line of code.
+No comments. Code documents itself through clear names and structure. This includes
+"why" comments: if something needs explaining, rename or restructure until it doesn't.
