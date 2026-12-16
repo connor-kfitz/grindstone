@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 
 import { Suspense } from "react";
@@ -30,6 +32,9 @@ async function DrillDetails({ params }: Pick<PageProps<"/drills/[id]">, "params"
 export default function DrillPage({ params }: PageProps<"/drills/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10">
+      <Link href="/" className="self-start rounded-sm text-sm text-muted outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent">
+        <span aria-hidden>← </span>All drills
+      </Link>
       <Suspense fallback={<p>Loading drill…</p>}>
         <DrillDetails params={params}/>
       </Suspense>
