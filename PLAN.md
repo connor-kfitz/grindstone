@@ -108,17 +108,18 @@ Layers, bottom to top:
 - [x] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
 - [x] Zod schema for drill/problem files, so a malformed problem fails the build
 
-**Layer 2: Verification**
+**Layer 2: Verification** (done, except the drill flow in the smoke test)
 
-- [ ] Vitest for unit tests (helpers, drill loader, test runner logic)
-- [ ] `pnpm check` script: `tsc --noEmit && eslint && vitest run`
-- [ ] Drill validation test: every drill's reference solution passes its own tests in
+- [x] Vitest for unit tests (helpers, drill loader, test runner logic)
+- [x] `pnpm check` script: `next typegen && tsc --noEmit`, `eslint`, `vitest run`
+- [x] Drill validation test: every drill's reference solution passes its own tests in
       both languages (the same check later used for community uploads)
-- [ ] Playwright smoke test: open a drill, type a solution, run it, see "pass"
-- [ ] Claude Code hooks (`.claude/settings.json`): lint/format the file after each edit;
+- [x] Playwright set up, with a home page smoke test (`pnpm test:e2e`)
+- [ ] Playwright smoke test: open a drill, type a solution, run it, see "pass" (needs the drill page)
+- [x] Claude Code hooks (`.claude/settings.json`): lint/format the file after each edit;
       run `pnpm check` before the agent can finish a turn
-- [ ] Git pre-commit hook (lefthook or husky) running `pnpm check`
-- [ ] GitHub Actions CI running `pnpm check` + build on every PR
+- [x] Git pre-commit hook (lefthook) running `pnpm check`
+- [x] GitHub Actions CI running `pnpm check` + build + e2e on every PR
 
 **Layer 3: Documentation**
 

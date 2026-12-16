@@ -1,0 +1,79 @@
+import { loadPyodide } from "pyodide";
+import type { PyodideAPI } from "pyodide";
+import { beforeAll, describe, expect, it } from "vitest";
+import { runPythonDrill, runTypeScriptDrill } from "@/lib/drill-runner";
+import { loadDrills } from "@/lib/drills";
+import type { DrillRunResult } from "@/types/runner.types";
+
+const drills = loadDrills();
+
+function requireDrill(id: string) {
+  const drill = drills.find((candidate) => candidate.id === id);
+  if (!drill) throw new Error(`Drill ${id} not found`);
+  return drill;
+}
+
+const sumDrill = requireDrill("for-loop-range");
+let pyodide: PyodideAPI;
+
+beforeAll(async () => {
+  pyodide = await loadPyodide();
+}, 120_000);
+
+function failures(result: DrillRunResult) {
+  return result.outcomes.filter((outcome) => !outcome.passed);
+}
+
+describe.each(drills)("drill $id", (drill) => {
+  it("TypeScript reference solution passes its own tests", () => {
+    expect(failures(runTypeScriptDrill(drill, drill.languages.typescript.solution))).toEqual([]);
+  });
+
+  it("Python reference solution passes its own tests", () => {
+    expect(failures(runPythonDrill(pyodide, drill, drill.languages.python.solution))).toEqual([]);
+  });
+
+  it("TypeScript starter code does not already pass", () => {
+    expect(runTypeScriptDrill(drill, drill.languages.typescript.starter).passed).toBe(false);
+  });
+
+  it("Python starter code does not already pass", () => {
+    expect(runPythonDrill(pyodide, drill, drill.languages.python.starter).passed).toBe(false);
+  });
+});
+
+describe("runTypeScriptDrill", () => {
+  it("reports the actual value of a wrong answer", () => {
+    const result = runTypeScriptDrill(sumDrill, "function sumRange() { return 7; }");
+    expect(result.passed).toBe(false);
+    expect(result.outcomes[0]).toMatchObject({ actual: 7, expected: 10, passed: false });
+  });
+
+  it("reports a thrown error per test", () => {
+    const result = runTypeScriptDrill(sumDrill, "function sumRange() { throw new Error(\"nope\"); }");
+    expect(result.outcomes.every((outcome) => outcome.error === "nope")).toBe(true);
+  });
+
+  it("fails when the function is missing", () => {
+    const result = runTypeScriptDrill(sumDrill, "function other() {}");
+    expect(result.outcomes[0]?.error).toMatch(/sumRange is not defined/);
+  });
+});
+
+describe("runPythonDrill", () => {
+  it("reports the actual value of a wrong answer", () => {
+    const result = runPythonDrill(pyodide, sumDrill, "def sum_range(a, b, c):\n    return 7\n");
+    expect(result.outcomes[0]).toMatchObject({ actual: 7, expected: 10, passed: false });
+  });
+
+  it("reports a syntax error on every test", () => {
+    const result = runPythonDrill(pyodide, sumDrill, "def sum_range(:\n");
+    expect(result.outcomes.every((outcome) => outcome.error?.includes("SyntaxError"))).toBe(true);
+  });
+
+  it("does not leak definitions between runs", () => {
+    runPythonDrill(pyodide, sumDrill, sumDrill.languages.python.solution);
+    const result = runPythonDrill(pyodide, sumDrill, "x = 1\n");
+    expect(result.passed).toBe(false);
+  });
+});

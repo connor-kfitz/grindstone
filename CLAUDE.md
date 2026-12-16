@@ -13,10 +13,11 @@ Grindstone: a coding practice app. See `PLAN.md` for phases, stack, and backlog.
 
 ## Trust workflow
 
-Code is untrusted until it passes the checks. Before saying a change is done, run:
+Code is untrusted until it passes the checks. Before saying a change is done, run
+`pnpm check` (typecheck + lint + unit tests). If the change touches UI, also run `pnpm test:e2e`.
 
-- `pnpm exec tsc --noEmit`
-- `pnpm lint`
+Hooks in `.claude/settings.json` lint each edited file and run `pnpm check` before a turn
+ends. A lefthook pre-commit hook and GitHub Actions CI run it too.
 
 Fix what they report rather than disabling rules. If a rule seems wrong, ask.
 
