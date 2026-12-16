@@ -1,0 +1,144 @@
+# Grindstone: Plan
+
+A practice app for building coding muscle memory: quick syntax drills in Python 3 and
+TypeScript first, then OOP / CodeSignal-style problems, then a community problem library.
+
+## Phases
+
+### Phase 1: Syntax drills (MVP, built for me first)
+
+- About 30 handwritten drills: loops (for/while, ranges, steps, reverse), conditionals,
+  collections, string ops, classes (add fields/methods), etc.
+- Each drill exists in **both Python and TypeScript**, solvable side by side
+- Code editor (Monaco) with the run → test → pass/fail loop
+- Code runs in the browser: Pyodide (Python) and the TypeScript compiler (TS) in Web Workers
+- Problems stored as files in the repo (JSON/Markdown). No database yet.
+- Goal: use it daily for 2 weeks before building Phase 2
+
+### Phase 2: Learning features
+
+- **Spaced repetition**: drills you miss come back on an Anki-style schedule
+- **Parameterized drills**: templates like "loop from {a} to {b} by {step}" generate variations
+- **Timed flash mode**: 60 seconds per drill
+- **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)
+- **Mistake journal**: logs errors automatically and turns them into flashcards
+- Accounts + progress tracking (Postgres via Neon or Supabase)
+
+### Phase 3: OOP / interview problems
+
+- CodeSignal / Shopify-style **progressive problems**: level 1 → 4, requirements grow
+  (e.g. bank system → transfers → scheduled payments → account merging)
+- Multi-file / multi-class test suites
+
+### Phase 4: Community
+
+- **Problem upload**: members write and submit their own problems (see Backlog)
+- Upvotes, "verified" badge for problems whose reference solution passes its own tests
+- Forks/remixes of problems
+- Weekly challenges
+- Server-side runner for verified submissions (Judge0, Piston, or Vercel Sandbox)
+
+### Phase 5: Frontend / backend tracks
+
+- Component-building and API-design problems (needs a new grading approach)
+
+### Later: optional AI help
+
+- Explain my error, review my OOP design, generate drills targeting my weak spots
+
+## Backlog
+
+- [ ] **Problem upload**: authoring form (prompt, starter code per language, test cases,
+      reference solution, tags, difficulty) → auto-validate that the reference solution passes
+      → moderation queue → published. Guard against pasted copyrighted problems (e.g. LeetCode).
+- [ ] Python type checking in the editor (Pyright in a Web Worker), beyond syntax errors
+- [ ] Offline support (PWA). Browser execution makes this nearly free.
+- [ ] Side-by-side "translate" mode: solve in Python, then rewrite in TS
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js (App Router) + TypeScript, pnpm |
+| Editor | Monaco (`@monaco-editor/react`), the editor inside VS Code |
+| Python runtime | Pyodide in a Web Worker |
+| TS runtime | `typescript` (or `esbuild-wasm`) in a Web Worker → run the emitted JS |
+| Data (Phase 2+) | Postgres (Neon/Supabase) + Drizzle |
+| Hosting | Vercel |
+
+### Editor diagnostics
+
+- **TypeScript**: Monaco ships the TS language service, so you get red squiggles, type
+  errors, autocomplete, and hover types out of the box, like VS Code.
+- **Python**: Monaco only highlights Python syntax by default. Plan:
+  1. MVP: run Pyodide's `compile()` on keystroke (debounced) → syntax errors become
+     editor markers
+  2. Later: Pyright in a Web Worker for real type checking and autocomplete
+
+## Trust workflow
+
+Agent-written code is untrusted until deterministic checks pass. Human review is the
+last line of defense, not the first. A rule that only lives in prose is a suggestion; a rule
+the tooling enforces is a guarantee, so conventions get turned into lint rules, tests and hooks.
+
+Layers, bottom to top:
+
+1. **Constraints**: strict TypeScript, my conventions as ESLint *rules*, banned patterns
+2. **Verification**: typecheck + lint + tests, run automatically on every change
+3. **Documentation**: `CLAUDE.md` + `code-conventions.md`
+4. **Human review**: I read every diff. No commit or push without my say-so.
+
+### Setup checklist
+
+**Done**
+
+- [x] Strict TypeScript (`strict: true`)
+- [x] `CLAUDE.md`: git rules (no commit/push without permission), "checks must pass before done"
+- [x] `code-conventions.md` carried over from `qa-pov`
+- [x] ESLint with Next.js rules + `@stylistic/jsx-tag-spacing`
+
+**Layer 1: Constraints**
+
+- [ ] Stricter `tsconfig`: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+      `noImplicitOverride`, `noFallthroughCasesInSwitch`
+- [ ] Port conventions into lint (table below)
+- [ ] Custom ESLint rule: no semicolon after `}`, with its own tests
+- [ ] Banned patterns: no `any`, no non-null `!`, no `@ts-ignore` (use `@ts-expect-error`
+      with a reason), no `console.log` in `src/`, no `eslint-disable` without a description
+- [ ] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
+- [ ] Zod schema for drill/problem files, so a malformed problem fails the build
+
+**Layer 2: Verification**
+
+- [ ] Vitest for unit tests (helpers, drill loader, test runner logic)
+- [ ] `pnpm check` script: `tsc --noEmit && eslint && vitest run`
+- [ ] Drill validation test: every drill's reference solution passes its own tests in
+      both languages (the same check later used for community uploads)
+- [ ] Playwright smoke test: open a drill, type a solution, run it, see "pass"
+- [ ] Claude Code hooks (`.claude/settings.json`): lint/format the file after each edit;
+      run `pnpm check` before the agent can finish a turn
+- [ ] Git pre-commit hook (lefthook or husky) running `pnpm check`
+- [ ] GitHub Actions CI running `pnpm check` + build on every PR
+
+**Layer 3: Documentation**
+
+- [ ] Keep `CLAUDE.md` short; point to `code-conventions.md` and this plan
+- [ ] Whenever a review catches the same mistake twice, add a lint rule or test,
+      not just another line in the docs
+
+**Layer 4: Human review**
+
+- [ ] Small PRs, one feature each, so diffs stay readable
+- [ ] Branch protection on `main` once on GitHub: CI must pass before merge
+
+### Conventions to lint rules
+
+| Convention | Enforce with |
+|---|---|
+| No trailing commas | `@stylistic/comma-dangle: never` |
+| Default imports before named | `import/order` or `simple-import-sort` |
+| Types in `src/types/*.types.ts` | `no-restricted-syntax` on type declarations outside that folder |
+| `import type` for types | `@typescript-eslint/consistent-type-imports` |
+| No end-of-line comments | `@stylistic/line-comment-position` |
+| No semicolon after `}` | small custom ESLint rule (no stock rule does exactly this) |
+| JSX self-closing spacing | `@stylistic/jsx-tag-spacing` (done) |

@@ -1,0 +1,25 @@
+# CLAUDE.md
+
+@AGENTS.md
+
+## Project
+
+Grindstone: a coding practice app. See `PLAN.md` for phases, stack, and backlog.
+
+## Git
+
+- **Never commit without explicit permission.** Make changes, show what changed, and wait for the user to review and say to commit, every time. Approval for one commit does not carry over to the next.
+- **Never push without explicit permission.**
+
+## Trust workflow
+
+Code is untrusted until it passes the checks. Before saying a change is done, run:
+
+- `pnpm exec tsc --noEmit`
+- `pnpm lint`
+
+Fix what they report rather than disabling rules. If a rule seems wrong, ask.
+
+## Code style
+
+Follow `code-conventions.md`.
