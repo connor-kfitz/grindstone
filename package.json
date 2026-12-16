@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "pnpm validate:drills && next build",
+    "dev": "pnpm pyodide:copy && next dev",
+    "build": "pnpm validate:drills && pnpm pyodide:copy && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "validate:drills": "tsx scripts/validate-drills.ts",
+    "pyodide:copy": "tsx scripts/copy-pyodide.ts",
     "prepare": "lefthook install",
     "verify": "playwright test e2e/features",
     "verify:doctor": "tsx scripts/verify/doctor.mjs",

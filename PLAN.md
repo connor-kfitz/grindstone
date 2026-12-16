@@ -109,21 +109,21 @@ Layers, bottom to top:
 - [x] Restrict `useEffect` for data fetching (lint rule pointing to server components / a hook)
 - [x] Zod schema for drill/problem files, so a malformed problem fails the build
 
-**Layer 2: Verification** (done, except the drill-page journey, which waits on the drill page)
+**Layer 2: Verification** (done)
 
 - [x] Vitest for unit tests (helpers, drill loader, test runner logic)
 - [x] `pnpm check` script: `next typegen && tsc --noEmit`, `eslint`, `vitest run`
 - [x] Drill validation test: every drill's reference solution passes its own tests in
       both languages (the same check later used for community uploads)
 - [x] Playwright set up; journeys live in `e2e/features/` (`pnpm test:e2e`, `pnpm verify`)
-- [ ] Playwright journey: open a drill, type a solution, run it, see "pass" (needs the drill page)
+- [x] Playwright journey: open a drill, type a solution, run it, see "pass"
 - [x] Claude Code hooks (`.claude/settings.json`): lint/format the file after each edit;
       run `pnpm check` before the agent can finish a turn
 - [x] Git pre-commit hook (lefthook) running `pnpm check`
 - [x] GitHub Actions CI running `pnpm check` + build + e2e on every PR
 - [x] Runtime verification skill + feature map (see below): `verify-grindstone` skill,
       `pnpm verify` / `pnpm verify:doctor`, proof in `artifacts/verify/`, seeded with the home page
-- [ ] Add the drill-page feature (`solve-drill.md` + `e2e/features/solve-drill.spec.ts`) when the page exists
+- [x] Add the drill-page feature (`solve-drill.md` + `e2e/features/solve-drill.spec.ts`)
 - [x] Every new user-facing feature adds or updates its feature file in the same PR
       (enforced: `pnpm check` fails if a route has no feature file or a feature file and its spec disagree)
 - [x] Periodic feature map upkeep: `maintain-verification` skill re-drives every feature and
@@ -143,7 +143,7 @@ Layers, bottom to top:
 - [x] Close the prose-only gaps: `grindstone/no-comments` (only tooling directives with a
       reason are allowed) and `no-restricted-imports` keeping `src/lib/helpers.ts` browser-safe
 
-**Layer 4: Human review**
+**Layer 4: Human review** (done)
 
 - [x] Small PRs, one feature each, so diffs stay readable (enforced: the `scope` workflow
       fails a PR over 400 changed lines or touching more than one feature, unless it's labeled
@@ -152,7 +152,7 @@ Layers, bottom to top:
       feature file says to capture (enforced: `pnpm verify:proof` runs in CI after the e2e
       journeys, fails if any sub-feature lacks its screenshot or ARIA snapshot, and writes the
       proof table to the run summary; the PR template asks the reviewer to open it)
-- [ ] Branch protection on `main`: PRs required, `check` and `scope` must pass before merge
+- [x] Branch protection on `main`: PRs required, `check` and `scope` must pass before merge
       (settings in `.github/branch-protection.json`; apply with
       `gh api -X PUT repos/connor-kfitz/grindstone/branches/main/protection --input .github/branch-protection.json`)
 
