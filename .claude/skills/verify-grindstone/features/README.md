@@ -38,5 +38,5 @@ behavior, then exactly four H2 sections in this order:
 
 ## Features
 
-- [Home](./home.md): the landing page.
+- [Home](./home.md): the landing page and its list of drills.
 - [Solve a drill](./solve-drill.md): the drill page, where code runs against the tests.

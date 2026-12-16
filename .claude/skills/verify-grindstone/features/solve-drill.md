@@ -19,7 +19,7 @@ Code that runs longer than 5 seconds is stopped with a message about infinite lo
 ## How to get to it (user POV)
 
 - Open a drill by its id: `/drills/[id]`, e.g. `/drills/for-loop-range`
-- There is no link to it yet; the drill list on the home page will add one.
+- Click a drill in the Drills list on the home page (`/`); see [Home](./home.md)
 
 ## Driving it with Playwright
 
