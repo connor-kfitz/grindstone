@@ -1,8 +1,36 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { loadDrills } from "../../src/lib/drills";
+import { drillTopics, emptyProgress, withRun } from "../../src/lib/helpers";
+import { progressStorageKey } from "../../src/lib/progress";
+import type { ProgressData, RunRecord } from "../../src/types/progress.types";
+import { pasteCode } from "../editor";
 import { captureEvidence } from "../evidence";
 
 const drills = loadDrills();
+const rangeDrill = drills.find((drill) => drill.id === "for-loop-range");
+if (!rangeDrill) throw new Error("Drill for-loop-range not found");
+
+function daysAgo(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date;
+}
+
+function seedProgress(page: Page, runs: Omit<RunRecord, "at">[], daysBack = 0) {
+  const progress = runs.reduce<ProgressData>((next, run, index) => withRun(next, { ...run, at: daysAgo(Math.max(daysBack - index, 0)) }), emptyProgress());
+  return page.addInitScript(([key, value]) => {
+    if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
+  }, [progressStorageKey, JSON.stringify(progress)] as const);
+}
+
+function drillsSection(page: Page) {
+  return page.getByRole("region", { name: "Drills" });
+}
+
+function topicToggle(page: Page, label: string) {
+  return page.getByRole("button", { name: new RegExp(`^${label}:`) });
+}
 
 test.describe("home", () => {
   test("home-open: the home page shows the app name", async ({ page }) => {
@@ -11,21 +39,26 @@ test.describe("home", () => {
     await captureEvidence(page, "home", "home-open");
   });
 
-  test("home-drill-list: the home page lists every drill", async ({ page }) => {
+  test("home-drill-list: the home page lists every drill under its topic", async ({ page }) => {
     await page.goto("/");
-    const list = page.getByRole("list", { name: "Drills" });
-    await expect(list.getByRole("link")).toHaveCount(drills.length);
-    for (const drill of drills) {
-      const link = list.getByRole("link", { name: drill.title });
-      await expect(link).toHaveAttribute("href", `/drills/${drill.id}`);
-      await expect(link.locator("[data-slot=badge]")).toHaveText([drill.difficulty, ...drill.tags]);
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length);
+    for (const { topic, label } of drillTopics) {
+      const topicDrills = drills.filter((drill) => drill.topic === topic);
+      const list = drillsSection(page).getByRole("list", { name: new RegExp(`^${label}`) });
+      await expect(list.getByRole("link")).toHaveCount(topicDrills.length);
+      for (const drill of topicDrills) {
+        const link = list.getByRole("link", { name: drill.title });
+        await expect(link).toHaveAttribute("href", `/drills/${drill.id}`);
+        await expect(link.locator("[data-slot=badge]")).toHaveText([drill.difficulty, ...drill.tags]);
+        await expect(link).toContainText("Python not solved");
+      }
     }
     await captureEvidence(page, "home", "home-drill-list");
   });
 
   test("home-open-drill: clicking a drill opens its page", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("list", { name: "Drills" }).getByRole("link", { name: "Sum a range with a step" }).click();
+    await drillsSection(page).getByRole("link", { name: "Sum a range with a step" }).click();
     await expect(page).toHaveURL("/drills/for-loop-range");
     await expect(page.getByRole("heading", { level: 1, name: "Sum a range with a step" })).toBeVisible();
     await captureEvidence(page, "home", "home-open-drill");
@@ -37,5 +70,108 @@ test.describe("home", () => {
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { level: 1, name: "Grindstone" })).toBeVisible();
     await captureEvidence(page, "home", "home-back-from-drill");
+  });
+
+  test("home-start-here: a new visitor is pointed at the first loops drill", async ({ page }) => {
+    await page.goto("/");
+    const card = page.getByRole("region", { name: "Start here" });
+    await expect(card.getByText(rangeDrill.title)).toBeVisible();
+    await expect(card.getByRole("link", { name: "Start in Python" })).toHaveAttribute("href", "/drills/for-loop-range?lang=python");
+    await expect(page.getByRole("region", { name: "Activity" })).toContainText("0 day streak");
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", `0 of ${drills.length} drills`);
+    await captureEvidence(page, "home", "home-start-here");
+  });
+
+  test("home-progress-recorded: solving a drill shows up on the home page", async ({ page }) => {
+    await page.goto("/drills/for-loop-range");
+    const toggle = page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await pasteCode(page, rangeDrill.languages.typescript.solution);
+    await page.getByRole("button", { name: "Run tests" }).click();
+    await expect(page.getByRole("status")).toHaveText("All 3 tests passed");
+
+    await page.getByRole("link", { name: "All drills" }).click();
+    const card = page.getByRole("region", { name: "Continue where you left off" });
+    await expect(card.getByText(rangeDrill.title)).toBeVisible();
+    await expect(card.getByRole("link", { name: "Continue in Python" })).toHaveAttribute("href", "/drills/for-loop-range?lang=python");
+    await expect(page.getByRole("region", { name: "Activity" })).toContainText("1 day streak");
+    await expect(drillsSection(page).getByRole("link", { name: rangeDrill.title })).toContainText("TypeScript solved");
+    await expect(topicToggle(page, "Loops")).toContainText("Py 0 · TS 1");
+    await captureEvidence(page, "home", "home-progress-recorded");
+  });
+
+  test("home-continue-language: Continue opens the drill in the language left unsolved", async ({ page }) => {
+    await seedProgress(page, [{ drillId: "dict-invert", language: "typescript", passed: false }]);
+    await page.goto("/");
+    await page.getByRole("region", { name: "Continue where you left off" }).getByRole("link", { name: "Continue in TypeScript" }).click();
+    await expect(page).toHaveURL("/drills/dict-invert?lang=typescript");
+    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await captureEvidence(page, "home", "home-continue-language");
+  });
+
+  test("home-activity: the streak and heatmap reflect recent days", async ({ page }) => {
+    const run = { drillId: "for-loop-range", language: "python" as const, passed: true }
+    await seedProgress(page, [run, run, run], 2);
+    await page.goto("/");
+    const activity = page.getByRole("region", { name: "Activity" });
+    await expect(activity).toContainText("3 day streak");
+    await expect(activity.getByRole("img")).toHaveAccessibleName(/^3 runs on 3 days in the last 16 weeks$/);
+    await captureEvidence(page, "home", "home-activity");
+  });
+
+  test("home-random-drill: Random drill opens a drill page", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Random drill" }).click();
+    await expect(page).toHaveURL(/\/drills\/[a-z0-9-]+$/);
+    await expect(page.getByRole("link", { name: "All drills" })).toBeVisible();
+    await captureEvidence(page, "home", "home-random-drill");
+  });
+
+  test("home-filter-topic: a topic card filters the list to that topic", async ({ page }) => {
+    const loops = drills.filter((drill) => drill.topic === "loops");
+    await page.goto("/");
+    await topicToggle(page, "Loops").click();
+    await expect(topicToggle(page, "Loops")).toHaveAttribute("aria-pressed", "true");
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(loops.length);
+    await expect(drillsSection(page).getByRole("heading", { level: 3 })).toHaveCount(1);
+    await expect(drillsSection(page).getByRole("heading", { level: 3 })).toContainText("Loops");
+    await expect(drillsSection(page).getByRole("status")).toHaveText(`${loops.length} of ${drills.length} drills`);
+    await captureEvidence(page, "home", "home-filter-topic");
+    await page.getByRole("button", { name: "Clear topic" }).click();
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length);
+  });
+
+  test("home-filter-difficulty: the Difficulty filter shows only that difficulty", async ({ page }) => {
+    const medium = drills.filter((drill) => drill.difficulty === "medium");
+    await page.goto("/");
+    await page.getByRole("group", { name: "Difficulty" }).getByRole("button", { name: "Medium" }).click();
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(medium.length);
+    for (const drill of medium) await expect(drillsSection(page).getByRole("link", { name: drill.title })).toBeVisible();
+    await captureEvidence(page, "home", "home-filter-difficulty");
+  });
+
+  test("home-filter-status: the Status filter splits solved and unsolved drills", async ({ page }) => {
+    await seedProgress(page, [
+      { drillId: "for-loop-range", language: "python", passed: true },
+      { drillId: "for-loop-range", language: "typescript", passed: true }
+    ]);
+    await page.goto("/");
+    const status = page.getByRole("group", { name: "Status" });
+    await status.getByRole("button", { name: "Unsolved" }).click();
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length - 1);
+    await status.getByRole("button", { name: "Solved", exact: true }).click();
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(1);
+    await expect(drillsSection(page).getByRole("link", { name: rangeDrill.title })).toContainText("Python solved");
+    await captureEvidence(page, "home", "home-filter-status");
+  });
+
+  test("home-filter-empty: filters that match nothing offer to clear them", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("group", { name: "Status" }).getByRole("button", { name: "Solved", exact: true }).click();
+    await expect(drillsSection(page).getByText("No drills match these filters.")).toBeVisible();
+    await captureEvidence(page, "home", "home-filter-empty");
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length);
   });
 });

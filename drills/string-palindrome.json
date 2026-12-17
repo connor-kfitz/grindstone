@@ -3,6 +3,7 @@
   "title": "Palindrome check",
   "prompt": "Return whether the text reads the same forwards and backwards, ignoring case and anything that isn't a letter or digit.",
   "difficulty": "medium",
+  "topic": "strings",
   "tags": ["strings", "booleans"],
   "languages": {
     "python": {

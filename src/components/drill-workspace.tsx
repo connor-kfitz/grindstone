@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+
+import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +11,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useDrillRunner } from "@/hooks/use-drill-runner";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
 import { formatCall, resultSummary } from "@/lib/helpers";
+import { recordRun } from "@/lib/progress";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 
@@ -26,12 +29,18 @@ function starterCode(drill: Drill): Record<DrillLanguageId, string> {
 }
 
 export function DrillWorkspace({ drill }: { drill: Drill }) {
-  const [language, setLanguage] = useState<DrillLanguageId>("python");
+  const searchParams = useSearchParams();
+  const [language, setLanguage] = useState<DrillLanguageId>(() => (searchParams.get("lang") === "typescript" ? "typescript" : "python"));
   const [code, setCode] = useState(() => starterCode(drill));
   const { state, run } = useDrillRunner(drill);
   const syntaxIssue = usePythonSyntaxCheck(code[language], language === "python");
   const issues = useMemo(() => (syntaxIssue ? [syntaxIssue] : []), [syntaxIssue]);
   const busy = state.status === "loading" || state.status === "running";
+
+  useEffect(() => {
+    if (state.status !== "done") return;
+    recordRun({ drillId: drill.id, language: state.result.language, passed: state.result.passed, at: new Date() });
+  }, [drill.id, state]);
 
   const statusTone = state.status === "done"
     ? state.result.passed ? "text-success" : "text-destructive"

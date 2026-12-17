@@ -3,6 +3,7 @@
   "title": "Capitalize each word",
   "prompt": "Capitalize the first letter of every word and lowercase the rest. Words are separated by single spaces.",
   "difficulty": "easy",
+  "topic": "strings",
   "tags": ["strings"],
   "languages": {
     "python": {

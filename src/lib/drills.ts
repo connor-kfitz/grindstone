@@ -18,11 +18,14 @@ export const drillTestSchema = z.strictObject({
   expected: z.json()
 });
 
+export const drillTopicSchema = z.enum(["loops", "conditionals", "collections", "strings", "classes"]);
+
 export const drillSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "id must be kebab-case"),
   title: z.string().min(1),
   prompt: z.string().min(1),
   difficulty: z.enum(["easy", "medium", "hard"]),
+  topic: drillTopicSchema,
   tags: z.array(z.string().min(1)).min(1),
   languages: z.strictObject({
     python: languageSchema,

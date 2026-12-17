@@ -3,6 +3,7 @@
   "title": "Stack class",
   "prompt": "Write a Stack class that holds numbers: push(item) adds to the top, pop() removes and returns the top item, peek() returns it without removing it, and size() returns how many items there are. On an empty stack, pop() and peek() return None (Python) or null (TypeScript). The run_stack / runStack function is already written.",
   "difficulty": "medium",
+  "topic": "classes",
   "tags": ["classes", "fields", "methods", "lists"],
   "languages": {
     "python": {

@@ -3,6 +3,7 @@
   "title": "Rectangle methods",
   "prompt": "The Rectangle class already stores width and height. Add an area() method and a perimeter() method. The measure function below the class is already written.",
   "difficulty": "easy",
+  "topic": "classes",
   "tags": ["classes", "methods"],
   "languages": {
     "python": {

@@ -3,6 +3,7 @@
   "title": "Squares of the even numbers",
   "prompt": "Return the squares of the even numbers in the list, in their original order. Try a list comprehension in Python and filter + map in TypeScript.",
   "difficulty": "easy",
+  "topic": "collections",
   "tags": ["lists", "comprehensions"],
   "languages": {
     "python": {

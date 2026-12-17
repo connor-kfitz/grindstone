@@ -3,6 +3,7 @@
   "title": "Count the vowels",
   "prompt": "Count the vowels (a, e, i, o, u) in the text, ignoring case.",
   "difficulty": "easy",
+  "topic": "strings",
   "tags": ["strings", "loops"],
   "languages": {
     "python": {

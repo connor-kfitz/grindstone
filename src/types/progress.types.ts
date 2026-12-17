@@ -1,0 +1,47 @@
+import type { z } from "zod";
+
+import type { progressSchema } from "@/lib/progress";
+import type { DrillDifficulty, DrillSummary, DrillTopic } from "@/types/drill.types";
+import type { DrillLanguageId } from "@/types/runner.types";
+
+export type ProgressData = z.infer<typeof progressSchema>;
+
+export interface RunRecord {
+  drillId: string;
+  language: DrillLanguageId;
+  passed: boolean;
+  at: Date;
+}
+
+export type DrillStatus = Record<DrillLanguageId, boolean>;
+
+export interface TopicSummary {
+  topic: DrillTopic;
+  label: string;
+  total: number;
+  solved: number;
+  python: number;
+  typescript: number;
+}
+
+export interface ActivityDay {
+  date: string;
+  count: number;
+  future: boolean;
+}
+
+export interface SuggestedDrill {
+  kind: "start" | "continue" | "next";
+  drill: DrillSummary;
+  language: DrillLanguageId;
+}
+
+export type StatusFilter = "all" | "unsolved" | "solved";
+
+export type DifficultyFilter = "any" | DrillDifficulty;
+
+export interface DrillFilters {
+  topic: DrillTopic | null;
+  difficulty: DifficultyFilter;
+  status: StatusFilter;
+}

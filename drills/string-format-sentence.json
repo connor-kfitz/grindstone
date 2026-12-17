@@ -3,6 +3,7 @@
   "title": "Format a sentence",
   "prompt": "Return a sentence like \"Ada is 36 years old.\" using an f-string (Python) or template literal (TypeScript). Write \"year\" instead of \"years\" when age is 1.",
   "difficulty": "easy",
+  "topic": "strings",
   "tags": ["strings", "formatting", "conditionals"],
   "languages": {
     "python": {

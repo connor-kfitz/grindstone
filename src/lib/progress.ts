@@ -1,0 +1,66 @@
+import { z } from "zod";
+
+import { emptyProgress, withRun } from "@/lib/helpers";
+import type { ProgressData, RunRecord } from "@/types/progress.types";
+
+export const progressStorageKey = "grindstone:progress";
+
+const changeEvent = "grindstone:progress-change";
+
+const languageIdSchema = z.enum(["python", "typescript"]);
+
+export const progressSchema = z.object({
+  version: z.literal(1),
+  drills: z.record(z.string(), z.partialRecord(languageIdSchema, z.object({
+    attempts: z.number().int().nonnegative(),
+    passed: z.boolean(),
+    lastRunAt: z.string()
+  }))),
+  days: z.record(z.string(), z.number().int().nonnegative()),
+  last: z.object({ drillId: z.string(), language: languageIdSchema }).nullable()
+});
+
+export function parseProgress(raw: string | null): ProgressData {
+  if (!raw) return emptyProgress();
+  try {
+    const result = progressSchema.safeParse(JSON.parse(raw));
+    return result.success ? result.data : emptyProgress();
+  } catch {
+    return emptyProgress();
+  }
+}
+
+let cachedRaw: string | null = null;
+let cachedProgress: ProgressData = emptyProgress();
+
+export const serverProgress: ProgressData = emptyProgress();
+
+export function readProgress(): ProgressData {
+  const raw = window.localStorage.getItem(progressStorageKey);
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedProgress = parseProgress(raw);
+  }
+  return cachedProgress;
+}
+
+export function recordRun(run: RunRecord) {
+  try {
+    window.localStorage.setItem(progressStorageKey, JSON.stringify(withRun(readProgress(), run)));
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+export function subscribeToProgress(onChange: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === progressStorageKey) onChange();
+  }
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(changeEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(changeEvent, onChange);
+  }
+}
