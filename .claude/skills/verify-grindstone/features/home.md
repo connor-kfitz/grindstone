@@ -1,8 +1,8 @@
 # Home
 
-The landing page at the site root. It shows the app name and a "Drills" list with one row
-per drill file, sorted by id. Each row shows the drill's title, difficulty and tags, and
-links to that drill's page. Every drill page has an "All drills" link back here.
+The landing page at the site root. It shows the app name and a "Drills" card with one row
+per drill file, sorted by id. Each row shows the drill's title, then its difficulty and tags
+as badges, and links to that drill's page. Every drill page has an "All drills" link back here.
 
 ## Sub-features
 
@@ -25,7 +25,8 @@ from `src/lib/drills.ts`, so it keeps passing as drills are added.
   expects a level-1 heading named "Grindstone".
 - **Drill list.** `pnpm verify --grep home-drill-list` visits `/`, expects the list named
   "Drills" to hold exactly one link per drill file, and for each drill a link whose name
-  contains its title, difficulty and tags and whose `href` is `/drills/<id>`.
+  contains its title, whose `href` is `/drills/<id>`, and whose badges read the difficulty
+  followed by each tag, in drill-file order.
 - **Open a drill.** `pnpm verify --grep home-open-drill` clicks the "Sum a range with a step"
   link and expects the URL `/drills/for-loop-range` and a level-1 heading with that title.
 - **Back from a drill.** `pnpm verify --grep home-back-from-drill` visits
@@ -39,6 +40,5 @@ from `src/lib/drills.ts`, so it keeps passing as drills are added.
 
 - The first run compiles the page in dev mode and can take several seconds; Playwright's
   default timeouts cover it.
-- The difficulty and tags are uppercased by CSS only. Accessible names keep the source
-  case from the drill file (`easy · loops, ranges`), so match against that, not the
-  screenshot.
+- The difficulty and tags are shadcn Badges. Locate them inside the row's link with
+  `[data-slot=badge]`; the difficulty badge comes first.

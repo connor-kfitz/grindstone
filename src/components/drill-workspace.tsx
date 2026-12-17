@@ -3,16 +3,16 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
-import { SegmentedRadioGroup } from "@/components/ui/segmented-radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useDrillRunner } from "@/hooks/use-drill-runner";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
 import { formatCall, resultSummary } from "@/lib/helpers";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
-import type { RadioOption } from "@/types/ui.types";
 
-const languageOptions: RadioOption<DrillLanguageId>[] = [
+const languages: { value: DrillLanguageId; label: string }[] = [
   { value: "python", label: "Python" },
   { value: "typescript", label: "TypeScript" }
 ];
@@ -34,12 +34,25 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
   const busy = state.status === "loading" || state.status === "running";
 
   const statusTone = state.status === "done"
-    ? state.result.passed ? "text-pass" : "text-fail"
-    : state.status === "error" ? "text-fail" : "text-muted";
+    ? state.result.passed ? "text-success" : "text-destructive"
+    : state.status === "error" ? "text-destructive" : "text-muted-foreground";
 
   return (
     <div className="flex flex-col gap-5">
-      <SegmentedRadioGroup label="Language" options={languageOptions} value={language} onChange={setLanguage}/>
+      <ToggleGroup
+        aria-label="Language"
+        variant="outline"
+        spacing={0}
+        value={[language]}
+        onValueChange={(value) => {
+          const next = languages.find((option) => option.value === value[0]);
+          if (next) setLanguage(next.value);
+        }}
+      >
+        {languages.map((option) => (
+          <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
+        ))}
+      </ToggleGroup>
 
       <CodeEditor
         label="Code"
@@ -52,38 +65,46 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
       />
 
       <div className="flex gap-2">
-        <Button variant="primary" isDisabled={busy} onPress={() => run(language, code[language])}>
+        <Button disabled={busy} onClick={() => run(language, code[language])}>
           Run tests
         </Button>
-        <Button onPress={() => setCode({ ...code, [language]: starterCode(drill)[language] })}>
+        <Button variant="outline" onClick={() => setCode({ ...code, [language]: starterCode(drill)[language] })}>
           Reset code
         </Button>
       </div>
 
-      <section aria-labelledby="results-heading" className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-        <h2 id="results-heading" className="text-xs font-medium uppercase tracking-wider text-muted">Results</h2>
-        <p role="status" className={`font-mono text-sm ${statusTone}`}>
-          {(state.status === "idle" || state.status === "loading" || state.status === "running") && statusMessages[state.status]}
-          {state.status === "error" && state.message}
-          {state.status === "done" && resultSummary(state.result)}
-        </p>
-        {state.status === "done" && (
-          <ul className="flex flex-col gap-1 font-mono text-sm">
-            {state.result.outcomes.map((outcome, index) => (
-              <li
-                key={index}
-                className={`border-l-2 py-1 pl-3 ${outcome.passed ? "border-pass text-foreground" : "border-fail bg-fail/5 text-foreground"}`}
-              >
-                <span className={outcome.passed ? "text-pass" : "text-fail"}>{outcome.passed ? "Pass" : "Fail"}</span>
-                : {formatCall(drill.languages[state.result.language].functionName, outcome.args)}
-                <span className="text-muted">
-                  {" "}expected {JSON.stringify(outcome.expected)}
-                  {outcome.error ? `, error: ${outcome.error}` : `, got ${JSON.stringify(outcome.actual ?? null)}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section aria-labelledby="results-heading">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2 id="results-heading">Results</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <p role="status" className={`text-sm font-medium ${statusTone}`}>
+              {(state.status === "idle" || state.status === "loading" || state.status === "running") && statusMessages[state.status]}
+              {state.status === "error" && state.message}
+              {state.status === "done" && resultSummary(state.result)}
+            </p>
+            {state.status === "done" && (
+              <ul className="flex flex-col gap-1 font-mono text-sm">
+                {state.result.outcomes.map((outcome, index) => (
+                  <li
+                    key={index}
+                    className={`rounded-md border-l-2 px-3 py-1.5 ${outcome.passed ? "border-success bg-success/5" : "border-destructive bg-destructive/5"}`}
+                  >
+                    <span className={outcome.passed ? "text-success" : "text-destructive"}>{outcome.passed ? "Pass" : "Fail"}</span>
+                    : {formatCall(drill.languages[state.result.language].functionName, outcome.args)}
+                    <span className="text-muted-foreground">
+                      {" "}expected {JSON.stringify(outcome.expected)}
+                      {outcome.error ? `, error: ${outcome.error}` : `, got ${JSON.stringify(outcome.actual ?? null)}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       </section>
     </div>
   );

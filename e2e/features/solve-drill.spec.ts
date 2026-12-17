@@ -36,8 +36,9 @@ async function pasteCode(page: Page, code: string) {
 }
 
 async function runCode(page: Page, language: "Python" | "TypeScript", code?: string) {
-  await page.getByRole("radiogroup", { name: "Language" }).getByText(language, { exact: true }).click();
-  await expect(page.getByRole("radio", { name: language })).toBeChecked();
+  const toggle = page.getByRole("group", { name: "Language" }).getByRole("button", { name: language, exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   if (code !== undefined) await pasteCode(page, code);
   await page.getByRole("button", { name: "Run tests" }).click();
 }

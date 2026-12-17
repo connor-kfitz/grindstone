@@ -22,13 +22,18 @@
     "review:scope": "tsx scripts/review/check-pr-scope.ts"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@monaco-editor/react": "^4.7.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.93.0",
     "monaco-editor": "^0.58.0",
     "next": "16.5.2",
     "pyodide": "^314.0.8",
     "react": "19.3.1",
-    "react-aria-components": "^1.23.0",
     "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -43,7 +48,6 @@
     "eslint-config-next": "16.5.2",
     "lefthook": "^2.3.3",
     "tailwindcss": "4.3.3",
-    "tailwindcss-react-aria-components": "^2.2.0",
     "tsx": "^4.23.16",
     "typescript": "^5",
     "typescript-eslint": "^8.76.0",

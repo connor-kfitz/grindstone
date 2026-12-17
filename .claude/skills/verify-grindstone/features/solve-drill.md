@@ -37,8 +37,8 @@ reference solutions from `drills/for-loop-range.json`.
   selects all and deletes, presses Tab and types `x`, and expects the editor to show `    x`
   with focus still on its `textbox "Code"`. Then it presses Escape and Tab and expects the
   "Run tests" button to be focused.
-- **Fail.** `pnpm verify --grep drill-run-fail` clicks "TypeScript" in the Language
-  radiogroup, expects the TypeScript radio to be checked, clicks
+- **Fail.** `pnpm verify --grep drill-run-fail` clicks the "TypeScript" button in the
+  `group "Language"`, expects it to have `aria-pressed="true"`, clicks
   "Run tests" and expects the status "1 of 3 tests passed" and a row starting
   `Fail: sumRange(0, 5, 1)`.
 - **Pass in TypeScript.** `pnpm verify --grep drill-run-pass-typescript` picks
@@ -71,9 +71,9 @@ reference solutions from `drills/for-loop-range.json`.
 - Don't assert a 404 status for unknown drills. With Cache Components the page streams, so
   the first request for an unknown id returns 200 with the not-found UI and `noindex`
   (`dynamicParams` is unavailable). Later requests for the same id may return 404 from cache.
-- The language picker is a React Aria RadioGroup. Its native radio inputs are visually
-  hidden under their labels, so `getByRole("radio").check()` retries until it times out.
-  Click the visible option text inside the radiogroup, then assert the radio is checked.
+- The language picker is a shadcn ToggleGroup (Base UI): a `group "Language"` of buttons,
+  with `aria-pressed="true"` on the selected one. Clicking the selected button again does not
+  deselect it.
 - The Code editor is Monaco, loaded from `/monaco/vs/`. Those files are copied from
   `node_modules` by `pnpm monaco:copy` (part of `pnpm assets:copy`, which `pnpm dev` and
   `pnpm build` run first). Without them the editor stays on "Loading editor…".

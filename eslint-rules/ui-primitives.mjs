@@ -1,17 +1,17 @@
 const wrappers = {
   button: "Button",
-  input: "a React Aria field wrapper",
-  select: "a React Aria Select wrapper",
-  textarea: "TextAreaField"
+  input: "the shadcn Input",
+  select: "the shadcn Select",
+  textarea: "the shadcn Textarea"
 }
 
 const rule = {
   meta: {
     type: "suggestion",
-    docs: { description: "Use the React Aria wrappers in src/components/ui/ instead of raw form controls" },
+    docs: { description: "Use the shadcn components in src/components/ui/ instead of raw form controls" },
     schema: [],
     messages: {
-      raw: "Don't render a raw <{{element}}>. Use {{wrapper}} from src/components/ui/, or add a wrapper there around the React Aria component that fits."
+      raw: "Don't render a raw <{{element}}>. Use {{wrapper}} from src/components/ui/, or add the shadcn component that fits with `pnpm dlx shadcn@latest add`."
     }
   },
 
