@@ -1,0 +1,27 @@
+{
+  "id": "class-init-fields",
+  "title": "Store constructor arguments as fields",
+  "prompt": "Define a Dog class whose constructor takes name and age and stores them as fields, so dog.name and dog.age read them back. Python: __init__(self, name, age) and self.name = name. TypeScript: declare the fields, then constructor(name: string, age: number) and this.name = name.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 2,
+  "tags": ["classes", "constructor", "fields"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n",
+      "check": "def check_dog(name, age):\n    dog = Dog(name, age)\n    return [dog.name, dog.age]\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n}\n",
+      "check": "function checkDog(name: string, age: number): [string, number] {\n  const dog = new Dog(name, age);\n  return [dog.name, dog.age];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Rex", 3], "expected": ["Rex", 3], "label": "Dog(\"Rex\", 3) has name \"Rex\" and age 3" },
+    { "args": ["Bella", 7], "expected": ["Bella", 7], "label": "Dog(\"Bella\", 7) has name \"Bella\" and age 7" }
+  ]
+}

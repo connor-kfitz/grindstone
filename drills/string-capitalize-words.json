@@ -1,9 +1,10 @@
 {
   "id": "string-capitalize-words",
-  "title": "Capitalize each word",
+  "title": "Change the case of each word",
   "prompt": "Capitalize the first letter of every word and lowercase the rest. Words are separated by single spaces.",
   "difficulty": "easy",
   "topic": "strings",
+  "step": 4,
   "tags": ["strings"],
   "languages": {
     "python": {

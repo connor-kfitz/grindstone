@@ -1,9 +1,10 @@
 {
   "id": "set-unique-sorted",
-  "title": "Unique numbers, sorted",
+  "title": "Remove duplicates with a set",
   "prompt": "Return the distinct numbers from the list, sorted from smallest to largest. Use a set to drop the duplicates.",
   "difficulty": "easy",
   "topic": "collections",
+  "step": 6,
   "tags": ["sets", "sorting"],
   "languages": {
     "python": {

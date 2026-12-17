@@ -1,0 +1,26 @@
+{
+  "id": "list-append",
+  "title": "Build a new list with append",
+  "prompt": "Return a new list with every number doubled, in the same order. Start from an empty list and add to it with append() in Python or push() in TypeScript.",
+  "difficulty": "easy",
+  "topic": "collections",
+  "step": 1,
+  "tags": ["lists", "append"],
+  "languages": {
+    "python": {
+      "functionName": "double_all",
+      "starter": "def double_all(numbers):\n    pass\n",
+      "solution": "def double_all(numbers):\n    doubled = []\n    for number in numbers:\n        doubled.append(number * 2)\n    return doubled\n"
+    },
+    "typescript": {
+      "functionName": "doubleAll",
+      "starter": "function doubleAll(numbers: number[]): number[] {\n  return [];\n}\n",
+      "solution": "function doubleAll(numbers: number[]): number[] {\n  const doubled: number[] = [];\n  for (const number of numbers) {\n    doubled.push(number * 2);\n  }\n  return doubled;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[1, 2, 3]], "expected": [2, 4, 6] },
+    { "args": [[-1, 0]], "expected": [-2, 0] },
+    { "args": [[]], "expected": [] }
+  ]
+}

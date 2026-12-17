@@ -1,9 +1,10 @@
 {
   "id": "string-count-vowels",
-  "title": "Count the vowels",
+  "title": "Check each character of a string",
   "prompt": "Count the vowels (a, e, i, o, u) in the text, ignoring case.",
   "difficulty": "easy",
   "topic": "strings",
+  "step": 3,
   "tags": ["strings", "loops"],
   "languages": {
     "python": {

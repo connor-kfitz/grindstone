@@ -1,9 +1,10 @@
 {
   "id": "conditional-describe-number",
-  "title": "Describe a number",
+  "title": "Write a one-line conditional (ternary)",
   "prompt": "Describe the number's sign and parity, like \"positive even\" or \"negative odd\". Return \"zero\" for 0. Try a conditional expression (ternary) for each word.",
   "difficulty": "easy",
   "topic": "conditionals",
+  "step": 5,
   "tags": ["conditionals", "strings"],
   "languages": {
     "python": {

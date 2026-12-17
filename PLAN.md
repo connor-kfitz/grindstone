@@ -10,6 +10,10 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 - [x] 30 handwritten drills: loops (for/while, ranges, steps, reverse, break/continue, nested),
       conditionals, collections (lists, dicts, sets), string ops, classes (add fields/methods)
 - [x] Each drill exists in **both Python and TypeScript**, solvable side by side
+- [x] Drills form a numbered **path per topic** with literal titles ("Loop backwards",
+      "Store constructor arguments as fields"): step 1 is the bare syntax, later steps build on it.
+      The Classes path grows one `Dog` class a step at a time, graded by a hidden `check`
+      so the editor holds only the class
 - [x] Run → test → pass/fail loop, with per-test results and a timeout for infinite loops
 - [x] Code editor (Monaco), self-hosted from `/monaco/vs/`
 - [x] Python syntax errors as editor markers (Pyodide `compile()` in its own worker, see Editor diagnostics)

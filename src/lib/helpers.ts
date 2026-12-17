@@ -1,4 +1,4 @@
-import type { DrillSummary, DrillTopic } from "@/types/drill.types";
+import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, DrillRunResult, JsonValue } from "@/types/runner.types";
 
@@ -44,6 +44,17 @@ export const languageLabels: Record<DrillLanguageId, string> = { python: "Python
 
 export function topicLabel(topic: DrillTopic) {
   return drillTopics.find((entry) => entry.topic === topic)?.label ?? topic;
+}
+
+export function inPathOrder<T extends Pick<DrillSummary, "topic" | "step">>(drills: T[]): T[] {
+  const topicOrder = drillTopics.map((entry) => entry.topic);
+  return [...drills].sort((left, right) => topicOrder.indexOf(left.topic) - topicOrder.indexOf(right.topic) || left.step - right.step);
+}
+
+export function drillPath(drills: DrillSummary[], drill: Pick<DrillSummary, "topic" | "step">): DrillPath {
+  const path = inPathOrder(drills.filter((candidate) => candidate.topic === drill.topic));
+  const index = path.findIndex((candidate) => candidate.step === drill.step);
+  return { step: drill.step, total: path.length, previous: path[index - 1], next: path[index + 1] }
 }
 
 export function emptyProgress(): ProgressData {
@@ -139,9 +150,7 @@ export function suggestDrill(drills: DrillSummary[], progress: ProgressData): Su
     if (language) return { kind: "continue", drill: lastDrill, language }
   }
 
-  const topicOrder = drillTopics.map((entry) => entry.topic);
-  const inTopicOrder = [...drills].sort((left, right) => topicOrder.indexOf(left.topic) - topicOrder.indexOf(right.topic));
-  for (const drill of inTopicOrder) {
+  for (const drill of inPathOrder(drills)) {
     const language = firstUnsolvedLanguage(drillStatus(progress, drill.id));
     if (language) return { kind: last ? "next" : "start", drill, language }
   }

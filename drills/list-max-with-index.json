@@ -1,9 +1,10 @@
 {
   "id": "list-max-with-index",
-  "title": "Largest number and where it is",
+  "title": "Find the largest item and its index",
   "prompt": "Return [largest, index] for a non-empty list of numbers, without using max() or Math.max. If the largest appears more than once, use its first index.",
   "difficulty": "easy",
   "topic": "collections",
+  "step": 3,
   "tags": ["lists", "loops"],
   "languages": {
     "python": {

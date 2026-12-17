@@ -1,9 +1,10 @@
 {
   "id": "loop-while-digit-sum",
-  "title": "Digit sum with a while loop",
+  "title": "Loop with while until a condition is met",
   "prompt": "Return the sum of the digits of a non-negative integer n. Use a while loop that takes off the last digit each time round.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 9,
   "tags": ["loops", "while"],
   "languages": {
     "python": {

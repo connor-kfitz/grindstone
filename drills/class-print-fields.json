@@ -1,0 +1,27 @@
+{
+  "id": "class-print-fields",
+  "title": "Make printing an object show its fields",
+  "prompt": "Same Dog (name and age from the constructor), but turning one into text should show its fields, like Dog(name=Rex, age=3). In Python, add __str__, which print() and str() use. In TypeScript, add toString(), which String(dog) and template literals use.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 6,
+  "tags": ["classes", "printing"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f\"Dog(name={self.name}, age={self.age})\"\n",
+      "check": "def check_dog(name, age):\n    return str(Dog(name, age))\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n\n  toString(): string {\n    return `Dog(name=${this.name}, age=${this.age})`;\n  }\n}\n",
+      "check": "function checkDog(name: string, age: number): string {\n  return String(new Dog(name, age));\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Rex", 3], "expected": "Dog(name=Rex, age=3)", "label": "printing Dog(\"Rex\", 3)" },
+    { "args": ["Bella", 7], "expected": "Dog(name=Bella, age=7)", "label": "printing Dog(\"Bella\", 7)" }
+  ]
+}

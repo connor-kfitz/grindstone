@@ -93,7 +93,7 @@ export function DrillList({ drills, shown, total, progress, filters, onFiltersCh
             {group.label}
             <span className="text-xs font-normal text-muted-foreground tabular-nums">{group.drills.length}</span>
           </h3>
-          <ul aria-labelledby={`topic-${group.topic}`} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ol aria-labelledby={`topic-${group.topic}`} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {group.drills.map((drill) => (
               <li key={drill.id}>
                 <Link
@@ -101,7 +101,12 @@ export function DrillList({ drills, shown, total, progress, filters, onFiltersCh
                   className="group/row flex h-full flex-col gap-2 rounded-lg border bg-card px-3 py-2.5 outline-none transition-colors hover:border-(--topic)/45 hover:bg-(--topic)/6 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="flex items-start justify-between gap-3">
-                    <span className="font-medium transition-colors group-hover/row:text-(--topic)">{drill.title}</span>
+                    <span className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-(--topic)/40 text-xs text-(--topic) tabular-nums">
+                        <span className="sr-only">Step </span>{drill.step}
+                      </span>
+                      <span className="font-medium transition-colors group-hover/row:text-(--topic)">{drill.title}</span>
+                    </span>
                     <DrillStatusMarks status={drillStatus(progress, drill.id)}/>
                   </span>
                   <span className="flex flex-wrap gap-1">
@@ -111,7 +116,7 @@ export function DrillList({ drills, shown, total, progress, filters, onFiltersCh
                 </Link>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       ))}
     </section>

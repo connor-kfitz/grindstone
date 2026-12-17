@@ -1,0 +1,26 @@
+{
+  "id": "class-define-empty",
+  "title": "Define an empty class",
+  "prompt": "Define a class named Dog with nothing in it yet. The tests create a Dog and check that it is one. The same Dog grows a little in each step of the Classes path, and each step starts from a blank editor so you type the whole class again.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 1,
+  "tags": ["classes"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    pass\n",
+      "check": "def check_dog():\n    return isinstance(Dog(), Dog)\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n}\n",
+      "check": "function checkDog(): boolean {\n  return new Dog() instanceof Dog;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [], "expected": true, "label": "Dog() makes a Dog" }
+  ]
+}

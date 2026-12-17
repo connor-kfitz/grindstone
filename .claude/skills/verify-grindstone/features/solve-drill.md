@@ -1,11 +1,15 @@
 # Solve a drill
 
-The drill page shows one drill's title, difficulty, tags and prompt above a Monaco code
+The drill page shows where the drill sits in its topic's path ("Loops · Step 4 of 10"), then
+its title, difficulty, tags and prompt above a Monaco code
 editor prefilled with starter code (syntax highlighting for both languages, and TypeScript
 type errors as red squiggles). Python syntax errors are checked as the user types: the
 error gets a red squiggle and a "Line N: message" line appears under the editor. The user picks Python or TypeScript, writes a solution, and
 clicks "Run tests". The code runs in a Web Worker in the browser, and the Results section
-reports how many tests passed, with each call, its expected value and what the code returned.
+reports how many tests passed, with each call (or the test's label, for drills graded by a
+hidden check such as the Classes path, where the user writes only the class), its expected
+value and what the code returned. When every test passes, a "Next step: <title>" link
+appears. A Path navigation at the bottom links to the previous and next steps.
 Code that runs longer than 5 seconds is stopped with a message about infinite loops.
 Every finished run is recorded in localStorage for the home page's progress.
 
@@ -17,6 +21,9 @@ Every finished run is recorded in localStorage for the home page's progress.
 - `drill-run-fail`: running the TypeScript starter code reports "1 of 3 tests passed" with failing rows
 - `drill-run-pass-typescript`: running the TypeScript reference solution reports "All 3 tests passed"
 - `drill-run-pass-python`: running the Python reference solution reports "All 3 tests passed"
+- `drill-path-nav`: the page shows "Loops · Step N of M" and a Path navigation linking to the previous and next steps
+- `drill-next-after-pass`: passing every test shows a "Next step: <title>" link that opens the next drill
+- `drill-run-labelled`: on a class drill graded by a hidden check, missing code fails with "Dog is not defined" and passing rows show each test's label
 - `drill-run-timeout`: an infinite loop is stopped after 5 seconds with an infinite-loop message
 - `drill-python-syntax-error`: Python code with a missing colon gets a red squiggle and the message "Line 1: expected ':'"
 - `drill-python-syntax-cleared`: replacing it with valid code removes the squiggle and the message
@@ -29,11 +36,12 @@ Every finished run is recorded in localStorage for the home page's progress.
 
 ## Driving it with Playwright
 
-Preconditions: baseline only. Every journey uses the `for-loop-range` drill and reads its
-reference solutions from `drills/for-loop-range.json`.
+Preconditions: baseline only. Most journeys use the `for-loop-range` drill (loops step 4) and
+read its reference solutions from `drills/for-loop-range.json`; `drill-run-labelled` uses
+`class-init-fields`.
 
 - **Open.** `pnpm verify --grep drill-open` visits `/drills/for-loop-range` and expects a
-  level-1 heading "Sum a range with a step", the prompt text, and the Code editor
+  level-1 heading "Keep a running total in a loop", the prompt text, and the Code editor
   showing `def sum_range(start, stop, step):`.
 - **Open in a language.** `pnpm verify --grep drill-open-language` visits
   `/drills/for-loop-range?lang=typescript` and expects the "TypeScript" button in the
@@ -53,6 +61,17 @@ reference solutions from `drills/for-loop-range.json`.
 - **Pass in Python.** `pnpm verify --grep drill-run-pass-python` pastes the Python reference
   solution, runs, sees "Loading Python…" or skips straight to the result, and expects
   "All 3 tests passed".
+- **Path nav.** `pnpm verify --grep drill-path-nav` opens `for-loop-range`, expects the text
+  "Loops · Step N of M" (from `drillPath()`), and in the `navigation "Path"` a link starting
+  "← Previous · Step N-1" to the previous drill and one starting "Next · Step N+1" holding the
+  next drill's title. Clicking Next opens that drill.
+- **Next after pass.** `pnpm verify --grep drill-next-after-pass` passes `for-loop-range` in
+  TypeScript, expects a link "Next step: <next title>", clicks it, and expects the next drill's URL.
+- **Labelled tests.** `pnpm verify --grep drill-run-labelled` opens
+  `/drills/class-init-fields?lang=typescript`, expects the editor to hold only
+  `// Define the Dog class here`, runs it and expects "0 of 2 tests passed" with two rows
+  mentioning "Dog is not defined", then pastes the reference solution and expects
+  "All 2 tests passed" and a row `Pass: Dog("Rex", 3) has name "Rex" and age 3`.
 - **Timeout.** `pnpm verify --grep drill-run-timeout` pastes TypeScript
   `function sumRange() { while (true) {} }`, runs, and expects the status
   "Stopped after 5 seconds. Check for an infinite loop." Run tests is enabled again.

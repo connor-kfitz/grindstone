@@ -1,0 +1,27 @@
+{
+  "id": "class-method-return",
+  "title": "Add a method that returns a value",
+  "prompt": "Same Dog (name and age from the constructor), plus a describe() method that returns a sentence like \"Rex is 3 years old\". In Python a method takes self first and reads self.name; in TypeScript it reads this.name.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 4,
+  "tags": ["classes", "methods"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n",
+      "check": "def check_dog(name, age):\n    return Dog(name, age).describe()\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n\n  describe(): string {\n    return `${this.name} is ${this.age} years old`;\n  }\n}\n",
+      "check": "function checkDog(name: string, age: number): string {\n  return new Dog(name, age).describe();\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Rex", 3], "expected": "Rex is 3 years old", "label": "Dog(\"Rex\", 3).describe()" },
+    { "args": ["Bella", 7], "expected": "Bella is 7 years old", "label": "Dog(\"Bella\", 7).describe()" }
+  ]
+}

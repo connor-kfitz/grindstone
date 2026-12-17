@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
+
 import { useSearchParams } from "next/navigation";
 
 import { useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -12,7 +14,7 @@ import { useDrillRunner } from "@/hooks/use-drill-runner";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
 import { formatCall, resultSummary } from "@/lib/helpers";
 import { recordRun } from "@/lib/progress";
-import type { Drill } from "@/types/drill.types";
+import type { Drill, DrillSummary } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 
 const languages: { value: DrillLanguageId; label: string }[] = [
@@ -28,7 +30,7 @@ function starterCode(drill: Drill): Record<DrillLanguageId, string> {
   return { python: drill.languages.python.starter, typescript: drill.languages.typescript.starter }
 }
 
-export function DrillWorkspace({ drill }: { drill: Drill }) {
+export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSummary | null }) {
   const searchParams = useSearchParams();
   const [language, setLanguage] = useState<DrillLanguageId>(() => (searchParams.get("lang") === "typescript" ? "typescript" : "python"));
   const [code, setCode] = useState(() => starterCode(drill));
@@ -103,7 +105,7 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
                     className={`rounded-md border-l-2 px-3 py-1.5 ${outcome.passed ? "border-success bg-success/5" : "border-destructive bg-destructive/5"}`}
                   >
                     <span className={outcome.passed ? "text-success" : "text-destructive"}>{outcome.passed ? "Pass" : "Fail"}</span>
-                    : {formatCall(drill.languages[state.result.language].functionName, outcome.args)}
+                    : {outcome.label ?? formatCall(drill.languages[state.result.language].functionName, outcome.args)}
                     <span className="text-muted-foreground">
                       {" "}expected {JSON.stringify(outcome.expected)}
                       {outcome.error ? `, error: ${outcome.error}` : `, got ${JSON.stringify(outcome.actual ?? null)}`}
@@ -111,6 +113,12 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {state.status === "done" && state.result.passed && next && (
+              <Link href={`/drills/${next.id}`} className={buttonVariants({ className: "self-start" })}>
+                {`Next step: ${next.title}`}
+                <span aria-hidden> →</span>
+              </Link>
             )}
           </CardContent>
         </Card>

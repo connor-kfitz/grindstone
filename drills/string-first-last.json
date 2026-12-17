@@ -1,0 +1,26 @@
+{
+  "id": "string-first-last",
+  "title": "Get the first and last character",
+  "prompt": "Return [first, last]: the first and last characters of a non-empty string. In Python, text[-1] counts from the end. In TypeScript, use text[text.length - 1].",
+  "difficulty": "easy",
+  "topic": "strings",
+  "step": 1,
+  "tags": ["strings", "indexing"],
+  "languages": {
+    "python": {
+      "functionName": "first_and_last",
+      "starter": "def first_and_last(text):\n    pass\n",
+      "solution": "def first_and_last(text):\n    return [text[0], text[-1]]\n"
+    },
+    "typescript": {
+      "functionName": "firstAndLast",
+      "starter": "function firstAndLast(text: string): string[] {\n  return [];\n}\n",
+      "solution": "function firstAndLast(text: string): string[] {\n  return [text[0], text[text.length - 1]];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["hello"], "expected": ["h", "o"] },
+    { "args": ["a"], "expected": ["a", "a"] },
+    { "args": ["Grindstone"], "expected": ["G", "e"] }
+  ]
+}

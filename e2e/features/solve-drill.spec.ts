@@ -1,16 +1,21 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { loadDrills } from "../../src/lib/drills";
+import { drillPath } from "../../src/lib/helpers";
 import { codeEditor, editorText, pasteCode } from "../editor";
 import { captureEvidence } from "../evidence";
 
+const drills = loadDrills();
+
 function requireDrill(id: string) {
-  const found = loadDrills().find((candidate) => candidate.id === id);
+  const found = drills.find((candidate) => candidate.id === id);
   if (!found) throw new Error(`Drill ${id} not found`);
   return found;
 }
 
 const drill = requireDrill("for-loop-range");
+const path = drillPath(drills, drill);
+const classDrill = requireDrill("class-init-fields");
 const brokenPython = "def sum_range(start, stop, step)\n    return 0\n";
 
 async function openDrill(page: Page) {
@@ -78,6 +83,44 @@ test.describe("solve-drill", () => {
     await runCode(page, "Python", drill.languages.python.solution);
     await expect(page.getByRole("status")).toHaveText("All 3 tests passed", { timeout: 60_000 });
     await captureEvidence(page, "solve-drill", "drill-run-pass-python");
+  });
+
+  test("drill-path-nav: the page shows the drill's step and links to its neighbours", async ({ page }) => {
+    if (!path.previous || !path.next) throw new Error("for-loop-range needs a previous and a next step");
+    await openDrill(page);
+    await expect(page.getByText(`Loops · Step ${path.step} of ${path.total}`)).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Path" });
+    await expect(nav.getByRole("link", { name: new RegExp(`^← Previous · Step ${path.previous.step}`) })).toHaveAttribute("href", `/drills/${path.previous.id}`);
+    await expect(nav.getByRole("link", { name: new RegExp(`^Next · Step ${path.next.step}`) })).toContainText(path.next.title);
+    await captureEvidence(page, "solve-drill", "drill-path-nav");
+    await nav.getByRole("link", { name: new RegExp(`^Next · Step ${path.next.step}`) }).click();
+    await expect(page).toHaveURL(`/drills/${path.next.id}`);
+    await expect(page.getByRole("heading", { level: 1, name: path.next.title })).toBeVisible();
+  });
+
+  test("drill-next-after-pass: passing every test offers the next step", async ({ page }) => {
+    if (!path.next) throw new Error("for-loop-range needs a next step");
+    await openDrill(page);
+    await runCode(page, "TypeScript", drill.languages.typescript.solution);
+    await expect(page.getByRole("status")).toHaveText("All 3 tests passed");
+    const next = page.getByRole("link", { name: `Next step: ${path.next.title}` });
+    await expect(next).toBeVisible();
+    await captureEvidence(page, "solve-drill", "drill-next-after-pass");
+    await next.click();
+    await expect(page).toHaveURL(`/drills/${path.next.id}`);
+  });
+
+  test("drill-run-labelled: a class drill checks the class and names each test", async ({ page }) => {
+    await page.goto(`/drills/${classDrill.id}?lang=typescript`);
+    await expect(page.getByRole("heading", { level: 1, name: classDrill.title })).toBeVisible();
+    await expect.poll(() => editorText(page)).toBe("// Define the Dog class here");
+    await page.getByRole("button", { name: "Run tests" }).click();
+    await expect(page.getByRole("status")).toHaveText("0 of 2 tests passed");
+    await expect(page.getByRole("listitem").filter({ hasText: "Dog is not defined" })).toHaveCount(2);
+    await runCode(page, "TypeScript", classDrill.languages.typescript.solution);
+    await expect(page.getByRole("status")).toHaveText("All 2 tests passed");
+    await expect(page.getByRole("listitem").filter({ hasText: "Pass: Dog(\"Rex\", 3) has name \"Rex\" and age 3" })).toBeVisible();
+    await captureEvidence(page, "solve-drill", "drill-run-labelled");
   });
 
   test("drill-run-timeout: an infinite loop is stopped", async ({ page }) => {

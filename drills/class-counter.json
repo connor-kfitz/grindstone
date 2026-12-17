@@ -1,9 +1,10 @@
 {
   "id": "class-counter",
-  "title": "Counter class",
+  "title": "Keep state between method calls",
   "prompt": "Finish the Counter class: a count field that starts at 0, an increment() method that adds 1, and a reset() method that sets it back to 0. The function below the class, which drives it, is already written.",
   "difficulty": "easy",
   "topic": "classes",
+  "step": 8,
   "tags": ["classes", "fields", "methods"],
   "languages": {
     "python": {

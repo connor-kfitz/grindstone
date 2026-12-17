@@ -10,6 +10,8 @@ import { captureEvidence } from "../evidence";
 const drills = loadDrills();
 const rangeDrill = drills.find((drill) => drill.id === "for-loop-range");
 if (!rangeDrill) throw new Error("Drill for-loop-range not found");
+const firstDrill = drills[0];
+if (!firstDrill) throw new Error("No drills found");
 
 function daysAgo(days: number) {
   const date = new Date();
@@ -46,9 +48,11 @@ test.describe("home", () => {
       const topicDrills = drills.filter((drill) => drill.topic === topic);
       const list = drillsSection(page).getByRole("list", { name: new RegExp(`^${label}`) });
       await expect(list.getByRole("link")).toHaveCount(topicDrills.length);
+      await expect(list.getByRole("link")).toContainText(topicDrills.map((drill) => drill.title));
       for (const drill of topicDrills) {
         const link = list.getByRole("link", { name: drill.title });
         await expect(link).toHaveAttribute("href", `/drills/${drill.id}`);
+        await expect(link).toContainText(`Step ${drill.step}`);
         await expect(link.locator("[data-slot=badge]")).toHaveText([drill.difficulty, ...drill.tags]);
         await expect(link).toContainText("Python not solved");
       }
@@ -58,9 +62,9 @@ test.describe("home", () => {
 
   test("home-open-drill: clicking a drill opens its page", async ({ page }) => {
     await page.goto("/");
-    await drillsSection(page).getByRole("link", { name: "Sum a range with a step" }).click();
+    await drillsSection(page).getByRole("link", { name: rangeDrill.title }).click();
     await expect(page).toHaveURL("/drills/for-loop-range");
-    await expect(page.getByRole("heading", { level: 1, name: "Sum a range with a step" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: rangeDrill.title })).toBeVisible();
     await captureEvidence(page, "home", "home-open-drill");
   });
 
@@ -72,11 +76,11 @@ test.describe("home", () => {
     await captureEvidence(page, "home", "home-back-from-drill");
   });
 
-  test("home-start-here: a new visitor is pointed at the first loops drill", async ({ page }) => {
+  test("home-start-here: a new visitor is pointed at step 1 of the loops path", async ({ page }) => {
     await page.goto("/");
     const card = page.getByRole("region", { name: "Start here" });
-    await expect(card.getByText(rangeDrill.title)).toBeVisible();
-    await expect(card.getByRole("link", { name: "Start in Python" })).toHaveAttribute("href", "/drills/for-loop-range?lang=python");
+    await expect(card.getByText(firstDrill.title)).toBeVisible();
+    await expect(card.getByRole("link", { name: "Start in Python" })).toHaveAttribute("href", `/drills/${firstDrill.id}?lang=python`);
     await expect(page.getByRole("region", { name: "Activity" })).toContainText("0 day streak");
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", `0 of ${drills.length} drills`);
     await captureEvidence(page, "home", "home-start-here");

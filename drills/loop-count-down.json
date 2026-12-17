@@ -1,9 +1,10 @@
 {
   "id": "loop-count-down",
-  "title": "Count down",
-  "prompt": "Return a list counting down from n to 1. Return an empty list when n is 0.",
+  "title": "Loop backwards",
+  "prompt": "Return a list counting down from n to 1. Return an empty list when n is 0. Use a negative step in Python and i-- in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 3,
   "tags": ["loops", "ranges"],
   "languages": {
     "python": {

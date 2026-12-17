@@ -1,9 +1,10 @@
 {
   "id": "loop-nested-times-table",
-  "title": "Times table with nested loops",
+  "title": "Put a loop inside a loop",
   "prompt": "Return an n by n multiplication table as a list of rows. Row 1 is 1, 2, 3 … n; row 2 is 2, 4, 6 … 2n; and so on.",
   "difficulty": "medium",
   "topic": "loops",
+  "step": 10,
   "tags": ["loops", "nested-loops", "lists"],
   "languages": {
     "python": {

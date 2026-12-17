@@ -1,9 +1,10 @@
 {
   "id": "list-chunk",
-  "title": "Split a list into chunks",
+  "title": "Slice a list into chunks",
   "prompt": "Split the list into chunks of the given size, in order. The last chunk may be shorter.",
   "difficulty": "medium",
   "topic": "collections",
+  "step": 5,
   "tags": ["lists", "slicing", "ranges"],
   "languages": {
     "python": {

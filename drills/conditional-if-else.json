@@ -1,0 +1,27 @@
+{
+  "id": "conditional-if-else",
+  "title": "Write an if / else",
+  "prompt": "Return \"even\" if n is even and \"odd\" otherwise. Use an if / else that checks n % 2.",
+  "difficulty": "easy",
+  "topic": "conditionals",
+  "step": 1,
+  "tags": ["conditionals", "if-else"],
+  "languages": {
+    "python": {
+      "functionName": "even_or_odd",
+      "starter": "def even_or_odd(n):\n    pass\n",
+      "solution": "def even_or_odd(n):\n    if n % 2 == 0:\n        return \"even\"\n    else:\n        return \"odd\"\n"
+    },
+    "typescript": {
+      "functionName": "evenOrOdd",
+      "starter": "function evenOrOdd(n: number): string {\n  return \"\";\n}\n",
+      "solution": "function evenOrOdd(n: number): string {\n  if (n % 2 === 0) {\n    return \"even\";\n  } else {\n    return \"odd\";\n  }\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [4], "expected": "even" },
+    { "args": [7], "expected": "odd" },
+    { "args": [0], "expected": "even" },
+    { "args": [-3], "expected": "odd" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "class-override",
+  "title": "Override a parent's method",
+  "prompt": "Define Dog (name and age from the constructor) with a speak() method that returns \"Woof\", and a Puppy class that extends Dog and overrides speak() to return \"Yip\". Puppy keeps Dog's constructor, so it needs no constructor of its own.",
+  "difficulty": "medium",
+  "topic": "classes",
+  "step": 11,
+  "tags": ["classes", "inheritance", "methods"],
+  "languages": {
+    "python": {
+      "functionName": "check_speak",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def speak(self):\n        return \"Woof\"\n\n\nclass Puppy(Dog):\n    def speak(self):\n        return \"Yip\"\n",
+      "check": "def check_speak(kind):\n    dog = Dog(\"Rex\", 3) if kind == \"Dog\" else Puppy(\"Bit\", 0)\n    return [dog.speak(), isinstance(dog, Dog)]\n"
+    },
+    "typescript": {
+      "functionName": "checkSpeak",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n\n  speak(): string {\n    return \"Woof\";\n  }\n}\n\nclass Puppy extends Dog {\n  override speak(): string {\n    return \"Yip\";\n  }\n}\n",
+      "check": "function checkSpeak(kind: string): [string, boolean] {\n  const dog = kind === \"Dog\" ? new Dog(\"Rex\", 3) : new Puppy(\"Bit\", 0);\n  return [dog.speak(), dog instanceof Dog];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Dog"], "expected": ["Woof", true], "label": "Dog(\"Rex\", 3).speak(), and it is a Dog" },
+    { "args": ["Puppy"], "expected": ["Yip", true], "label": "Puppy(\"Bit\", 0).speak(), and it is a Dog" }
+  ]
+}
