@@ -1,7 +1,8 @@
 # Solve a drill
 
-The drill page shows one drill's title, difficulty, tags and prompt above a code box
-prefilled with starter code. The user picks Python or TypeScript, writes a solution, and
+The drill page shows one drill's title, difficulty, tags and prompt above a Monaco code
+editor prefilled with starter code (syntax highlighting for both languages, and TypeScript
+type errors as red squiggles). The user picks Python or TypeScript, writes a solution, and
 clicks "Run tests". The code runs in a Web Worker in the browser, and the Results section
 reports how many tests passed, with each call, its expected value and what the code returned.
 Code that runs longer than 5 seconds is stopped with a message about infinite loops.
@@ -9,7 +10,7 @@ Code that runs longer than 5 seconds is stopped with a message about infinite lo
 ## Sub-features
 
 - `drill-open`: opening a drill shows its title, prompt and Python starter code
-- `drill-tab-indents`: Tab in the code box indents; Esc then Tab leaves the box
+- `drill-tab-indents`: Tab in the editor indents; Esc then Tab leaves the editor
 - `drill-run-fail`: running the TypeScript starter code reports "1 of 3 tests passed" with failing rows
 - `drill-run-pass-typescript`: running the TypeScript reference solution reports "All 3 tests passed"
 - `drill-run-pass-python`: running the Python reference solution reports "All 3 tests passed"
@@ -27,22 +28,23 @@ Preconditions: baseline only. Every journey uses the `for-loop-range` drill and 
 reference solutions from `drills/for-loop-range.json`.
 
 - **Open.** `pnpm verify --grep drill-open` visits `/drills/for-loop-range` and expects a
-  level-1 heading "Sum a range with a step", the prompt text, and the Code textbox
-  containing `def sum_range`.
-- **Tab indents.** `pnpm verify --grep drill-tab-indents` clears the Code textbox, presses
-  Tab and types `x`, and expects the value `    x` with focus still in the box. Then it
-  presses Escape and Tab and expects the "Run tests" button to be focused.
+  level-1 heading "Sum a range with a step", the prompt text, and the Code editor
+  showing `def sum_range(start, stop, step):`.
+- **Tab indents.** `pnpm verify --grep drill-tab-indents` clicks into the Code editor,
+  selects all and deletes, presses Tab and types `x`, and expects the editor to show `    x`
+  with focus still on its `textbox "Code"`. Then it presses Escape and Tab and expects the
+  "Run tests" button to be focused.
 - **Fail.** `pnpm verify --grep drill-run-fail` clicks "TypeScript" in the Language
   radiogroup, expects the TypeScript radio to be checked, clicks
   "Run tests" and expects the status "1 of 3 tests passed" and a row starting
   `Fail: sumRange(0, 5, 1)`.
 - **Pass in TypeScript.** `pnpm verify --grep drill-run-pass-typescript` picks
-  TypeScript the same way, fills the Code textbox with the reference solution, runs, and expects
+  TypeScript the same way, pastes the reference solution over the editor's contents, runs, and expects
   "All 3 tests passed".
-- **Pass in Python.** `pnpm verify --grep drill-run-pass-python` fills the Python reference
+- **Pass in Python.** `pnpm verify --grep drill-run-pass-python` pastes the Python reference
   solution, runs, sees "Loading Python…" or skips straight to the result, and expects
   "All 3 tests passed".
-- **Timeout.** `pnpm verify --grep drill-run-timeout` fills TypeScript
+- **Timeout.** `pnpm verify --grep drill-run-timeout` pastes TypeScript
   `function sumRange() { while (true) {} }`, runs, and expects the status
   "Stopped after 5 seconds. Check for an infinite loop." Run tests is enabled again.
 - **Not found.** `pnpm verify --grep drill-not-found` visits `/drills/no-such-drill` and
@@ -63,3 +65,12 @@ reference solutions from `drills/for-loop-range.json`.
 - The language picker is a React Aria RadioGroup. Its native radio inputs are visually
   hidden under their labels, so `getByRole("radio").check()` retries until it times out.
   Click the visible option text inside the radiogroup, then assert the radio is checked.
+- The Code editor is Monaco, loaded from `/monaco/vs/`. Those files are copied from
+  `node_modules` by `pnpm monaco:copy` (part of `pnpm assets:copy`, which `pnpm dev` and
+  `pnpm build` run first). Without them the editor stays on "Loading editor…".
+- Monaco's input is a `div` with role textbox (EditContext), not a `<textarea>`, so
+  `fill()` and `toHaveValue()` don't work. Read the code from the `.view-lines` element in the
+  `group "Code"`, with non-breaking spaces turned back into spaces.
+- Enter code by dispatching a `paste` ClipboardEvent on the textbox after Ctrl/Cmd+A.
+  `keyboard.insertText` and `keyboard.type` go through auto-indent, so multi-line code gets
+  indented twice.
