@@ -10,10 +10,18 @@ import type { CodeEditorProps, MountedEditor } from "@/types/ui.types";
 
 loader.config({ paths: { vs: "/monaco/vs" } });
 
-const themeName = "grindstone";
+const themeName = "shadcn-dark";
 
-function themeColor(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+function tokenHex(token: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return "#000000";
+  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim();
+  context.fillRect(0, 0, 1, 1);
+  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
+  return `#${[red, green, blue].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
 const defineTheme: BeforeMount = (monaco) => {
@@ -22,14 +30,15 @@ const defineTheme: BeforeMount = (monaco) => {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": themeColor("surface"),
-      "editor.foreground": themeColor("foreground"),
-      "editorLineNumber.foreground": themeColor("border-strong"),
-      "editorLineNumber.activeForeground": themeColor("muted"),
-      "editorCursor.foreground": themeColor("accent"),
-      "editor.lineHighlightBackground": themeColor("surface-raised"),
-      "editorWidget.background": themeColor("surface-raised"),
-      "editorWidget.border": themeColor("border")
+      "editor.background": tokenHex("background"),
+      "editor.foreground": tokenHex("foreground"),
+      "editor.lineHighlightBackground": tokenHex("card"),
+      "editor.lineHighlightBorder": tokenHex("card"),
+      "editorCursor.foreground": tokenHex("foreground"),
+      "editorLineNumber.foreground": tokenHex("muted-foreground"),
+      "editorLineNumber.activeForeground": tokenHex("foreground"),
+      "editorWidget.background": tokenHex("popover"),
+      "editorWidget.border": tokenHex("border")
     }
   });
 }
@@ -69,8 +78,8 @@ export function CodeEditor({ label, description, language, path, value, onChange
 
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-1.5">
-      <span id={`${id}-label`} className="text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
-      <div className="h-72 overflow-hidden rounded-md border border-border bg-surface py-2 transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+      <span id={`${id}-label`} className="text-sm font-medium">{label}</span>
+      <div className="h-72 overflow-hidden rounded-lg border border-input bg-background py-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         <Editor
           language={language}
           path={path}
@@ -79,10 +88,10 @@ export function CodeEditor({ label, description, language, path, value, onChange
           beforeMount={defineTheme}
           onMount={handleMount}
           onChange={(next) => onChange(next ?? "")}
-          loading={<p className="px-3 font-mono text-sm text-muted">Loading editor…</p>}
+          loading={<p className="px-3 font-mono text-sm text-muted-foreground">Loading editor…</p>}
           options={{
             ariaLabel: label,
-            fontFamily: "var(--font-geist-mono), ui-monospace, monospace",
+            fontFamily: "var(--font-mono), ui-monospace, monospace",
             fontSize: 14,
             minimap: { enabled: false },
             scrollBeyondLastLine: false,
@@ -94,10 +103,10 @@ export function CodeEditor({ label, description, language, path, value, onChange
           }}
         />
       </div>
-      <p aria-live="polite" className="font-mono text-xs text-fail empty:hidden">
+      <p aria-live="polite" className="font-mono text-xs text-destructive empty:hidden">
         {issues.map((issue) => `Line ${issue.line}: ${issue.message}`).join("\n")}
       </p>
-      {description && <span className="text-xs text-muted">{description}</span>}
+      {description && <span className="text-xs text-muted-foreground">{description}</span>}
     </div>
   );
 }

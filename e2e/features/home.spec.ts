@@ -18,7 +18,7 @@ test.describe("home", () => {
     for (const drill of drills) {
       const link = list.getByRole("link", { name: drill.title });
       await expect(link).toHaveAttribute("href", `/drills/${drill.id}`);
-      await expect(link).toContainText(`${drill.difficulty} · ${drill.tags.join(", ")}`, { ignoreCase: true });
+      await expect(link.locator("[data-slot=badge]")).toHaveText([drill.difficulty, ...drill.tags]);
     }
     await captureEvidence(page, "home", "home-drill-list");
   });

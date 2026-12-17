@@ -13,13 +13,13 @@ function invalid(code, element) {
 }
 
 function wrapperFor(element) {
-  return { button: "Button", input: "a React Aria field wrapper", select: "a React Aria Select wrapper", textarea: "TextAreaField" }[element];
+  return { button: "Button", input: "the shadcn Input", select: "the shadcn Select", textarea: "the shadcn Textarea" }[element];
 }
 
 ruleTester.run("ui-primitives", rule, {
   valid: [
-    valid("const a = <Button onPress={run}>Run</Button>;"),
-    valid("const a = <TextAreaField label=\"Code\"/>;"),
+    valid("const a = <Button onClick={run}>Run</Button>;"),
+    valid("const a = <Textarea aria-label=\"Code\"/>;"),
     valid("const a = <div><label>Name</label></div>;"),
     valid("const a = <ui.button/>;"),
     valid("const a = <Input/>;")
