@@ -4,9 +4,9 @@ import Editor, { loader } from "@monaco-editor/react";
 
 import type { BeforeMount, OnMount } from "@monaco-editor/react";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
-import type { CodeEditorProps } from "@/types/ui.types";
+import type { CodeEditorProps, MountedEditor } from "@/types/ui.types";
 
 loader.config({ paths: { vs: "/monaco/vs" } });
 
@@ -34,7 +34,7 @@ const defineTheme: BeforeMount = (monaco) => {
   });
 }
 
-const releaseTabOnEscape: OnMount = (editor) => {
+function releaseTabOnEscape(editor: MountedEditor["editor"]) {
   editor.onKeyDown((event) => {
     if (event.browserEvent.key === "Escape") {
       editor.updateOptions({ tabFocusMode: true });
@@ -45,8 +45,27 @@ const releaseTabOnEscape: OnMount = (editor) => {
   editor.onDidBlurEditorText(() => editor.updateOptions({ tabFocusMode: false }));
 }
 
-export function CodeEditor({ label, description, language, path, value, onChange }: CodeEditorProps) {
+export function CodeEditor({ label, description, language, path, value, onChange, issues = [] }: CodeEditorProps) {
   const id = useId();
+  const [mounted, setMounted] = useState<MountedEditor | null>(null);
+
+  const handleMount: OnMount = (editor, monaco) => {
+    releaseTabOnEscape(editor);
+    setMounted({ editor, monaco });
+  }
+
+  useEffect(() => {
+    const model = mounted?.editor.getModel();
+    if (!mounted || !model) return;
+    mounted.monaco.editor.setModelMarkers(model, "grindstone", issues.map((issue) => ({
+      severity: mounted.monaco.MarkerSeverity.Error,
+      message: issue.message,
+      startLineNumber: issue.line,
+      startColumn: issue.column,
+      endLineNumber: issue.endLine,
+      endColumn: issue.endColumn
+    })));
+  }, [mounted, issues, path]);
 
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-1.5">
@@ -58,7 +77,7 @@ export function CodeEditor({ label, description, language, path, value, onChange
           value={value}
           theme={themeName}
           beforeMount={defineTheme}
-          onMount={releaseTabOnEscape}
+          onMount={handleMount}
           onChange={(next) => onChange(next ?? "")}
           loading={<p className="px-3 font-mono text-sm text-muted">Loading editor…</p>}
           options={{
@@ -75,6 +94,9 @@ export function CodeEditor({ label, description, language, path, value, onChange
           }}
         />
       </div>
+      <p aria-live="polite" className="font-mono text-xs text-fail empty:hidden">
+        {issues.map((issue) => `Line ${issue.line}: ${issue.message}`).join("\n")}
+      </p>
       {description && <span className="text-xs text-muted">{description}</span>}
     </div>
   );
