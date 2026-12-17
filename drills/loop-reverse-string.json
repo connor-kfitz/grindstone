@@ -1,0 +1,24 @@
+{
+  "id": "loop-reverse-string",
+  "title": "Reverse a string in a loop",
+  "prompt": "Return the text reversed. Build the result one character at a time in a loop, without slicing or a reverse helper.",
+  "difficulty": "easy",
+  "tags": ["loops", "strings"],
+  "languages": {
+    "python": {
+      "functionName": "reverse_text",
+      "starter": "def reverse_text(text):\n    pass\n",
+      "solution": "def reverse_text(text):\n    result = \"\"\n    for char in text:\n        result = char + result\n    return result\n"
+    },
+    "typescript": {
+      "functionName": "reverseText",
+      "starter": "function reverseText(text: string): string {\n  return \"\";\n}\n",
+      "solution": "function reverseText(text: string): string {\n  let result = \"\";\n  for (const char of text) {\n    result = char + result;\n  }\n  return result;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["hello"], "expected": "olleh" },
+    { "args": ["ab c"], "expected": "c ba" },
+    { "args": [""], "expected": "" }
+  ]
+}

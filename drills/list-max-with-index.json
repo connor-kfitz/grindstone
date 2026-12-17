@@ -1,0 +1,24 @@
+{
+  "id": "list-max-with-index",
+  "title": "Largest number and where it is",
+  "prompt": "Return [largest, index] for a non-empty list of numbers, without using max() or Math.max. If the largest appears more than once, use its first index.",
+  "difficulty": "easy",
+  "tags": ["lists", "loops"],
+  "languages": {
+    "python": {
+      "functionName": "max_with_index",
+      "starter": "def max_with_index(numbers):\n    pass\n",
+      "solution": "def max_with_index(numbers):\n    best_index = 0\n    for index in range(1, len(numbers)):\n        if numbers[index] > numbers[best_index]:\n            best_index = index\n    return [numbers[best_index], best_index]\n"
+    },
+    "typescript": {
+      "functionName": "maxWithIndex",
+      "starter": "function maxWithIndex(numbers: number[]): [number, number] {\n  return [0, 0];\n}\n",
+      "solution": "function maxWithIndex(numbers: number[]): [number, number] {\n  let bestIndex = 0;\n  for (let index = 1; index < numbers.length; index++) {\n    if (numbers[index] > numbers[bestIndex]) {\n      bestIndex = index;\n    }\n  }\n  return [numbers[bestIndex], bestIndex];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[3, 7, 2, 7]], "expected": [7, 1] },
+    { "args": [[-5]], "expected": [-5, 0] },
+    { "args": [[-2, -9, -1]], "expected": [-1, 2] }
+  ]
+}

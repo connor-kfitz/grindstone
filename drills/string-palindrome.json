@@ -1,0 +1,25 @@
+{
+  "id": "string-palindrome",
+  "title": "Palindrome check",
+  "prompt": "Return whether the text reads the same forwards and backwards, ignoring case and anything that isn't a letter or digit.",
+  "difficulty": "medium",
+  "tags": ["strings", "booleans"],
+  "languages": {
+    "python": {
+      "functionName": "is_palindrome",
+      "starter": "def is_palindrome(text):\n    pass\n",
+      "solution": "def is_palindrome(text):\n    cleaned = [char.lower() for char in text if char.isalnum()]\n    return cleaned == cleaned[::-1]\n"
+    },
+    "typescript": {
+      "functionName": "isPalindrome",
+      "starter": "function isPalindrome(text: string): boolean {\n  return false;\n}\n",
+      "solution": "function isPalindrome(text: string): boolean {\n  const cleaned = text.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  return cleaned === [...cleaned].reverse().join(\"\");\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["A man, a plan, a canal: Panama"], "expected": true },
+    { "args": ["hello"], "expected": false },
+    { "args": ["No 'x' in Nixon"], "expected": true },
+    { "args": [""], "expected": true }
+  ]
+}

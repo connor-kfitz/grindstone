@@ -1,0 +1,24 @@
+{
+  "id": "class-stack",
+  "title": "Stack class",
+  "prompt": "Write a Stack class that holds numbers: push(item) adds to the top, pop() removes and returns the top item, peek() returns it without removing it, and size() returns how many items there are. On an empty stack, pop() and peek() return None (Python) or null (TypeScript). The run_stack / runStack function is already written.",
+  "difficulty": "medium",
+  "tags": ["classes", "fields", "methods", "lists"],
+  "languages": {
+    "python": {
+      "functionName": "run_stack",
+      "starter": "class Stack:\n    pass\n\n\ndef run_stack(operations):\n    stack = Stack()\n    results = []\n    for operation in operations:\n        name = operation[0]\n        if name == \"push\":\n            stack.push(operation[1])\n        elif name == \"pop\":\n            results.append(stack.pop())\n        elif name == \"peek\":\n            results.append(stack.peek())\n        elif name == \"size\":\n            results.append(stack.size())\n    return results\n",
+      "solution": "class Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, item):\n        self.items.append(item)\n\n    def pop(self):\n        if not self.items:\n            return None\n        return self.items.pop()\n\n    def peek(self):\n        if not self.items:\n            return None\n        return self.items[-1]\n\n    def size(self):\n        return len(self.items)\n\n\ndef run_stack(operations):\n    stack = Stack()\n    results = []\n    for operation in operations:\n        name = operation[0]\n        if name == \"push\":\n            stack.push(operation[1])\n        elif name == \"pop\":\n            results.append(stack.pop())\n        elif name == \"peek\":\n            results.append(stack.peek())\n        elif name == \"size\":\n            results.append(stack.size())\n    return results\n"
+    },
+    "typescript": {
+      "functionName": "runStack",
+      "starter": "class Stack {\n}\n\nfunction runStack(operations: [string, number?][]): (number | null)[] {\n  const stack = new Stack();\n  const results: (number | null)[] = [];\n  for (const [name, item] of operations) {\n    if (name === \"push\" && item !== undefined) {\n      stack.push(item);\n    } else if (name === \"pop\") {\n      results.push(stack.pop());\n    } else if (name === \"peek\") {\n      results.push(stack.peek());\n    } else if (name === \"size\") {\n      results.push(stack.size());\n    }\n  }\n  return results;\n}\n",
+      "solution": "class Stack {\n  items: number[] = [];\n\n  push(item: number): void {\n    this.items.push(item);\n  }\n\n  pop(): number | null {\n    return this.items.pop() ?? null;\n  }\n\n  peek(): number | null {\n    return this.items.at(-1) ?? null;\n  }\n\n  size(): number {\n    return this.items.length;\n  }\n}\n\nfunction runStack(operations: [string, number?][]): (number | null)[] {\n  const stack = new Stack();\n  const results: (number | null)[] = [];\n  for (const [name, item] of operations) {\n    if (name === \"push\" && item !== undefined) {\n      stack.push(item);\n    } else if (name === \"pop\") {\n      results.push(stack.pop());\n    } else if (name === \"peek\") {\n      results.push(stack.peek());\n    } else if (name === \"size\") {\n      results.push(stack.size());\n    }\n  }\n  return results;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[["push", 1], ["push", 2], ["peek"], ["pop"], ["size"]]], "expected": [2, 2, 1] },
+    { "args": [[["pop"], ["peek"], ["size"]]], "expected": [null, null, 0] },
+    { "args": [[["push", 5], ["pop"], ["pop"]]], "expected": [5, null] }
+  ]
+}

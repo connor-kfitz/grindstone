@@ -1,0 +1,25 @@
+{
+  "id": "conditional-leap-year",
+  "title": "Leap year",
+  "prompt": "Return whether the year is a leap year: divisible by 4, except years divisible by 100, unless they are also divisible by 400.",
+  "difficulty": "easy",
+  "tags": ["conditionals", "booleans"],
+  "languages": {
+    "python": {
+      "functionName": "is_leap_year",
+      "starter": "def is_leap_year(year):\n    pass\n",
+      "solution": "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n"
+    },
+    "typescript": {
+      "functionName": "isLeapYear",
+      "starter": "function isLeapYear(year: number): boolean {\n  return false;\n}\n",
+      "solution": "function isLeapYear(year: number): boolean {\n  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [2024], "expected": true },
+    { "args": [2023], "expected": false },
+    { "args": [1900], "expected": false },
+    { "args": [2000], "expected": true }
+  ]
+}

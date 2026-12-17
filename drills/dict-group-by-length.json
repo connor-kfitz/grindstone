@@ -1,0 +1,24 @@
+{
+  "id": "dict-group-by-length",
+  "title": "Group words by length",
+  "prompt": "Group the words by length. Return a dict (Python) or object (TypeScript) whose keys are the lengths and whose values list the words of that length in their original order.",
+  "difficulty": "medium",
+  "tags": ["dicts", "lists"],
+  "languages": {
+    "python": {
+      "functionName": "group_by_length",
+      "starter": "def group_by_length(words):\n    pass\n",
+      "solution": "def group_by_length(words):\n    groups = {}\n    for word in words:\n        groups.setdefault(len(word), []).append(word)\n    return groups\n"
+    },
+    "typescript": {
+      "functionName": "groupByLength",
+      "starter": "function groupByLength(words: string[]): Record<number, string[]> {\n  return {};\n}\n",
+      "solution": "function groupByLength(words: string[]): Record<number, string[]> {\n  const groups: Record<number, string[]> = {};\n  for (const word of words) {\n    (groups[word.length] ??= []).push(word);\n  }\n  return groups;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [["cat", "dog", "bird", "a"]], "expected": {"3": ["cat", "dog"], "4": ["bird"], "1": ["a"]} },
+    { "args": [["hi"]], "expected": {"2": ["hi"]} },
+    { "args": [[]], "expected": {} }
+  ]
+}

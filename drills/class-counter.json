@@ -1,0 +1,24 @@
+{
+  "id": "class-counter",
+  "title": "Counter class",
+  "prompt": "Finish the Counter class: a count field that starts at 0, an increment() method that adds 1, and a reset() method that sets it back to 0. The function below the class, which drives it, is already written.",
+  "difficulty": "easy",
+  "tags": ["classes", "fields", "methods"],
+  "languages": {
+    "python": {
+      "functionName": "run_counter",
+      "starter": "class Counter:\n    pass\n\n\ndef run_counter(actions):\n    counter = Counter()\n    for action in actions:\n        if action == \"increment\":\n            counter.increment()\n        elif action == \"reset\":\n            counter.reset()\n    return counter.count\n",
+      "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self):\n        self.count += 1\n\n    def reset(self):\n        self.count = 0\n\n\ndef run_counter(actions):\n    counter = Counter()\n    for action in actions:\n        if action == \"increment\":\n            counter.increment()\n        elif action == \"reset\":\n            counter.reset()\n    return counter.count\n"
+    },
+    "typescript": {
+      "functionName": "runCounter",
+      "starter": "class Counter {\n}\n\nfunction runCounter(actions: string[]): number {\n  const counter = new Counter();\n  for (const action of actions) {\n    if (action === \"increment\") {\n      counter.increment();\n    } else if (action === \"reset\") {\n      counter.reset();\n    }\n  }\n  return counter.count;\n}\n",
+      "solution": "class Counter {\n  count = 0;\n\n  increment(): void {\n    this.count += 1;\n  }\n\n  reset(): void {\n    this.count = 0;\n  }\n}\n\nfunction runCounter(actions: string[]): number {\n  const counter = new Counter();\n  for (const action of actions) {\n    if (action === \"increment\") {\n      counter.increment();\n    } else if (action === \"reset\") {\n      counter.reset();\n    }\n  }\n  return counter.count;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [["increment", "increment", "increment"]], "expected": 3 },
+    { "args": [["increment", "reset", "increment"]], "expected": 1 },
+    { "args": [[]], "expected": 0 }
+  ]
+}

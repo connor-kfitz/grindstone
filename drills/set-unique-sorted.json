@@ -1,0 +1,25 @@
+{
+  "id": "set-unique-sorted",
+  "title": "Unique numbers, sorted",
+  "prompt": "Return the distinct numbers from the list, sorted from smallest to largest. Use a set to drop the duplicates.",
+  "difficulty": "easy",
+  "tags": ["sets", "sorting"],
+  "languages": {
+    "python": {
+      "functionName": "unique_sorted",
+      "starter": "def unique_sorted(numbers):\n    pass\n",
+      "solution": "def unique_sorted(numbers):\n    return sorted(set(numbers))\n"
+    },
+    "typescript": {
+      "functionName": "uniqueSorted",
+      "starter": "function uniqueSorted(numbers: number[]): number[] {\n  return [];\n}\n",
+      "solution": "function uniqueSorted(numbers: number[]): number[] {\n  return [...new Set(numbers)].sort((a, b) => a - b);\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[3, 1, 3, 2, 1]], "expected": [1, 2, 3] },
+    { "args": [[10, 9, 100, 9]], "expected": [9, 10, 100] },
+    { "args": [[5, -1, 5]], "expected": [-1, 5] },
+    { "args": [[]], "expected": [] }
+  ]
+}

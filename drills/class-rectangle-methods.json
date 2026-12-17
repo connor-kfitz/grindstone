@@ -1,0 +1,24 @@
+{
+  "id": "class-rectangle-methods",
+  "title": "Rectangle methods",
+  "prompt": "The Rectangle class already stores width and height. Add an area() method and a perimeter() method. The measure function below the class is already written.",
+  "difficulty": "easy",
+  "tags": ["classes", "methods"],
+  "languages": {
+    "python": {
+      "functionName": "measure",
+      "starter": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n\ndef measure(width, height):\n    rectangle = Rectangle(width, height)\n    return [rectangle.area(), rectangle.perimeter()]\n",
+      "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\n\ndef measure(width, height):\n    rectangle = Rectangle(width, height)\n    return [rectangle.area(), rectangle.perimeter()]\n"
+    },
+    "typescript": {
+      "functionName": "measure",
+      "starter": "class Rectangle {\n  width: number;\n  height: number;\n\n  constructor(width: number, height: number) {\n    this.width = width;\n    this.height = height;\n  }\n}\n\nfunction measure(width: number, height: number): [number, number] {\n  const rectangle = new Rectangle(width, height);\n  return [rectangle.area(), rectangle.perimeter()];\n}\n",
+      "solution": "class Rectangle {\n  width: number;\n  height: number;\n\n  constructor(width: number, height: number) {\n    this.width = width;\n    this.height = height;\n  }\n\n  area(): number {\n    return this.width * this.height;\n  }\n\n  perimeter(): number {\n    return 2 * (this.width + this.height);\n  }\n}\n\nfunction measure(width: number, height: number): [number, number] {\n  const rectangle = new Rectangle(width, height);\n  return [rectangle.area(), rectangle.perimeter()];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [3, 4], "expected": [12, 14] },
+    { "args": [5, 5], "expected": [25, 20] },
+    { "args": [0, 7], "expected": [0, 14] }
+  ]
+}

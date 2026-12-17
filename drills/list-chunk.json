@@ -1,0 +1,24 @@
+{
+  "id": "list-chunk",
+  "title": "Split a list into chunks",
+  "prompt": "Split the list into chunks of the given size, in order. The last chunk may be shorter.",
+  "difficulty": "medium",
+  "tags": ["lists", "slicing", "ranges"],
+  "languages": {
+    "python": {
+      "functionName": "chunk",
+      "starter": "def chunk(items, size):\n    pass\n",
+      "solution": "def chunk(items, size):\n    chunks = []\n    for start in range(0, len(items), size):\n        chunks.append(items[start:start + size])\n    return chunks\n"
+    },
+    "typescript": {
+      "functionName": "chunk",
+      "starter": "function chunk(items: number[], size: number): number[][] {\n  return [];\n}\n",
+      "solution": "function chunk(items: number[], size: number): number[][] {\n  const chunks: number[][] = [];\n  for (let start = 0; start < items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[1, 2, 3, 4, 5], 2], "expected": [[1, 2], [3, 4], [5]] },
+    { "args": [[1, 2, 3], 3], "expected": [[1, 2, 3]] },
+    { "args": [[], 3], "expected": [] }
+  ]
+}

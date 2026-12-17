@@ -1,0 +1,26 @@
+{
+  "id": "conditional-describe-number",
+  "title": "Describe a number",
+  "prompt": "Describe the number's sign and parity, like \"positive even\" or \"negative odd\". Return \"zero\" for 0. Try a conditional expression (ternary) for each word.",
+  "difficulty": "easy",
+  "tags": ["conditionals", "strings"],
+  "languages": {
+    "python": {
+      "functionName": "describe_number",
+      "starter": "def describe_number(n):\n    pass\n",
+      "solution": "def describe_number(n):\n    if n == 0:\n        return \"zero\"\n    sign = \"positive\" if n > 0 else \"negative\"\n    parity = \"even\" if n % 2 == 0 else \"odd\"\n    return f\"{sign} {parity}\"\n"
+    },
+    "typescript": {
+      "functionName": "describeNumber",
+      "starter": "function describeNumber(n: number): string {\n  return \"\";\n}\n",
+      "solution": "function describeNumber(n: number): string {\n  if (n === 0) {\n    return \"zero\";\n  }\n  const sign = n > 0 ? \"positive\" : \"negative\";\n  const parity = n % 2 === 0 ? \"even\" : \"odd\";\n  return `${sign} ${parity}`;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [4], "expected": "positive even" },
+    { "args": [7], "expected": "positive odd" },
+    { "args": [-3], "expected": "negative odd" },
+    { "args": [-8], "expected": "negative even" },
+    { "args": [0], "expected": "zero" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "list-zip-pairs",
+  "title": "Zip two lists",
+  "prompt": "Pair up items from two lists by position and return a list of [left, right] pairs. Stop at the end of the shorter list.",
+  "difficulty": "easy",
+  "tags": ["lists", "zip"],
+  "languages": {
+    "python": {
+      "functionName": "zip_pairs",
+      "starter": "def zip_pairs(left, right):\n    pass\n",
+      "solution": "def zip_pairs(left, right):\n    return [[a, b] for a, b in zip(left, right)]\n"
+    },
+    "typescript": {
+      "functionName": "zipPairs",
+      "starter": "function zipPairs<A, B>(left: A[], right: B[]): [A, B][] {\n  return [];\n}\n",
+      "solution": "function zipPairs<A, B>(left: A[], right: B[]): [A, B][] {\n  const pairs: [A, B][] = [];\n  for (let index = 0; index < Math.min(left.length, right.length); index++) {\n    pairs.push([left[index], right[index]]);\n  }\n  return pairs;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[1, 2, 3], ["a", "b", "c"]], "expected": [[1, "a"], [2, "b"], [3, "c"]] },
+    { "args": [[1, 2], ["a"]], "expected": [[1, "a"]] },
+    { "args": [[], [1]], "expected": [] }
+  ]
+}

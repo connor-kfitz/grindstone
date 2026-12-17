@@ -1,0 +1,24 @@
+{
+  "id": "string-capitalize-words",
+  "title": "Capitalize each word",
+  "prompt": "Capitalize the first letter of every word and lowercase the rest. Words are separated by single spaces.",
+  "difficulty": "easy",
+  "tags": ["strings"],
+  "languages": {
+    "python": {
+      "functionName": "capitalize_words",
+      "starter": "def capitalize_words(text):\n    pass\n",
+      "solution": "def capitalize_words(text):\n    words = []\n    for word in text.split(\" \"):\n        words.append(word[:1].upper() + word[1:].lower())\n    return \" \".join(words)\n"
+    },
+    "typescript": {
+      "functionName": "capitalizeWords",
+      "starter": "function capitalizeWords(text: string): string {\n  return \"\";\n}\n",
+      "solution": "function capitalizeWords(text: string): string {\n  return text\n    .split(\" \")\n    .map((word) => word.slice(0, 1).toUpperCase() + word.slice(1).toLowerCase())\n    .join(\" \");\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["hello world"], "expected": "Hello World" },
+    { "args": ["pYTHON and typeScript"], "expected": "Python And Typescript" },
+    { "args": [""], "expected": "" }
+  ]
+}

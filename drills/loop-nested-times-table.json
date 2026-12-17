@@ -1,0 +1,24 @@
+{
+  "id": "loop-nested-times-table",
+  "title": "Times table with nested loops",
+  "prompt": "Return an n by n multiplication table as a list of rows. Row 1 is 1, 2, 3 … n; row 2 is 2, 4, 6 … 2n; and so on.",
+  "difficulty": "medium",
+  "tags": ["loops", "nested-loops", "lists"],
+  "languages": {
+    "python": {
+      "functionName": "times_table",
+      "starter": "def times_table(n):\n    pass\n",
+      "solution": "def times_table(n):\n    table = []\n    for row in range(1, n + 1):\n        cells = []\n        for column in range(1, n + 1):\n            cells.append(row * column)\n        table.append(cells)\n    return table\n"
+    },
+    "typescript": {
+      "functionName": "timesTable",
+      "starter": "function timesTable(n: number): number[][] {\n  return [];\n}\n",
+      "solution": "function timesTable(n: number): number[][] {\n  const table: number[][] = [];\n  for (let row = 1; row <= n; row++) {\n    const cells: number[] = [];\n    for (let column = 1; column <= n; column++) {\n      cells.push(row * column);\n    }\n    table.push(cells);\n  }\n  return table;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [3], "expected": [[1, 2, 3], [2, 4, 6], [3, 6, 9]] },
+    { "args": [1], "expected": [[1]] },
+    { "args": [0], "expected": [] }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "list-squares-of-evens",
+  "title": "Squares of the even numbers",
+  "prompt": "Return the squares of the even numbers in the list, in their original order. Try a list comprehension in Python and filter + map in TypeScript.",
+  "difficulty": "easy",
+  "tags": ["lists", "comprehensions"],
+  "languages": {
+    "python": {
+      "functionName": "squares_of_evens",
+      "starter": "def squares_of_evens(numbers):\n    pass\n",
+      "solution": "def squares_of_evens(numbers):\n    return [n * n for n in numbers if n % 2 == 0]\n"
+    },
+    "typescript": {
+      "functionName": "squaresOfEvens",
+      "starter": "function squaresOfEvens(numbers: number[]): number[] {\n  return [];\n}\n",
+      "solution": "function squaresOfEvens(numbers: number[]): number[] {\n  return numbers.filter((n) => n % 2 === 0).map((n) => n * n);\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[1, 2, 3, 4]], "expected": [4, 16] },
+    { "args": [[-2, 0, 5]], "expected": [4, 0] },
+    { "args": [[1, 3]], "expected": [] }
+  ]
+}

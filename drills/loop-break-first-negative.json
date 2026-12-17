@@ -1,0 +1,25 @@
+{
+  "id": "loop-break-first-negative",
+  "title": "Stop at the first negative",
+  "prompt": "Return the index of the first negative number in the list, or -1 if there is none. Break out of the loop as soon as you find it.",
+  "difficulty": "easy",
+  "tags": ["loops", "break"],
+  "languages": {
+    "python": {
+      "functionName": "first_negative_index",
+      "starter": "def first_negative_index(numbers):\n    pass\n",
+      "solution": "def first_negative_index(numbers):\n    found = -1\n    for index, value in enumerate(numbers):\n        if value < 0:\n            found = index\n            break\n    return found\n"
+    },
+    "typescript": {
+      "functionName": "firstNegativeIndex",
+      "starter": "function firstNegativeIndex(numbers: number[]): number {\n  return 0;\n}\n",
+      "solution": "function firstNegativeIndex(numbers: number[]): number {\n  let found = -1;\n  for (const [index, value] of numbers.entries()) {\n    if (value < 0) {\n      found = index;\n      break;\n    }\n  }\n  return found;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [[3, 1, -2, -5]], "expected": 2 },
+    { "args": [[1, 2, 3]], "expected": -1 },
+    { "args": [[-1]], "expected": 0 },
+    { "args": [[]], "expected": -1 }
+  ]
+}
