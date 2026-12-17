@@ -1,9 +1,10 @@
 {
   "id": "loop-continue-skip-threes",
-  "title": "Skip multiples of three",
+  "title": "Skip an iteration with continue",
   "prompt": "Add up the numbers from 1 to n, skipping any number divisible by 3. Use continue to skip them.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 7,
   "tags": ["loops", "continue"],
   "languages": {
     "python": {

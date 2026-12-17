@@ -1,9 +1,10 @@
 {
   "id": "loop-even-numbers",
-  "title": "Even numbers by step",
-  "prompt": "Return every even number from 0 up to and including n, counting up by 2.",
+  "title": "Loop with a step",
+  "prompt": "Return every even number from 0 up to and including n, counting up by 2. Use range(start, stop, step) in Python and i += 2 in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 2,
   "tags": ["loops", "ranges"],
   "languages": {
     "python": {

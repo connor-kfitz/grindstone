@@ -1,9 +1,10 @@
 {
   "id": "string-reverse-words",
-  "title": "Reverse the word order",
+  "title": "Split, reverse, and join words",
   "prompt": "Return the words of the sentence in reverse order, joined by single spaces. Ignore extra spaces around and between words.",
   "difficulty": "easy",
   "topic": "strings",
+  "step": 5,
   "tags": ["strings", "lists"],
   "languages": {
     "python": {

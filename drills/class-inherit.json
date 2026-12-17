@@ -1,0 +1,27 @@
+{
+  "id": "class-inherit",
+  "title": "Extend a class with inheritance",
+  "prompt": "Define Dog (name and age from the constructor) and a Puppy class that extends it. Puppy's constructor takes only a name and calls the parent constructor with age 0. Python: class Puppy(Dog) and super().__init__(name, 0). TypeScript: class Puppy extends Dog and super(name, 0).",
+  "difficulty": "medium",
+  "topic": "classes",
+  "step": 10,
+  "tags": ["classes", "inheritance"],
+  "languages": {
+    "python": {
+      "functionName": "check_puppy",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n\nclass Puppy(Dog):\n    def __init__(self, name):\n        super().__init__(name, 0)\n",
+      "check": "def check_puppy(name):\n    puppy = Puppy(name)\n    return [puppy.name, puppy.age, isinstance(puppy, Dog)]\n"
+    },
+    "typescript": {
+      "functionName": "checkPuppy",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n}\n\nclass Puppy extends Dog {\n  constructor(name: string) {\n    super(name, 0);\n  }\n}\n",
+      "check": "function checkPuppy(name: string): [string, number, boolean] {\n  const puppy = new Puppy(name);\n  return [puppy.name, puppy.age, puppy instanceof Dog];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Bit"], "expected": ["Bit", 0, true], "label": "Puppy(\"Bit\") has name \"Bit\", age 0, and is a Dog" },
+    { "args": ["Nugget"], "expected": ["Nugget", 0, true], "label": "Puppy(\"Nugget\") has name \"Nugget\", age 0, and is a Dog" }
+  ]
+}

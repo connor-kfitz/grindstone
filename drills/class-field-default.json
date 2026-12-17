@@ -1,0 +1,27 @@
+{
+  "id": "class-field-default",
+  "title": "Give a field a starting value",
+  "prompt": "Same Dog as the last step (name and age from the constructor), plus a tricks field that starts as an empty list on every new Dog. tricks is not a constructor argument: set it inside the constructor.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 3,
+  "tags": ["classes", "fields"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n        self.tricks = []\n",
+      "check": "def check_dog(name, age):\n    dog = Dog(name, age)\n    return [dog.name, dog.age, dog.tricks]\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n  tricks: string[] = [];\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n}\n",
+      "check": "function checkDog(name: string, age: number): [string, number, string[]] {\n  const dog = new Dog(name, age);\n  return [dog.name, dog.age, dog.tricks];\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Rex", 3], "expected": ["Rex", 3, []], "label": "Dog(\"Rex\", 3) has name \"Rex\", age 3 and no tricks" },
+    { "args": ["Bella", 7], "expected": ["Bella", 7, []], "label": "Dog(\"Bella\", 7) has name \"Bella\", age 7 and no tricks" }
+  ]
+}

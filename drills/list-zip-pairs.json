@@ -1,9 +1,10 @@
 {
   "id": "list-zip-pairs",
-  "title": "Zip two lists",
+  "title": "Pair up two lists by position",
   "prompt": "Pair up items from two lists by position and return a list of [left, right] pairs. Stop at the end of the shorter list.",
   "difficulty": "easy",
   "topic": "collections",
+  "step": 4,
   "tags": ["lists", "zip"],
   "languages": {
     "python": {

@@ -1,9 +1,10 @@
 {
   "id": "string-palindrome",
-  "title": "Palindrome check",
+  "title": "Clean a string and compare it to its reverse",
   "prompt": "Return whether the text reads the same forwards and backwards, ignoring case and anything that isn't a letter or digit.",
   "difficulty": "medium",
   "topic": "strings",
+  "step": 6,
   "tags": ["strings", "booleans"],
   "languages": {
     "python": {

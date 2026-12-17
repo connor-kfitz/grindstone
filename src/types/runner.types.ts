@@ -7,6 +7,7 @@ export type DrillLanguageId = "python" | "typescript";
 export interface TestOutcome {
   args: JsonValue[];
   expected: JsonValue;
+  label?: string | undefined;
   passed: boolean;
   actual?: JsonValue;
   error?: string;

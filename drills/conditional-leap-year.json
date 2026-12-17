@@ -1,9 +1,10 @@
 {
   "id": "conditional-leap-year",
-  "title": "Leap year",
-  "prompt": "Return whether the year is a leap year: divisible by 4, except years divisible by 100, unless they are also divisible by 400.",
+  "title": "Combine conditions with and / or",
+  "prompt": "Return whether the year is a leap year: divisible by 4, except years divisible by 100, unless they are also divisible by 400. Write it as one expression with and / or in Python and && / || in TypeScript.",
   "difficulty": "easy",
   "topic": "conditionals",
+  "step": 4,
   "tags": ["conditionals", "booleans"],
   "languages": {
     "python": {

@@ -1,9 +1,10 @@
 {
   "id": "list-squares-of-evens",
-  "title": "Squares of the even numbers",
+  "title": "Filter and transform a list",
   "prompt": "Return the squares of the even numbers in the list, in their original order. Try a list comprehension in Python and filter + map in TypeScript.",
   "difficulty": "easy",
   "topic": "collections",
+  "step": 2,
   "tags": ["lists", "comprehensions"],
   "languages": {
     "python": {

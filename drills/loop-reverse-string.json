@@ -1,9 +1,10 @@
 {
   "id": "loop-reverse-string",
-  "title": "Reverse a string in a loop",
+  "title": "Loop over the characters of a string",
   "prompt": "Return the text reversed. Build the result one character at a time in a loop, without slicing or a reverse helper.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 5,
   "tags": ["loops", "strings"],
   "languages": {
     "python": {

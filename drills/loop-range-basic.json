@@ -1,0 +1,26 @@
+{
+  "id": "loop-range-basic",
+  "title": "Loop from 0 up to n",
+  "prompt": "Return a list of the numbers from 0 up to n, not including n. Use a for loop over range(n) in Python and a counting for loop in TypeScript.",
+  "difficulty": "easy",
+  "topic": "loops",
+  "step": 1,
+  "tags": ["loops", "range"],
+  "languages": {
+    "python": {
+      "functionName": "count_up",
+      "starter": "def count_up(n):\n    pass\n",
+      "solution": "def count_up(n):\n    numbers = []\n    for i in range(n):\n        numbers.append(i)\n    return numbers\n"
+    },
+    "typescript": {
+      "functionName": "countUp",
+      "starter": "function countUp(n: number): number[] {\n  return [];\n}\n",
+      "solution": "function countUp(n: number): number[] {\n  const numbers: number[] = [];\n  for (let i = 0; i < n; i++) {\n    numbers.push(i);\n  }\n  return numbers;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [5], "expected": [0, 1, 2, 3, 4] },
+    { "args": [1], "expected": [0] },
+    { "args": [0], "expected": [] }
+  ]
+}

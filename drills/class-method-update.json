@@ -1,0 +1,28 @@
+{
+  "id": "class-method-update",
+  "title": "Add a method that changes a field",
+  "prompt": "Same Dog (name and age from the constructor), plus a birthday() method that adds 1 to age. It changes the dog and returns nothing. The tests call birthday() some number of times, then read age.",
+  "difficulty": "easy",
+  "topic": "classes",
+  "step": 5,
+  "tags": ["classes", "methods", "fields"],
+  "languages": {
+    "python": {
+      "functionName": "check_dog",
+      "starter": "# Define the Dog class here\n",
+      "solution": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def birthday(self):\n        self.age += 1\n",
+      "check": "def check_dog(name, age, birthdays):\n    dog = Dog(name, age)\n    for _ in range(birthdays):\n        dog.birthday()\n    return dog.age\n"
+    },
+    "typescript": {
+      "functionName": "checkDog",
+      "starter": "// Define the Dog class here\n",
+      "solution": "class Dog {\n  name: string;\n  age: number;\n\n  constructor(name: string, age: number) {\n    this.name = name;\n    this.age = age;\n  }\n\n  birthday(): void {\n    this.age += 1;\n  }\n}\n",
+      "check": "function checkDog(name: string, age: number, birthdays: number): number {\n  const dog = new Dog(name, age);\n  for (let i = 0; i < birthdays; i++) {\n    dog.birthday();\n  }\n  return dog.age;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Rex", 3, 1], "expected": 4, "label": "Dog(\"Rex\", 3) after 1 birthday() has age 4" },
+    { "args": ["Bella", 7, 3], "expected": 10, "label": "Dog(\"Bella\", 7) after 3 birthday() calls has age 10" },
+    { "args": ["Pip", 0, 0], "expected": 0, "label": "Dog(\"Pip\", 0) with no birthday() calls has age 0" }
+  ]
+}

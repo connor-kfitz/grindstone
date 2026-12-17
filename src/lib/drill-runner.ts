@@ -29,11 +29,11 @@ export function transpileTypeScript(code: string): string {
 }
 
 export function runTypeScriptDrill(drill: Drill, code: string): DrillRunResult {
-  const { functionName } = drill.languages.typescript;
+  const { functionName, check } = drill.languages.typescript;
   let solve: (...args: JsonValue[]) => unknown;
 
   try {
-    const loaded: unknown = new Function(`${transpileTypeScript(code)}\nreturn typeof ${functionName} === "function" ? ${functionName} : undefined;`)();
+    const loaded: unknown = new Function(`${transpileTypeScript(check ? `${code}\n${check}` : code)}\nreturn typeof ${functionName} === "function" ? ${functionName} : undefined;`)();
     if (typeof loaded !== "function") throw new Error(`Function ${functionName} is not defined`);
     solve = loaded as (...args: JsonValue[]) => unknown;
   } catch (error) {
@@ -48,11 +48,12 @@ export function runTypeScriptDrill(drill: Drill, code: string): DrillRunResult {
 }
 
 export function runPythonDrill(pyodide: PyodideAPI, drill: Drill, code: string): DrillRunResult {
-  const { functionName } = drill.languages.python;
+  const { functionName, check } = drill.languages.python;
   const namespace = pyodide.globals.get("dict")();
 
   try {
     pyodide.runPython(code, { globals: namespace });
+    if (check) pyodide.runPython(check, { globals: namespace });
     pyodide.runPython(
       [
         "import json as __grindstone_json",

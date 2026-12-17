@@ -1,9 +1,10 @@
 {
   "id": "loop-numbered-items",
-  "title": "Number the items",
-  "prompt": "Return each item prefixed with its position, counting from 1, like \"1. apple\".",
+  "title": "Loop with an index",
+  "prompt": "Return each item prefixed with its position, counting from 1, like \"1. apple\". Try enumerate() in Python and entries() or an index in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
+  "step": 6,
   "tags": ["loops", "enumerate", "strings"],
   "languages": {
     "python": {

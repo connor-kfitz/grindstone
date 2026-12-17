@@ -4,11 +4,13 @@ import {
   activityWeeks,
   currentStreak,
   dateKey,
+  drillPath,
   drillStatus,
   emptyProgress,
   errorMessage,
   filterDrills,
   formatCall,
+  inPathOrder,
   isJsonEqual,
   resultSummary,
   suggestDrill,
@@ -69,10 +71,25 @@ describe("errorMessage", () => {
 const day = (iso: string) => new Date(`${iso}T12:00:00`);
 
 const drills: DrillSummary[] = [
-  { id: "loop-a", title: "Loop A", prompt: "", difficulty: "easy", topic: "loops", tags: ["loops"] },
-  { id: "loop-b", title: "Loop B", prompt: "", difficulty: "medium", topic: "loops", tags: ["loops"] },
-  { id: "string-a", title: "String A", prompt: "", difficulty: "easy", topic: "strings", tags: ["strings"] }
+  { id: "loop-a", title: "Loop A", prompt: "", difficulty: "easy", topic: "loops", step: 1, tags: ["loops"] },
+  { id: "loop-b", title: "Loop B", prompt: "", difficulty: "medium", topic: "loops", step: 2, tags: ["loops"] },
+  { id: "string-a", title: "String A", prompt: "", difficulty: "easy", topic: "strings", step: 1, tags: ["strings"] }
 ];
+
+describe("inPathOrder", () => {
+  it("sorts by topic order, then by step", () => {
+    const shuffled = [drills[2], drills[1], drills[0]].flatMap((drill) => (drill ? [drill] : []));
+    expect(inPathOrder(shuffled).map((drill) => drill.id)).toEqual(["loop-a", "loop-b", "string-a"]);
+  });
+});
+
+describe("drillPath", () => {
+  it("finds the step count and the neighbours within the topic", () => {
+    expect(drillPath(drills, { topic: "loops", step: 1 })).toMatchObject({ step: 1, total: 2, previous: undefined, next: { id: "loop-b" } });
+    expect(drillPath(drills, { topic: "loops", step: 2 })).toMatchObject({ step: 2, total: 2, previous: { id: "loop-a" }, next: undefined });
+    expect(drillPath(drills, { topic: "strings", step: 1 })).toMatchObject({ total: 1, previous: undefined, next: undefined });
+  });
+});
 
 function solve(progress: ProgressData, drillId: string, languages: ("python" | "typescript")[], at = day("2026-12-16")) {
   return languages.reduce((next, language) => withRun(next, { drillId, language, passed: true, at }), progress);
@@ -134,8 +151,13 @@ describe("suggestDrill", () => {
   });
 
   it("follows topic order rather than file order", () => {
-    const classFirst: DrillSummary[] = [{ id: "class-a", title: "Class A", prompt: "", difficulty: "easy", topic: "classes", tags: ["classes"] }, ...drills];
+    const classFirst: DrillSummary[] = [{ id: "class-a", title: "Class A", prompt: "", difficulty: "easy", topic: "classes", step: 1, tags: ["classes"] }, ...drills];
     expect(suggestDrill(classFirst, emptyProgress())).toMatchObject({ drill: { id: "loop-a" } });
+  });
+
+  it("follows step order within a topic", () => {
+    const reversed = [...drills].reverse();
+    expect(suggestDrill(reversed, emptyProgress())).toMatchObject({ drill: { id: "loop-a" } });
   });
 
   it("continues the last drill, switching to the language still unsolved", () => {

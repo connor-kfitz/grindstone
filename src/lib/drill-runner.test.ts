@@ -14,6 +14,7 @@ function requireDrill(id: string) {
 }
 
 const sumDrill = requireDrill("for-loop-range");
+const dogDrill = requireDrill("class-init-fields");
 let pyodide: PyodideAPI;
 
 beforeAll(async () => {
@@ -57,6 +58,22 @@ describe("runTypeScriptDrill", () => {
   it("fails when the function is missing", () => {
     const result = runTypeScriptDrill(sumDrill, "function other() {}");
     expect(result.outcomes[0]?.error).toMatch(/sumRange is not defined/);
+  });
+});
+
+describe("drills with a hidden check", () => {
+  it("runs the check after the user's code in TypeScript and keeps each test's label", () => {
+    const result = runTypeScriptDrill(dogDrill, dogDrill.languages.typescript.solution);
+    expect(result.passed).toBe(true);
+    expect(result.outcomes[0]?.label).toBe("Dog(\"Rex\", 3) has name \"Rex\" and age 3");
+  });
+
+  it("reports the missing class in TypeScript", () => {
+    expect(runTypeScriptDrill(dogDrill, "// nothing yet\n").outcomes[0]?.error).toMatch(/Dog is not defined/);
+  });
+
+  it("reports the missing class in Python", () => {
+    expect(runPythonDrill(pyodide, dogDrill, "# nothing yet\n").outcomes[0]?.error).toMatch(/name 'Dog' is not defined/);
   });
 });
 

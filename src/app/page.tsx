@@ -4,7 +4,7 @@ import { RandomDrillButton } from "@/components/home/random-drill-button";
 import { loadDrills } from "@/lib/drills";
 
 export default function Home() {
-  const drills = loadDrills().map(({ id, title, prompt, difficulty, topic, tags }) => ({ id, title, prompt, difficulty, topic, tags }));
+  const drills = loadDrills().map(({ id, title, prompt, difficulty, topic, step, tags }) => ({ id, title, prompt, difficulty, topic, step, tags }));
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">

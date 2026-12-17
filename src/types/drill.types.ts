@@ -12,4 +12,11 @@ export type DrillTopic = z.infer<typeof drillTopicSchema>;
 
 export type DrillDifficulty = Drill["difficulty"];
 
-export type DrillSummary = Pick<Drill, "id" | "title" | "prompt" | "difficulty" | "topic" | "tags">;
+export type DrillSummary = Pick<Drill, "id" | "title" | "prompt" | "difficulty" | "topic" | "step" | "tags">;
+
+export interface DrillPath {
+  step: number;
+  total: number;
+  previous: DrillSummary | undefined;
+  next: DrillSummary | undefined;
+}
