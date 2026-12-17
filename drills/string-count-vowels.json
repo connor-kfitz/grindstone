@@ -1,0 +1,25 @@
+{
+  "id": "string-count-vowels",
+  "title": "Count the vowels",
+  "prompt": "Count the vowels (a, e, i, o, u) in the text, ignoring case.",
+  "difficulty": "easy",
+  "tags": ["strings", "loops"],
+  "languages": {
+    "python": {
+      "functionName": "count_vowels",
+      "starter": "def count_vowels(text):\n    pass\n",
+      "solution": "def count_vowels(text):\n    count = 0\n    for char in text.lower():\n        if char in \"aeiou\":\n            count += 1\n    return count\n"
+    },
+    "typescript": {
+      "functionName": "countVowels",
+      "starter": "function countVowels(text: string): number {\n  return 0;\n}\n",
+      "solution": "function countVowels(text: string): number {\n  let count = 0;\n  for (const char of text.toLowerCase()) {\n    if (\"aeiou\".includes(char)) {\n      count++;\n    }\n  }\n  return count;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Hello World"], "expected": 3 },
+    { "args": ["AEIOU xyz"], "expected": 5 },
+    { "args": ["rhythm"], "expected": 0 },
+    { "args": [""], "expected": 0 }
+  ]
+}

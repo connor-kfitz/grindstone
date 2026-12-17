@@ -1,0 +1,24 @@
+{
+  "id": "loop-numbered-items",
+  "title": "Number the items",
+  "prompt": "Return each item prefixed with its position, counting from 1, like \"1. apple\".",
+  "difficulty": "easy",
+  "tags": ["loops", "enumerate", "strings"],
+  "languages": {
+    "python": {
+      "functionName": "numbered",
+      "starter": "def numbered(items):\n    pass\n",
+      "solution": "def numbered(items):\n    result = []\n    for index, item in enumerate(items, start=1):\n        result.append(f\"{index}. {item}\")\n    return result\n"
+    },
+    "typescript": {
+      "functionName": "numbered",
+      "starter": "function numbered(items: string[]): string[] {\n  return [];\n}\n",
+      "solution": "function numbered(items: string[]): string[] {\n  const result: string[] = [];\n  items.forEach((item, index) => {\n    result.push(`${index + 1}. ${item}`);\n  });\n  return result;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [["apple", "banana"]], "expected": ["1. apple", "2. banana"] },
+    { "args": [["x"]], "expected": ["1. x"] },
+    { "args": [[]], "expected": [] }
+  ]
+}

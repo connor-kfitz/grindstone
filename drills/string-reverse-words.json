@@ -1,0 +1,24 @@
+{
+  "id": "string-reverse-words",
+  "title": "Reverse the word order",
+  "prompt": "Return the words of the sentence in reverse order, joined by single spaces. Ignore extra spaces around and between words.",
+  "difficulty": "easy",
+  "tags": ["strings", "lists"],
+  "languages": {
+    "python": {
+      "functionName": "reverse_words",
+      "starter": "def reverse_words(text):\n    pass\n",
+      "solution": "def reverse_words(text):\n    return \" \".join(reversed(text.split()))\n"
+    },
+    "typescript": {
+      "functionName": "reverseWords",
+      "starter": "function reverseWords(text: string): string {\n  return \"\";\n}\n",
+      "solution": "function reverseWords(text: string): string {\n  return text\n    .split(\" \")\n    .filter((word) => word !== \"\")\n    .reverse()\n    .join(\" \");\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["one two three"], "expected": "three two one" },
+    { "args": ["  hello   world "], "expected": "world hello" },
+    { "args": [""], "expected": "" }
+  ]
+}

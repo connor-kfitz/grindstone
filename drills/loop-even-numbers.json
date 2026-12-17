@@ -1,0 +1,24 @@
+{
+  "id": "loop-even-numbers",
+  "title": "Even numbers by step",
+  "prompt": "Return every even number from 0 up to and including n, counting up by 2.",
+  "difficulty": "easy",
+  "tags": ["loops", "ranges"],
+  "languages": {
+    "python": {
+      "functionName": "even_numbers",
+      "starter": "def even_numbers(n):\n    pass\n",
+      "solution": "def even_numbers(n):\n    result = []\n    for i in range(0, n + 1, 2):\n        result.append(i)\n    return result\n"
+    },
+    "typescript": {
+      "functionName": "evenNumbers",
+      "starter": "function evenNumbers(n: number): number[] {\n  return [];\n}\n",
+      "solution": "function evenNumbers(n: number): number[] {\n  const result: number[] = [];\n  for (let i = 0; i <= n; i += 2) {\n    result.push(i);\n  }\n  return result;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [10], "expected": [0, 2, 4, 6, 8, 10] },
+    { "args": [7], "expected": [0, 2, 4, 6] },
+    { "args": [0], "expected": [0] }
+  ]
+}

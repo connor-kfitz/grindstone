@@ -1,0 +1,27 @@
+{
+  "id": "conditional-letter-grade",
+  "title": "Letter grade",
+  "prompt": "Return the letter grade for a score: A for 90 and up, B for 80 and up, C for 70 and up, D for 60 and up, and F below that.",
+  "difficulty": "easy",
+  "tags": ["conditionals"],
+  "languages": {
+    "python": {
+      "functionName": "letter_grade",
+      "starter": "def letter_grade(score):\n    pass\n",
+      "solution": "def letter_grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"\n"
+    },
+    "typescript": {
+      "functionName": "letterGrade",
+      "starter": "function letterGrade(score: number): string {\n  return \"\";\n}\n",
+      "solution": "function letterGrade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  } else if (score >= 70) {\n    return \"C\";\n  } else if (score >= 60) {\n    return \"D\";\n  } else {\n    return \"F\";\n  }\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [95], "expected": "A" },
+    { "args": [90], "expected": "A" },
+    { "args": [85], "expected": "B" },
+    { "args": [70], "expected": "C" },
+    { "args": [60], "expected": "D" },
+    { "args": [59], "expected": "F" }
+  ]
+}

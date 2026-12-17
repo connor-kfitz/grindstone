@@ -1,0 +1,24 @@
+{
+  "id": "loop-count-down",
+  "title": "Count down",
+  "prompt": "Return a list counting down from n to 1. Return an empty list when n is 0.",
+  "difficulty": "easy",
+  "tags": ["loops", "ranges"],
+  "languages": {
+    "python": {
+      "functionName": "count_down",
+      "starter": "def count_down(n):\n    pass\n",
+      "solution": "def count_down(n):\n    result = []\n    for i in range(n, 0, -1):\n        result.append(i)\n    return result\n"
+    },
+    "typescript": {
+      "functionName": "countDown",
+      "starter": "function countDown(n: number): number[] {\n  return [];\n}\n",
+      "solution": "function countDown(n: number): number[] {\n  const result: number[] = [];\n  for (let i = n; i > 0; i--) {\n    result.push(i);\n  }\n  return result;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": [5], "expected": [5, 4, 3, 2, 1] },
+    { "args": [1], "expected": [1] },
+    { "args": [0], "expected": [] }
+  ]
+}

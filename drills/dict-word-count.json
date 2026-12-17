@@ -1,0 +1,24 @@
+{
+  "id": "dict-word-count",
+  "title": "Count the words",
+  "prompt": "Count how many times each word appears in the text. Words are separated by spaces. Return a dict (Python) or object (TypeScript) mapping each word to its count.",
+  "difficulty": "easy",
+  "tags": ["dicts", "strings"],
+  "languages": {
+    "python": {
+      "functionName": "word_count",
+      "starter": "def word_count(text):\n    pass\n",
+      "solution": "def word_count(text):\n    counts = {}\n    for word in text.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n"
+    },
+    "typescript": {
+      "functionName": "wordCount",
+      "starter": "function wordCount(text: string): Record<string, number> {\n  return {};\n}\n",
+      "solution": "function wordCount(text: string): Record<string, number> {\n  const counts: Record<string, number> = {};\n  for (const word of text.split(\" \")) {\n    if (word === \"\") {\n      continue;\n    }\n    counts[word] = (counts[word] ?? 0) + 1;\n  }\n  return counts;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["the cat and the hat"], "expected": {"the": 2, "cat": 1, "and": 1, "hat": 1} },
+    { "args": ["a a a"], "expected": {"a": 3} },
+    { "args": [""], "expected": {} }
+  ]
+}

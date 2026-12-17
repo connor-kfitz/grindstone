@@ -1,0 +1,24 @@
+{
+  "id": "string-format-sentence",
+  "title": "Format a sentence",
+  "prompt": "Return a sentence like \"Ada is 36 years old.\" using an f-string (Python) or template literal (TypeScript). Write \"year\" instead of \"years\" when age is 1.",
+  "difficulty": "easy",
+  "tags": ["strings", "formatting", "conditionals"],
+  "languages": {
+    "python": {
+      "functionName": "describe_person",
+      "starter": "def describe_person(name, age):\n    pass\n",
+      "solution": "def describe_person(name, age):\n    unit = \"year\" if age == 1 else \"years\"\n    return f\"{name} is {age} {unit} old.\"\n"
+    },
+    "typescript": {
+      "functionName": "describePerson",
+      "starter": "function describePerson(name: string, age: number): string {\n  return \"\";\n}\n",
+      "solution": "function describePerson(name: string, age: number): string {\n  const unit = age === 1 ? \"year\" : \"years\";\n  return `${name} is ${age} ${unit} old.`;\n}\n"
+    }
+  },
+  "tests": [
+    { "args": ["Ada", 36], "expected": "Ada is 36 years old." },
+    { "args": ["Lin", 1], "expected": "Lin is 1 year old." },
+    { "args": ["Sam", 0], "expected": "Sam is 0 years old." }
+  ]
+}
