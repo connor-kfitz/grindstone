@@ -10,6 +10,7 @@ function requireDrill(id: string) {
 }
 
 const drill = requireDrill("for-loop-range");
+const brokenPython = "def sum_range(start, stop, step)\n    return 0\n";
 
 async function openDrill(page: Page) {
   await page.goto("/drills/for-loop-range");
@@ -94,6 +95,26 @@ test.describe("solve-drill", () => {
     await expect(page.getByRole("status")).toHaveText("Stopped after 5 seconds. Check for an infinite loop.", { timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
     await captureEvidence(page, "solve-drill", "drill-run-timeout");
+  });
+
+  test("drill-python-syntax-error: a Python syntax error is marked in the editor", async ({ page }) => {
+    test.setTimeout(90_000);
+    await openDrill(page);
+    await pasteCode(page, brokenPython);
+    await expect(codeEditor(page).getByText("Line 1: expected ':'")).toBeVisible({ timeout: 60_000 });
+    await expect(codeEditor(page).locator(".squiggly-error")).toHaveCount(1);
+    await captureEvidence(page, "solve-drill", "drill-python-syntax-error");
+  });
+
+  test("drill-python-syntax-cleared: fixing the error removes the marker", async ({ page }) => {
+    test.setTimeout(90_000);
+    await openDrill(page);
+    await pasteCode(page, brokenPython);
+    await expect(codeEditor(page).getByText("Line 1: expected ':'")).toBeVisible({ timeout: 60_000 });
+    await pasteCode(page, drill.languages.python.solution);
+    await expect(codeEditor(page).getByText(/^Line \d+:/)).toHaveCount(0);
+    await expect(codeEditor(page).locator(".squiggly-error")).toHaveCount(0);
+    await captureEvidence(page, "solve-drill", "drill-python-syntax-cleared");
   });
 
   test("drill-not-found: an unknown drill shows the not-found page", async ({ page }) => {

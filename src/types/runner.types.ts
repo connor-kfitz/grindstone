@@ -36,3 +36,21 @@ export type RunState =
   | { status: "running" }
   | { status: "done"; result: DrillRunResult }
   | { status: "error"; message: string }
+
+export interface CodeIssue {
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+  message: string;
+}
+
+export interface SyntaxCheckRequest {
+  id: number;
+  code: string;
+}
+
+export interface SyntaxCheckResponse {
+  id: number;
+  issue: CodeIssue | null;
+}

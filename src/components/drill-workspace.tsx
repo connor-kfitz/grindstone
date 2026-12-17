@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/ui/code-editor";
 import { SegmentedRadioGroup } from "@/components/ui/segmented-radio-group";
 import { useDrillRunner } from "@/hooks/use-drill-runner";
+import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
 import { formatCall, resultSummary } from "@/lib/helpers";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
@@ -28,6 +29,8 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
   const [language, setLanguage] = useState<DrillLanguageId>("python");
   const [code, setCode] = useState(() => starterCode(drill));
   const { state, run } = useDrillRunner(drill);
+  const syntaxIssue = usePythonSyntaxCheck(code[language], language === "python");
+  const issues = useMemo(() => (syntaxIssue ? [syntaxIssue] : []), [syntaxIssue]);
   const busy = state.status === "loading" || state.status === "running";
 
   const statusTone = state.status === "done"
@@ -45,6 +48,7 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
         path={`${drill.id}.${fileExtensions[language]}`}
         value={code[language]}
         onChange={(value) => setCode({ ...code, [language]: value })}
+        issues={issues}
       />
 
       <div className="flex gap-2">

@@ -7,12 +7,12 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 
 ### Phase 1: Syntax drills (MVP, built for me first) (in progress)
 
-- [ ] About 30 handwritten drills: loops (for/while, ranges, steps, reverse), conditionals,
-      collections, string ops, classes (add fields/methods), etc. (1 so far: `for-loop-range`)
+- [x] 30 handwritten drills: loops (for/while, ranges, steps, reverse, break/continue, nested),
+      conditionals, collections (lists, dicts, sets), string ops, classes (add fields/methods)
 - [x] Each drill exists in **both Python and TypeScript**, solvable side by side
 - [x] Run → test → pass/fail loop, with per-test results and a timeout for infinite loops
 - [x] Code editor (Monaco), self-hosted from `/monaco/vs/`
-- [ ] Python syntax errors as editor markers (Pyodide `compile()`, see Editor diagnostics)
+- [x] Python syntax errors as editor markers (Pyodide `compile()` in its own worker, see Editor diagnostics)
 - [x] Code runs in the browser: Pyodide (Python) and the TypeScript compiler (TS) in Web Workers
 - [x] Problems stored as files in the repo (JSON/Markdown). No database yet.
 - [x] Home page lists the drills; each drill links back
