@@ -1,14 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-
-import type { KeyboardEvent } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/ui/code-editor";
 import { SegmentedRadioGroup } from "@/components/ui/segmented-radio-group";
-import { TextAreaField } from "@/components/ui/text-area-field";
 import { useDrillRunner } from "@/hooks/use-drill-runner";
-import { formatCall, insertIndent, resultSummary } from "@/lib/helpers";
+import { formatCall, resultSummary } from "@/lib/helpers";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 import type { RadioOption } from "@/types/ui.types";
@@ -18,7 +16,7 @@ const languageOptions: RadioOption<DrillLanguageId>[] = [
   { value: "typescript", label: "TypeScript" }
 ];
 
-const indents: Record<DrillLanguageId, string> = { python: "    ", typescript: "  " }
+const fileExtensions: Record<DrillLanguageId, string> = { python: "py", typescript: "ts" }
 
 const statusMessages = { idle: "Run the tests to check your code.", loading: "Loading Python…", running: "Running tests…" }
 
@@ -31,19 +29,6 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
   const [code, setCode] = useState(() => starterCode(drill));
   const { state, run } = useDrillRunner(drill);
   const busy = state.status === "loading" || state.status === "running";
-  const escapedRef = useRef(false);
-
-  function handleCodeKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    const escaped = escapedRef.current;
-    escapedRef.current = event.key === "Escape";
-    if (event.key !== "Tab" || event.shiftKey || escaped) return;
-
-    event.preventDefault();
-    const textarea = event.currentTarget;
-    const { text, cursor } = insertIndent(textarea.value, textarea.selectionStart, textarea.selectionEnd, indents[language]);
-    setCode({ ...code, [language]: text });
-    requestAnimationFrame(() => textarea.setSelectionRange(cursor, cursor));
-  }
 
   const statusTone = state.status === "done"
     ? state.result.passed ? "text-pass" : "text-fail"
@@ -53,13 +38,13 @@ export function DrillWorkspace({ drill }: { drill: Drill }) {
     <div className="flex flex-col gap-5">
       <SegmentedRadioGroup label="Language" options={languageOptions} value={language} onChange={setLanguage}/>
 
-      <TextAreaField
+      <CodeEditor
         label="Code"
-        description="Tab indents. Press Esc, then Tab, to leave the code box."
-        monospace
+        description="Tab indents. Press Esc, then Tab, to leave the editor."
+        language={language}
+        path={`${drill.id}.${fileExtensions[language]}`}
         value={code[language]}
         onChange={(value) => setCode({ ...code, [language]: value })}
-        textAreaProps={{ spellCheck: false, onKeyDown: handleCodeKeyDown }}
       />
 
       <div className="flex gap-2">

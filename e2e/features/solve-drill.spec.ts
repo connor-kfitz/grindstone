@@ -16,10 +16,28 @@ async function openDrill(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: drill.title })).toBeVisible();
 }
 
+function codeEditor(page: Page) {
+  return page.getByRole("group", { name: "Code" });
+}
+
+async function editorText(page: Page) {
+  return codeEditor(page).locator(".view-lines").evaluate((lines) => (lines as HTMLElement).innerText.replaceAll("\u00a0", " "));
+}
+
+async function pasteCode(page: Page, code: string) {
+  await codeEditor(page).locator(".view-lines").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await codeEditor(page).getByRole("textbox", { name: "Code" }).evaluate((input, text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", text);
+    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, code);
+}
+
 async function runCode(page: Page, language: "Python" | "TypeScript", code?: string) {
   await page.getByRole("radiogroup", { name: "Language" }).getByText(language, { exact: true }).click();
   await expect(page.getByRole("radio", { name: language })).toBeChecked();
-  if (code !== undefined) await page.getByRole("textbox", { name: "Code" }).fill(code);
+  if (code !== undefined) await pasteCode(page, code);
   await page.getByRole("button", { name: "Run tests" }).click();
 }
 
@@ -27,20 +45,22 @@ test.describe("solve-drill", () => {
   test("drill-open: the drill page shows the prompt and starter code", async ({ page }) => {
     await openDrill(page);
     await expect(page.getByText(drill.prompt)).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Code" })).toHaveValue(/def sum_range/);
+    await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
     await captureEvidence(page, "solve-drill", "drill-open");
   });
 
-  test("drill-tab-indents: Tab indents and Esc then Tab leaves the code box", async ({ page }) => {
+  test("drill-tab-indents: Tab indents and Esc then Tab leaves the editor", async ({ page }) => {
     await openDrill(page);
-    const code = page.getByRole("textbox", { name: "Code" });
-    await code.fill("");
-    await code.press("Tab");
-    await code.pressSequentially("x");
-    await expect(code).toHaveValue("    x");
-    await expect(code).toBeFocused();
-    await code.press("Escape");
-    await code.press("Tab");
+    const input = codeEditor(page).getByRole("textbox", { name: "Code" });
+    await codeEditor(page).locator(".view-lines").click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Delete");
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("x");
+    await expect.poll(() => editorText(page)).toBe("    x");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Run tests" })).toBeFocused();
     await captureEvidence(page, "solve-drill", "drill-tab-indents");
   });

@@ -5,46 +5,49 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 
 ## Phases
 
-### Phase 1: Syntax drills (MVP, built for me first)
+### Phase 1: Syntax drills (MVP, built for me first) (in progress)
 
-- About 30 handwritten drills: loops (for/while, ranges, steps, reverse), conditionals,
-  collections, string ops, classes (add fields/methods), etc.
-- Each drill exists in **both Python and TypeScript**, solvable side by side
-- Code editor (Monaco) with the run → test → pass/fail loop
-- Code runs in the browser: Pyodide (Python) and the TypeScript compiler (TS) in Web Workers
-- Problems stored as files in the repo (JSON/Markdown). No database yet.
-- Goal: use it daily for 2 weeks before building Phase 2
+- [ ] About 30 handwritten drills: loops (for/while, ranges, steps, reverse), conditionals,
+      collections, string ops, classes (add fields/methods), etc. (1 so far: `for-loop-range`)
+- [x] Each drill exists in **both Python and TypeScript**, solvable side by side
+- [x] Run → test → pass/fail loop, with per-test results and a timeout for infinite loops
+- [x] Code editor (Monaco), self-hosted from `/monaco/vs/`
+- [ ] Python syntax errors as editor markers (Pyodide `compile()`, see Editor diagnostics)
+- [x] Code runs in the browser: Pyodide (Python) and the TypeScript compiler (TS) in Web Workers
+- [x] Problems stored as files in the repo (JSON/Markdown). No database yet.
+- [x] Home page lists the drills; each drill links back
+- [ ] Goal: use it daily for 2 weeks before building Phase 2
 
 ### Phase 2: Learning features
 
-- **Spaced repetition**: drills you miss come back on an Anki-style schedule
-- **Parameterized drills**: templates like "loop from {a} to {b} by {step}" generate variations
-- **Timed flash mode**: 60 seconds per drill
-- **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)
-- **Mistake journal**: logs errors automatically and turns them into flashcards
-- Accounts + progress tracking (Postgres via Neon or Supabase)
+- [ ] **Spaced repetition**: drills you miss come back on an Anki-style schedule
+- [ ] **Parameterized drills**: templates like "loop from {a} to {b} by {step}" generate variations
+- [ ] **Timed flash mode**: 60 seconds per drill
+- [ ] **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)
+- [ ] **Mistake journal**: logs errors automatically and turns them into flashcards
+- [ ] Accounts + progress tracking (Postgres via Neon or Supabase)
 
 ### Phase 3: OOP / interview problems
 
-- CodeSignal / Shopify-style **progressive problems**: level 1 → 4, requirements grow
-  (e.g. bank system → transfers → scheduled payments → account merging)
-- Multi-file / multi-class test suites
+- [ ] CodeSignal / Shopify-style **progressive problems**: level 1 → 4, requirements grow
+      (e.g. bank system → transfers → scheduled payments → account merging)
+- [ ] Multi-file / multi-class test suites
 
 ### Phase 4: Community
 
-- **Problem upload**: members write and submit their own problems (see Backlog)
-- Upvotes, "verified" badge for problems whose reference solution passes its own tests
-- Forks/remixes of problems
-- Weekly challenges
-- Server-side runner for verified submissions (Judge0, Piston, or Vercel Sandbox)
+- [ ] **Problem upload**: members write and submit their own problems (see Backlog)
+- [ ] Upvotes, "verified" badge for problems whose reference solution passes its own tests
+- [ ] Forks/remixes of problems
+- [ ] Weekly challenges
+- [ ] Server-side runner for verified submissions (Judge0, Piston, or Vercel Sandbox)
 
 ### Phase 5: Frontend / backend tracks
 
-- Component-building and API-design problems (needs a new grading approach)
+- [ ] Component-building and API-design problems (needs a new grading approach)
 
 ### Later: optional AI help
 
-- Explain my error, review my OOP design, generate drills targeting my weak spots
+- [ ] Explain my error, review my OOP design, generate drills targeting my weak spots
 
 ## Backlog
 

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm pyodide:copy && next dev",
-    "build": "pnpm validate:drills && pnpm pyodide:copy && next build",
+    "dev": "pnpm assets:copy && next dev",
+    "build": "pnpm validate:drills && pnpm assets:copy && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -13,6 +13,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "validate:drills": "tsx scripts/validate-drills.ts",
     "pyodide:copy": "tsx scripts/copy-pyodide.ts",
+    "monaco:copy": "tsx scripts/copy-monaco.ts",
+    "assets:copy": "pnpm pyodide:copy && pnpm monaco:copy",
     "prepare": "lefthook install",
     "verify": "playwright test e2e/features",
     "verify:doctor": "tsx scripts/verify/doctor.mjs",
@@ -20,6 +22,8 @@
     "review:scope": "tsx scripts/review/check-pr-scope.ts"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "monaco-editor": "^0.58.0",
     "next": "16.5.2",
     "pyodide": "^314.0.8",
     "react": "19.3.1",

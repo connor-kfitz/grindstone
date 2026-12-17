@@ -51,3 +51,6 @@ next-env.d.ts
 
 # pyodide runtime, copied from node_modules by scripts/copy-pyodide.ts
 /public/pyodide/
+
+# monaco editor, copied from node_modules by scripts/copy-monaco.ts
+/public/monaco/

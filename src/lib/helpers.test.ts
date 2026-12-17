@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { errorMessage, formatCall, insertIndent, isJsonEqual, resultSummary } from "@/lib/helpers";
-
-describe("insertIndent", () => {
-  it("inserts the indent at the cursor and moves the cursor past it", () => {
-    expect(insertIndent("ab", 1, 1, "    ")).toEqual({ text: "a    b", cursor: 5 });
-  });
-
-  it("replaces a selection with the indent", () => {
-    expect(insertIndent("abcd", 1, 3, "  ")).toEqual({ text: "a  d", cursor: 3 });
-  });
-});
+import { errorMessage, formatCall, isJsonEqual, resultSummary } from "@/lib/helpers";
 
 describe("formatCall", () => {
   it("renders a call with JSON arguments", () => {
