@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { ButtonProps as AriaButtonProps, RadioGroupProps as AriaRadioGroupProps, TextAreaProps, TextFieldProps } from "react-aria-components";
+import type { ButtonProps as AriaButtonProps, RadioGroupProps as AriaRadioGroupProps } from "react-aria-components";
+import type { DrillLanguageId } from "@/types/runner.types";
 
 export type ButtonVariant = "primary" | "secondary";
 
@@ -19,9 +20,11 @@ export interface SegmentedRadioGroupProps<Value extends string> extends Omit<Ari
   onChange: (value: Value) => void;
 }
 
-export interface TextAreaFieldProps extends Omit<TextFieldProps, "className" | "children"> {
+export interface CodeEditorProps {
   label: string;
   description?: ReactNode;
-  textAreaProps?: Omit<TextAreaProps, "className">;
-  monospace?: boolean;
+  language: DrillLanguageId;
+  path: string;
+  value: string;
+  onChange: (value: string) => void;
 }

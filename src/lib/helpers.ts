@@ -4,10 +4,6 @@ export function formatCall(functionName: string, args: JsonValue[]) {
   return `${functionName}(${args.map((arg) => JSON.stringify(arg)).join(", ")})`;
 }
 
-export function insertIndent(text: string, selectionStart: number, selectionEnd: number, indent: string) {
-  return { text: text.slice(0, selectionStart) + indent + text.slice(selectionEnd), cursor: selectionStart + indent.length }
-}
-
 export function resultSummary({ outcomes }: DrillRunResult) {
   const passed = outcomes.filter((outcome) => outcome.passed).length;
   if (passed === outcomes.length) return `All ${outcomes.length} tests passed`;
