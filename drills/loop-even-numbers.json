@@ -3,6 +3,7 @@
   "title": "Even numbers by step",
   "prompt": "Return every even number from 0 up to and including n, counting up by 2.",
   "difficulty": "easy",
+  "topic": "loops",
   "tags": ["loops", "ranges"],
   "languages": {
     "python": {

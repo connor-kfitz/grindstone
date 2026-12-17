@@ -7,7 +7,8 @@ how a user reaches it, and what proves it works.
 
 - Drill files in `drills/` are valid (`pnpm verify:doctor`).
 - The app runs on `http://localhost:3100` (started or reused by `pnpm verify`).
-- No signed-in state exists yet: every page is public.
+- No signed-in state exists yet: every page is public. Progress lives in the browser's
+  localStorage, and each Playwright test starts with it empty.
 
 ## Driving conventions
 
@@ -38,5 +39,5 @@ behavior, then exactly four H2 sections in this order:
 
 ## Features
 
-- [Home](./home.md): the landing page and its list of drills.
+- [Home](./home.md): the dashboard: Continue card, activity, topic filters and the drill list.
 - [Solve a drill](./solve-drill.md): the drill page, where code runs against the tests.

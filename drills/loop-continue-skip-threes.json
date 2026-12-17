@@ -3,6 +3,7 @@
   "title": "Skip multiples of three",
   "prompt": "Add up the numbers from 1 to n, skipping any number divisible by 3. Use continue to skip them.",
   "difficulty": "easy",
+  "topic": "loops",
   "tags": ["loops", "continue"],
   "languages": {
     "python": {

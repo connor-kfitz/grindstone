@@ -7,10 +7,12 @@ error gets a red squiggle and a "Line N: message" line appears under the editor.
 clicks "Run tests". The code runs in a Web Worker in the browser, and the Results section
 reports how many tests passed, with each call, its expected value and what the code returned.
 Code that runs longer than 5 seconds is stopped with a message about infinite loops.
+Every finished run is recorded in localStorage for the home page's progress.
 
 ## Sub-features
 
 - `drill-open`: opening a drill shows its title, prompt and Python starter code
+- `drill-open-language`: opening a drill with `?lang=typescript` selects TypeScript and shows its starter code
 - `drill-tab-indents`: Tab in the editor indents; Esc then Tab leaves the editor
 - `drill-run-fail`: running the TypeScript starter code reports "1 of 3 tests passed" with failing rows
 - `drill-run-pass-typescript`: running the TypeScript reference solution reports "All 3 tests passed"
@@ -22,7 +24,7 @@ Code that runs longer than 5 seconds is stopped with a message about infinite lo
 
 ## How to get to it (user POV)
 
-- Open a drill by its id: `/drills/[id]`, e.g. `/drills/for-loop-range`
+- Open a drill by its id: `/drills/[id]`, e.g. `/drills/for-loop-range`; add `?lang=typescript` to start in TypeScript
 - Click a drill in the Drills list on the home page (`/`); see [Home](./home.md)
 
 ## Driving it with Playwright
@@ -33,6 +35,10 @@ reference solutions from `drills/for-loop-range.json`.
 - **Open.** `pnpm verify --grep drill-open` visits `/drills/for-loop-range` and expects a
   level-1 heading "Sum a range with a step", the prompt text, and the Code editor
   showing `def sum_range(start, stop, step):`.
+- **Open in a language.** `pnpm verify --grep drill-open-language` visits
+  `/drills/for-loop-range?lang=typescript` and expects the "TypeScript" button in the
+  `group "Language"` to have `aria-pressed="true"` and the editor to show `function sumRange(`.
+  The home page's Continue card links here.
 - **Tab indents.** `pnpm verify --grep drill-tab-indents` clicks into the Code editor,
   selects all and deletes, presses Tab and types `x`, and expects the editor to show `    x`
   with focus still on its `textbox "Code"`. Then it presses Escape and Tab and expects the

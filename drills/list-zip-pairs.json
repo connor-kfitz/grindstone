@@ -3,6 +3,7 @@
   "title": "Zip two lists",
   "prompt": "Pair up items from two lists by position and return a list of [left, right] pairs. Stop at the end of the shorter list.",
   "difficulty": "easy",
+  "topic": "collections",
   "tags": ["lists", "zip"],
   "languages": {
     "python": {

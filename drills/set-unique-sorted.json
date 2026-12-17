@@ -3,6 +3,7 @@
   "title": "Unique numbers, sorted",
   "prompt": "Return the distinct numbers from the list, sorted from smallest to largest. Use a set to drop the duplicates.",
   "difficulty": "easy",
+  "topic": "collections",
   "tags": ["sets", "sorting"],
   "languages": {
     "python": {

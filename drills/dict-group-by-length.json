@@ -3,6 +3,7 @@
   "title": "Group words by length",
   "prompt": "Group the words by length. Return a dict (Python) or object (TypeScript) whose keys are the lengths and whose values list the words of that length in their original order.",
   "difficulty": "medium",
+  "topic": "collections",
   "tags": ["dicts", "lists"],
   "languages": {
     "python": {

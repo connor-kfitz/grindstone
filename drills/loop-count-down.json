@@ -3,6 +3,7 @@
   "title": "Count down",
   "prompt": "Return a list counting down from n to 1. Return an empty list when n is 0.",
   "difficulty": "easy",
+  "topic": "loops",
   "tags": ["loops", "ranges"],
   "languages": {
     "python": {

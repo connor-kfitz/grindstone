@@ -3,6 +3,7 @@
   "title": "Reverse the word order",
   "prompt": "Return the words of the sentence in reverse order, joined by single spaces. Ignore extra spaces around and between words.",
   "difficulty": "easy",
+  "topic": "strings",
   "tags": ["strings", "lists"],
   "languages": {
     "python": {

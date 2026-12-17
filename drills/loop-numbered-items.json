@@ -3,6 +3,7 @@
   "title": "Number the items",
   "prompt": "Return each item prefixed with its position, counting from 1, like \"1. apple\".",
   "difficulty": "easy",
+  "topic": "loops",
   "tags": ["loops", "enumerate", "strings"],
   "languages": {
     "python": {

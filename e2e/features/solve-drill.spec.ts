@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { loadDrills } from "../../src/lib/drills";
+import { codeEditor, editorText, pasteCode } from "../editor";
 import { captureEvidence } from "../evidence";
 
 function requireDrill(id: string) {
@@ -17,24 +18,6 @@ async function openDrill(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: drill.title })).toBeVisible();
 }
 
-function codeEditor(page: Page) {
-  return page.getByRole("group", { name: "Code" });
-}
-
-async function editorText(page: Page) {
-  return codeEditor(page).locator(".view-lines").evaluate((lines) => (lines as HTMLElement).innerText.replaceAll("\u00a0", " "));
-}
-
-async function pasteCode(page: Page, code: string) {
-  await codeEditor(page).locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await codeEditor(page).getByRole("textbox", { name: "Code" }).evaluate((input, text) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData("text/plain", text);
-    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
-  }, code);
-}
-
 async function runCode(page: Page, language: "Python" | "TypeScript", code?: string) {
   const toggle = page.getByRole("group", { name: "Language" }).getByRole("button", { name: language, exact: true });
   await toggle.click();
@@ -49,6 +32,13 @@ test.describe("solve-drill", () => {
     await expect(page.getByText(drill.prompt)).toBeVisible();
     await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
     await captureEvidence(page, "solve-drill", "drill-open");
+  });
+
+  test("drill-open-language: ?lang=typescript opens the drill in TypeScript", async ({ page }) => {
+    await page.goto("/drills/for-loop-range?lang=typescript");
+    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => editorText(page)).toContain("function sumRange(");
+    await captureEvidence(page, "solve-drill", "drill-open-language");
   });
 
   test("drill-tab-indents: Tab indents and Esc then Tab leaves the editor", async ({ page }) => {

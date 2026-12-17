@@ -27,7 +27,9 @@ async function DrillDetails({ params }: Pick<PageProps<"/drills/[id]">, "params"
         <h1 className="text-2xl font-semibold tracking-tight">{drill.title}</h1>
         <p className="leading-relaxed text-muted-foreground">{drill.prompt}</p>
       </header>
-      <DrillWorkspace drill={drill}/>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading editor…</p>}>
+        <DrillWorkspace drill={drill}/>
+      </Suspense>
     </>
   );
 }

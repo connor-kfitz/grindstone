@@ -3,6 +3,7 @@
   "title": "Largest number and where it is",
   "prompt": "Return [largest, index] for a non-empty list of numbers, without using max() or Math.max. If the largest appears more than once, use its first index.",
   "difficulty": "easy",
+  "topic": "collections",
   "tags": ["lists", "loops"],
   "languages": {
     "python": {
