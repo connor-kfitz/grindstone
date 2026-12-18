@@ -21,8 +21,12 @@ export interface TopicSummary {
   label: string;
   total: number;
   solved: number;
-  python: number;
-  typescript: number;
+  byLanguage: Record<DrillLanguageId, number>;
+}
+
+export interface SolvedCounts {
+  all: number;
+  byLanguage: Record<DrillLanguageId, number>;
 }
 
 export interface ActivityDay {

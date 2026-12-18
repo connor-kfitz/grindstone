@@ -6,7 +6,7 @@ import { TopicIcon } from "@/components/home/topic-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { defaultFilters, drillBadges, drillStatus, drillTopics, isFiltered, isFullySolved, nextStepIn } from "@/lib/helpers";
+import { defaultFilters, drillBadges, drillStatus, drillTopics, isFiltered, isFullySolved, isStarted, nextStepIn } from "@/lib/helpers";
 import type { DrillSummary } from "@/types/drill.types";
 import type { DifficultyFilter, DrillFilters, ProgressData, StatusFilter, TopicSummary } from "@/types/progress.types";
 
@@ -108,7 +108,7 @@ export function DrillList({ drills, allDrills, total, progress, summaries, filte
               <ol aria-labelledby={`topic-${group.topic}`} className="flex flex-col">
                 {group.drills.map((drill) => {
                   const status = drillStatus(progress, drill.id);
-                  const marker = isFullySolved(status) ? "done" : drill.id === here ? "here" : status.python || status.typescript ? "started" : "later";
+                  const marker = isFullySolved(status) ? "done" : drill.id === here ? "here" : isStarted(status) ? "started" : "later";
                   const badges = drillBadges(drill);
                   return (
                     <li

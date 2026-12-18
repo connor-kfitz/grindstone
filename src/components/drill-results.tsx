@@ -1,7 +1,7 @@
 import { CheckIcon, CircleDashedIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { formatCall, formatValue, resultSummary } from "@/lib/helpers";
+import { formatCall, formatValue, languageLabel, resultSummary } from "@/lib/helpers";
 import type { DrillResultsProps } from "@/types/ui.types";
 
 const rowTone = {
@@ -27,7 +27,7 @@ export function DrillResults({ drill, language, code, state, blocked, onFocusLin
   const shownLanguage = result?.language ?? language;
   const functionName = drill.languages[shownLanguage].functionName;
   const stale = state.status === "done" && (state.result.language !== language || state.code !== code);
-  const staleNote = result && result.language !== language ? `These results are for ${result.language === "python" ? "Python" : "TypeScript"}.` : "Code changed since this run.";
+  const staleNote = result && result.language !== language ? `These results are for ${languageLabel(result.language)}.` : "Code changed since this run.";
 
   const status = blocked
     ? `Fix the syntax error on line ${blocked.line} before running.`

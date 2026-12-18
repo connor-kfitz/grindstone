@@ -3,8 +3,8 @@
 The drill page shows where the drill sits in its topic's path ("Loops · Step 4 of 10") with its
 Py/TS solved marks, then its title, prompt and badges, and a Path navigation to the previous
 and next steps. At `lg` widths that column sits on the left and stays in view; on smaller
-screens the Path navigation moves below the workspace. The workspace has a Python/TypeScript
-toggle (with a "Loading Python…" / "Python ready" note, since Python is loaded as soon as the
+screens the Path navigation moves below the workspace. The workspace has a Language dropdown
+(Python, TypeScript; options come from the language registry) (with a "Loading Python…" / "Python ready" note, since Python is loaded as soon as the
 page opens) and a Monaco code editor prefilled with starter code (syntax highlighting for both
 languages, and TypeScript type errors as red squiggles). Python syntax errors are checked as the
 user types: the error gets a red squiggle and a "Line N: message" line appears under the editor.
@@ -21,7 +21,7 @@ error, a missing function) shows one "Your code stopped on line N" block with a 
 button, and every test row reads "Not run". If the editor already flagged a Python syntax
 error, Run stops and says "Fix the syntax error on line N before running." Results from older
 code are dimmed with "Code changed since this run.". When every test passes, a "Solved in
-<language>" panel appears with "Now solve it in <other language>" (if that one isn't solved yet)
+<language>" panel appears with "Now solve it in <next unsolved language>" (if one is left)
 and "Next step: <title>". After two runs without a pass, "Stuck? Show a reference solution"
 appears. Code that runs longer than 5 seconds is stopped with a message about infinite loops.
 Finished runs are recorded in localStorage for the home page's progress; they count toward the
@@ -36,6 +36,7 @@ streak and heatmap only when the code differs from the starter and from the last
 - `drill-run-pass-typescript`: running the TypeScript reference solution reports "All 3 tests passed"
 - `drill-run-pass-python`: running the Python reference solution reports "All 3 tests passed"
 - `drill-path-nav`: the page shows "Loops · Step N of M" and a Path navigation linking to the previous and next steps
+- `drill-back-navigation`: going to the next drill and pressing Back shows the first drill with a working editor and no page errors
 - `drill-next-after-pass`: passing every test shows a "Next step: <title>" link that opens the next drill
 - `drill-run-labelled`: on a class drill graded by a hidden check, missing code fails with "Dog is not defined" and passing rows show each test's label
 - `drill-run-timeout`: an infinite loop is stopped after 5 seconds with an infinite-loop message
@@ -63,15 +64,15 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
   level-1 heading "Keep a running total in a loop", the prompt text, and the Code editor
   showing `def sum_range(start, stop, step):`.
 - **Open in a language.** `pnpm verify --grep drill-open-language` visits
-  `/drills/for-loop-range?lang=typescript` and expects the "TypeScript" button in the
-  `group "Language"` to have `aria-pressed="true"` and the editor to show `function sumRange(`.
+  `/drills/for-loop-range?lang=typescript` and expects the `combobox "Language"`
+  to read "TypeScript" and the editor to show `function sumRange(`.
   The home page's Continue card links here.
 - **Tab indents.** `pnpm verify --grep drill-tab-indents` clicks into the Code editor,
   selects all and deletes, presses Tab and types `x`, and expects the editor to show `    x`
   with focus still on its `textbox "Code"`. Then it presses Escape and Tab and expects the
   "Run tests" button to be focused.
-- **Fail.** `pnpm verify --grep drill-run-fail` clicks the "TypeScript" button in the
-  `group "Language"`, expects it to have `aria-pressed="true"`, clicks
+- **Fail.** `pnpm verify --grep drill-run-fail` opens the `combobox "Language"`,
+  picks the "TypeScript" option, expects the combobox to read "TypeScript", clicks
   "Run tests" and expects the status "1 of 3 tests passed" and a row starting
   `Fail: sumRange(0, 5, 1)`.
 - **Pass in TypeScript.** `pnpm verify --grep drill-run-pass-typescript` picks
@@ -84,6 +85,12 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
   "Loops · Step N of M" (from `drillPath()`), and in the `navigation "Path"` a link starting
   "← Previous · Step N-1" to the previous drill and one starting "Next · Step N+1" holding the
   next drill's title. Clicking Next opens that drill.
+- **Back navigation.** `pnpm verify --grep drill-back-navigation` opens `for-loop-range`, waits
+  for the Python starter, clicks Next in the `navigation "Path"`, presses Back, and expects the
+  starter again, then picks TypeScript and expects `function sumRange(`, with no uncaught page
+  errors. Next keeps the left page in a hidden React Activity, which disposes Monaco; the
+  `CodeEditor` remounts its editor when shown again. Without that, Back throws
+  "InstantiationService has been disposed".
 - **Next after pass.** `pnpm verify --grep drill-next-after-pass` passes `for-loop-range` in
   TypeScript, expects a link "Next step: <next title>", clicks it, and expects the next drill's URL.
 - **Labelled tests.** `pnpm verify --grep drill-run-labelled` opens
@@ -133,9 +140,9 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
 - Don't assert a 404 status for unknown drills. With Cache Components the page streams, so
   the first request for an unknown id returns 200 with the not-found UI and `noindex`
   (`dynamicParams` is unavailable). Later requests for the same id may return 404 from cache.
-- The language picker is a shadcn ToggleGroup (Base UI): a `group "Language"` of buttons,
-  with `aria-pressed="true"` on the selected one. Clicking the selected button again does not
-  deselect it.
+- The language picker is `LanguageSelect`, a shadcn Select (Base UI): a `combobox "Language"`
+  whose text is the selected language. Click it, then click the `option` by name; the helper
+  `pickLanguage` in `e2e/language.ts` does both and checks the result.
 - The Code editor is Monaco, loaded from `/monaco/vs/`. Those files are copied from
   `node_modules` by `pnpm monaco:copy` (part of `pnpm assets:copy`, which `pnpm dev` and
   `pnpm build` run first). Without them the editor stays on "Loading editor…".

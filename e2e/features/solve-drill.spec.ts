@@ -4,6 +4,7 @@ import { loadDrills } from "../../src/lib/drills";
 import { drillPath } from "../../src/lib/helpers";
 import { codeEditor, editorText, pasteCode } from "../editor";
 import { captureEvidence } from "../evidence";
+import { languageSelect, pickLanguage } from "../language";
 
 const drills = loadDrills();
 
@@ -24,9 +25,7 @@ async function openDrill(page: Page) {
 }
 
 async function runCode(page: Page, language: "Python" | "TypeScript", code?: string) {
-  const toggle = page.getByRole("group", { name: "Language" }).getByRole("button", { name: language, exact: true });
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await pickLanguage(page, language);
   if (code !== undefined) await pasteCode(page, code);
   await page.getByRole("button", { name: "Run tests" }).click();
 }
@@ -41,7 +40,7 @@ test.describe("solve-drill", () => {
 
   test("drill-open-language: ?lang=typescript opens the drill in TypeScript", async ({ page }) => {
     await page.goto("/drills/for-loop-range?lang=typescript");
-    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(languageSelect(page)).toHaveText("TypeScript");
     await expect.poll(() => editorText(page)).toContain("function sumRange(");
     await captureEvidence(page, "solve-drill", "drill-open-language");
   });
@@ -96,6 +95,23 @@ test.describe("solve-drill", () => {
     await nav.getByRole("link", { name: new RegExp(`^Next · Step ${path.next.step}`) }).click();
     await expect(page).toHaveURL(`/drills/${path.next.id}`);
     await expect(page.getByRole("heading", { level: 1, name: path.next.title })).toBeVisible();
+  });
+
+  test("drill-back-navigation: going back to a drill shows a working editor", async ({ page }) => {
+    if (!path.next) throw new Error("for-loop-range needs a next step");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openDrill(page);
+    await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
+    await page.getByRole("navigation", { name: "Path" }).getByRole("link", { name: new RegExp(`^Next · Step ${path.next.step}`) }).click();
+    await expect(page.getByRole("heading", { level: 1, name: path.next.title })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1, name: drill.title })).toBeVisible();
+    await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
+    await pickLanguage(page, "TypeScript");
+    await expect.poll(() => editorText(page)).toContain("function sumRange(");
+    expect(errors).toEqual([]);
+    await captureEvidence(page, "solve-drill", "drill-back-navigation");
   });
 
   test("drill-next-after-pass: passing every test offers the next step", async ({ page }) => {
@@ -199,7 +215,7 @@ test.describe("solve-drill", () => {
     await expect(page.getByText("Solved in TypeScript")).toBeVisible();
     await captureEvidence(page, "solve-drill", "drill-pass-other-language");
     await page.getByRole("button", { name: "Now solve it in Python" }).click();
-    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(languageSelect(page)).toHaveText("Python");
   });
 
   test("drill-not-found: an unknown drill shows the not-found page", async ({ page }) => {

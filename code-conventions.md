@@ -21,6 +21,7 @@ fails if a rule in the table isn't switched on.
 | No blanket `eslint-disable` | `@eslint-community/eslint-comments/no-unlimited-disable` |
 | No `fetch` in `useEffect`: use a Server Component or a hook in `src/hooks/` | `no-restricted-syntax` |
 | No raw `<button>`, `<input>`, `<select>` or `<textarea>` outside `src/components/ui/`: use the shadcn components there | `grindstone/ui-primitives` |
+| No hand-written lists or maps of languages in components, app or hooks: loop over `languageIds`, read `languageInfo`, pick with `<LanguageSelect>` | `no-restricted-syntax` |
 
 ## Judgment calls lint can't check
 
@@ -37,3 +38,26 @@ fails if a rule in the table isn't switched on.
   added with `pnpm dlx shadcn@latest add <name>` and styled with the shadcn tokens in
   `src/app/globals.css` (`bg-card`, `text-muted-foreground`, `text-destructive`,
   `text-success`, ...) rather than raw Tailwind palette colors.
+
+## Languages
+
+Drills can be solved in more than one language, and the list will grow. UI code never assumes
+there are exactly two.
+
+- Pick a language with `<LanguageSelect>` (`src/components/language-select.tsx`), a dropdown.
+  Don't use tabs, toggle groups or a two-way switch: they don't scale past a few options.
+- Read labels, short labels and file extensions from `languageInfo` in `src/lib/helpers.ts`,
+  and loop over `languageIds`. Don't write `language === "python" ? ... : ...` for display.
+- For "what's next", ask for the next unsolved language (`firstUnsolvedLanguage(status, current)`),
+  not "the other one". Use `everyLanguagePhrase` in copy instead of "both languages".
+- Per-language counts are `Record<DrillLanguageId, number>` (`byLanguage`), not one field per language.
+
+Adding a language:
+
+1. Add its id to `DrillLanguageId` (`src/types/runner.types.ts`) and an entry to `languageInfo`.
+   TypeScript then flags every `Record<DrillLanguageId, ...>` that's missing it.
+2. Add it to `languageIdSchema` (`src/lib/progress.ts`) and the drill schema (`src/lib/drills.ts`),
+   and give every drill in `drills/` a starter, solution and check for it.
+3. Add a runner in `src/lib/drill-runner.ts` and the worker, and `formatValue` support in helpers.
+4. Language-specific behaviour (Python's warm-up and syntax check) stays keyed to that language;
+   everything else picks it up from the registry.

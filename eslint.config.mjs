@@ -20,6 +20,14 @@ const fetchInEffect = {
   message: "Don't fetch data in useEffect. Fetch in a Server Component, or put the fetch in a hook under src/hooks/."
 }
 
+const handWrittenLanguageList = {
+  selector: [
+    "ArrayExpression:has(Literal[value='python']):has(Literal[value='typescript'])",
+    "ObjectExpression:has(> Property[key.name='python']):has(> Property[key.name='typescript'])"
+  ].join(", "),
+  message: "Don't list languages by hand in UI code. Loop over languageIds and read labels from languageInfo in src/lib/helpers.ts, and use <LanguageSelect> to pick one, so a new language shows up everywhere."
+}
+
 const nodeBuiltins = builtinModules.filter((name) => !name.startsWith("_"));
 
 const helpersStayPure = {
@@ -76,7 +84,11 @@ export default defineConfig([
   },
   {
     files: hookFiles,
-    rules: { "no-restricted-syntax": ["error", typesOutsideTypesFolder] }
+    rules: { "no-restricted-syntax": ["error", typesOutsideTypesFolder, handWrittenLanguageList] }
+  },
+  {
+    files: ["src/components/**", "src/app/**"],
+    rules: { "no-restricted-syntax": ["error", typesOutsideTypesFolder, fetchInEffect, handWrittenLanguageList] }
   },
   {
     files: ["src/lib/helpers.ts"],
