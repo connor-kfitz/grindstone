@@ -278,3 +278,39 @@ export function filterDrills(drills: DrillSummary[], progress: ProgressData, fil
     return isFullySolved(drillStatus(progress, drill.id)) === (filters.status === "solved");
   });
 }
+
+export function pixelArtLayers(rows: string[], palette: Record<string, string>) {
+  const layers = new Map<string, string>();
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/([^.])\1*/g)) {
+      const fill = palette[run[1] ?? ""];
+      if (!fill) throw new Error(`No color for "${run[1]}" in row ${y}`);
+      layers.set(fill, `${layers.get(fill) ?? ""}M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`);
+    }
+  });
+  return [...layers].map(([fill, d]) => ({ fill, d }));
+}
+
+export function pixelArtSvg(rows: string[], palette: Record<string, string>) {
+  const paths = pixelArtLayers(rows, palette).map(({ fill, d }) => `<path fill="${fill}" d="${d}"/>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0]?.length ?? 0} ${rows.length}" shape-rendering="crispEdges">${paths}</svg>\n`;
+}
+
+export function pixelArtRgba(rows: string[], palette: Record<string, string>, { size, scale, background }: { size: number; scale: number; background?: string }) {
+  const pixels = new Uint8Array(size * size * 4);
+  const offset = Math.floor((size - (rows[0]?.length ?? 0) * scale) / 2);
+  const rgb = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+  if (background) {
+    const [red = 0, green = 0, blue = 0] = rgb(background);
+    for (let index = 0; index < size * size; index++) pixels.set([red, green, blue, 255], index * 4);
+  }
+  rows.forEach((row, y) => [...row].forEach((key, x) => {
+    const fill = palette[key];
+    if (!fill) return;
+    const [red = 0, green = 0, blue = 0] = rgb(fill);
+    for (let dy = 0; dy < scale; dy++) {
+      for (let dx = 0; dx < scale; dx++) pixels.set([red, green, blue, 255], ((offset + y * scale + dy) * size + offset + x * scale + dx) * 4);
+    }
+  }));
+  return pixels;
+}
