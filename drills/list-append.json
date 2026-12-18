@@ -1,6 +1,6 @@
 {
   "id": "list-append",
-  "title": "Build a new list with append",
+  "title": "Build a new list one item at a time",
   "prompt": "Return a new list with every number doubled, in the same order. Start from an empty list and add to it with append() in Python or push() in TypeScript.",
   "difficulty": "easy",
   "topic": "collections",

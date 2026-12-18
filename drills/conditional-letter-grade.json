@@ -1,6 +1,6 @@
 {
   "id": "conditional-letter-grade",
-  "title": "Chain several elif branches",
+  "title": "Chain several else-if branches",
   "prompt": "Return the letter grade for a score: A for 90 and up, B for 80 and up, C for 70 and up, D for 60 and up, and F below that.",
   "difficulty": "easy",
   "topic": "conditionals",

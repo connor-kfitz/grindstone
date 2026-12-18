@@ -10,6 +10,7 @@ export interface RunRecord {
   drillId: string;
   language: DrillLanguageId;
   passed: boolean;
+  counted: boolean;
   at: Date;
 }
 

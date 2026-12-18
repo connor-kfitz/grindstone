@@ -143,14 +143,33 @@
 [data-topic="strings"] { --topic: var(--topic-strings); }
 [data-topic="classes"] { --topic: var(--topic-classes); }
 
+@keyframes spark {
+  from { opacity: 1; transform: rotate(var(--angle)) translateY(-10px) scaleY(1); }
+  to { opacity: 0; transform: rotate(var(--angle)) translateY(-22px) scaleY(0.3); }
+}
+
+.spark {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: calc(50% - 3px);
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--brand);
+  opacity: 0;
+  animation: spark 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark { display: none; }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(60rem 28rem at 15% -8rem, oklch(0.72 0.17 295 / 0.1), transparent 70%);
-    background-repeat: no-repeat;
     caret-color: var(--brand);
     accent-color: var(--brand);
     scrollbar-color: var(--muted) transparent;

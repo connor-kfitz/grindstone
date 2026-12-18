@@ -5,7 +5,7 @@ import { parseProgress } from "@/lib/progress";
 
 describe("parseProgress", () => {
   it("reads back what withRun produces", () => {
-    const progress = withRun(emptyProgress(), { drillId: "loop-a", language: "typescript", passed: true, at: new Date(2026, 11, 16) });
+    const progress = withRun(emptyProgress(), { drillId: "loop-a", language: "typescript", passed: true, counted: true, at: new Date(2026, 11, 16) });
     expect(parseProgress(JSON.stringify(progress))).toEqual(progress);
   });
 

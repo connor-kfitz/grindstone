@@ -1,7 +1,7 @@
 {
   "id": "loop-range-basic",
   "title": "Loop from 0 up to n",
-  "prompt": "Return a list of the numbers from 0 up to n, not including n. Use a for loop over range(n) in Python and a counting for loop in TypeScript.",
+  "prompt": "Return a list of the numbers from 0 up to n, not including n. Practice it as a for loop: over range(n) in Python, and a counting for loop in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
   "step": 1,

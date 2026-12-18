@@ -1,6 +1,6 @@
 {
   "id": "dict-word-count",
-  "title": "Count things with a dict",
+  "title": "Count things with a key-value map",
   "prompt": "Count how many times each word appears in the text. Words are separated by spaces. Return a dict (Python) or object (TypeScript) mapping each word to its count.",
   "difficulty": "easy",
   "topic": "collections",

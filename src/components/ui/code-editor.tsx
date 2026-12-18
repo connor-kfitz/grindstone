@@ -4,7 +4,7 @@ import Editor, { loader } from "@monaco-editor/react";
 
 import type { BeforeMount, OnMount } from "@monaco-editor/react";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
 import type { CodeEditorProps, MountedEditor } from "@/types/ui.types";
 
@@ -54,12 +54,27 @@ function releaseTabOnEscape(editor: MountedEditor["editor"]) {
   editor.onDidBlurEditorText(() => editor.updateOptions({ tabFocusMode: false }));
 }
 
-export function CodeEditor({ label, description, language, path, value, onChange, issues = [] }: CodeEditorProps) {
+export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun }: CodeEditorProps) {
   const id = useId();
   const [mounted, setMounted] = useState<MountedEditor | null>(null);
+  const onRunRef = useRef(onRun);
+
+  useEffect(() => {
+    onRunRef.current = onRun;
+  }, [onRun]);
+
+  useImperativeHandle(ref, () => ({
+    focusLine(line: number) {
+      if (!mounted) return;
+      mounted.editor.revealLineInCenter(line);
+      mounted.editor.setPosition({ lineNumber: line, column: 1 });
+      mounted.editor.focus();
+    }
+  }), [mounted]);
 
   const handleMount: OnMount = (editor, monaco) => {
     releaseTabOnEscape(editor);
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.());
     setMounted({ editor, monaco });
   }
 
@@ -77,9 +92,9 @@ export function CodeEditor({ label, description, language, path, value, onChange
   }, [mounted, issues, path]);
 
   return (
-    <div role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-1.5">
+    <div role="group" aria-labelledby={`${id}-label`} aria-describedby={[issues.length > 0 ? `${id}-issues` : "", description ? `${id}-description` : ""].filter(Boolean).join(" ") || undefined} className="group/editor flex flex-col gap-1.5">
       <span id={`${id}-label`} className="text-sm font-medium">{label}</span>
-      <div className="h-72 overflow-hidden rounded-lg border border-input bg-background py-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="h-72 overflow-hidden lg:h-[26rem] rounded-lg border border-input bg-background py-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         <Editor
           language={language}
           path={path}
@@ -88,7 +103,7 @@ export function CodeEditor({ label, description, language, path, value, onChange
           beforeMount={defineTheme}
           onMount={handleMount}
           onChange={(next) => onChange(next ?? "")}
-          loading={<p className="px-3 font-mono text-sm text-muted-foreground">Loading editor…</p>}
+          loading={<div className="flex size-full flex-col gap-2.5 px-4 py-2"><span className="sr-only">Loading editor…</span>{[60, 35, 48].map((width) => <span key={width} aria-hidden className="h-3 animate-pulse rounded bg-muted/60 motion-reduce:animate-none" style={{ width: `${width}%` }}/>)}</div>}
           options={{
             ariaLabel: label,
             fontFamily: "var(--font-mono), ui-monospace, monospace",
@@ -103,10 +118,10 @@ export function CodeEditor({ label, description, language, path, value, onChange
           }}
         />
       </div>
-      <p aria-live="polite" className="font-mono text-xs text-destructive empty:hidden">
+      <p id={`${id}-issues`} className="font-mono text-xs text-destructive empty:hidden">
         {issues.map((issue) => `Line ${issue.line}: ${issue.message}`).join("\n")}
       </p>
-      {description && <span className="text-xs text-muted-foreground">{description}</span>}
+      {description && <span id={`${id}-description`} className="text-xs text-muted-foreground transition-opacity sm:opacity-0 sm:group-focus-within/editor:opacity-100">{description}</span>}
     </div>
   );
 }

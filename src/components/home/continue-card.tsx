@@ -1,29 +1,53 @@
 import Link from "next/link";
 
-import { ArrowRightIcon, PlayIcon, RotateCwIcon, SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, SparklesIcon } from "lucide-react";
 
 import { DrillStatusMarks } from "@/components/home/drill-status-marks";
 import { TopicIcon } from "@/components/home/topic-icon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { drillStatus, languageLabels, topicLabel } from "@/lib/helpers";
+import { difficultyLabel, drillStatus, inPathOrder, isFullySolved, languageLabels, topicLabel } from "@/lib/helpers";
+import type { DrillSummary } from "@/types/drill.types";
 import type { ProgressData, SuggestedDrill } from "@/types/progress.types";
 
 const states = {
-  start: { label: "Start here", Icon: PlayIcon },
-  continue: { label: "Continue where you left off", Icon: RotateCwIcon },
-  next: { label: "Next up", Icon: ArrowRightIcon }
+  start: { label: "Start here" },
+  continue: { label: "Continue where you left off" },
+  next: { label: "Next up" }
 }
 
-export function ContinueCard({ suggestion, progress, ready }: { suggestion: SuggestedDrill | null; progress: ProgressData; ready: boolean }) {
+function PathRail({ drills, current, progress }: { drills: DrillSummary[]; current: DrillSummary; progress: ProgressData }) {
+  const done = drills.filter((drill) => isFullySolved(drillStatus(progress, drill.id))).length;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-(--topic)">{topicLabel(current.topic)}</span>
+        {` · Step ${current.step} of ${drills.length} · ${done} done`}
+      </p>
+      <ol aria-hidden className="flex items-center gap-1">
+        {drills.map((drill) => {
+          const solved = isFullySolved(drillStatus(progress, drill.id));
+          const isCurrent = drill.id === current.id;
+          return (
+            <li
+              key={drill.id}
+              className={`h-1.5 flex-1 rounded-full ${solved ? "bg-(--topic)" : isCurrent ? "bg-(--topic)/60 ring-2 ring-(--topic)/30" : "bg-(--topic)/15"}`}
+            />
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+export function ContinueCard({ suggestion, drills, progress, ready }: { suggestion: SuggestedDrill | null; drills: DrillSummary[]; progress: ProgressData; ready: boolean }) {
   const state = suggestion ? states[suggestion.kind] : null;
+  const path = suggestion ? inPathOrder(drills.filter((drill) => drill.topic === suggestion.drill.topic)) : [];
   const regionLabel = !ready ? "Up next" : state ? state.label : "All caught up";
 
   return (
-    <Card role="region" aria-label={regionLabel} data-topic={suggestion?.drill.topic ?? "loops"} className="relative isolate md:col-span-2 lg:col-span-1">
-      <div aria-hidden className="pointer-events-none absolute -top-28 -right-20 -z-10 size-80 rounded-full bg-(--topic)/20 blur-3xl"/>
-      <div aria-hidden className="pointer-events-none absolute -bottom-32 left-10 -z-10 size-64 rounded-full bg-brand/10 blur-3xl"/>
+    <Card role="region" aria-label={regionLabel} data-topic={suggestion?.drill.topic ?? "loops"} className="md:col-span-2 lg:col-span-1">
       <CardContent className="flex h-full flex-col gap-4">
         {!ready && <div aria-hidden className="h-32 animate-pulse rounded-lg bg-muted/50"/>}
         {ready && !suggestion && (
@@ -41,26 +65,22 @@ export function ContinueCard({ suggestion, progress, ready }: { suggestion: Sugg
               <TopicIcon topic={suggestion.drill.topic} className="mt-0.5 size-9 rounded-lg [&_svg]:size-5"/>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <h2 className="text-2xl font-semibold tracking-tight text-balance">{suggestion.drill.title}</h2>
-                <p className="line-clamp-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{suggestion.drill.prompt}</p>
+                <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{suggestion.drill.prompt}</p>
               </div>
             </div>
             <div className="mt-auto flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="border-brand/30 bg-brand/15 text-brand">
-                  <state.Icon data-icon="inline-start"/>
-                  {state.label}
-                </Badge>
-                <Badge variant="outline" className="border-(--topic)/30 text-(--topic)">{topicLabel(suggestion.drill.topic)}</Badge>
-                <Badge variant="outline">{suggestion.drill.difficulty}</Badge>
+              <PathRail drills={path} current={suggestion.drill} progress={progress}/>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                href={`/drills/${suggestion.drill.id}?lang=${suggestion.language}`}
+                className={buttonVariants({ size: "lg", className: "self-start" })}
+              >
+                  {`${suggestion.kind === "continue" ? "Continue" : "Start"} in ${languageLabels[suggestion.language]}`}
+                  <ArrowRightIcon data-icon="inline-end"/>
+                </Link>
+                {suggestion.drill.difficulty !== "easy" && <Badge variant="outline" className="text-muted-foreground">{difficultyLabel(suggestion.drill.difficulty)}</Badge>}
                 <DrillStatusMarks status={drillStatus(progress, suggestion.drill.id)}/>
               </div>
-              <Link
-                href={`/drills/${suggestion.drill.id}?lang=${suggestion.language}`}
-                className={buttonVariants({ size: "lg", className: "self-start shadow-[0_6px_20px_-6px] shadow-brand/50" })}
-              >
-                {`${suggestion.kind === "continue" ? "Continue" : "Start"} in ${languageLabels[suggestion.language]}`}
-                <ArrowRightIcon data-icon="inline-end"/>
-              </Link>
             </div>
           </>
         )}

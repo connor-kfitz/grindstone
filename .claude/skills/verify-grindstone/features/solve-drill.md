@@ -1,17 +1,31 @@
 # Solve a drill
 
-The drill page shows where the drill sits in its topic's path ("Loops · Step 4 of 10"), then
-its title, difficulty, tags and prompt above a Monaco code
-editor prefilled with starter code (syntax highlighting for both languages, and TypeScript
-type errors as red squiggles). Python syntax errors are checked as the user types: the
-error gets a red squiggle and a "Line N: message" line appears under the editor. The user picks Python or TypeScript, writes a solution, and
-clicks "Run tests". The code runs in a Web Worker in the browser, and the Results section
-reports how many tests passed, with each call (or the test's label, for drills graded by a
-hidden check such as the Classes path, where the user writes only the class), its expected
-value and what the code returned. When every test passes, a "Next step: <title>" link
-appears. A Path navigation at the bottom links to the previous and next steps.
-Code that runs longer than 5 seconds is stopped with a message about infinite loops.
-Every finished run is recorded in localStorage for the home page's progress.
+The drill page shows where the drill sits in its topic's path ("Loops · Step 4 of 10") with its
+Py/TS solved marks, then its title, prompt and badges, and a Path navigation to the previous
+and next steps. At `lg` widths that column sits on the left and stays in view; on smaller
+screens the Path navigation moves below the workspace. The workspace has a Python/TypeScript
+toggle (with a "Loading Python…" / "Python ready" note, since Python is loaded as soon as the
+page opens) and a Monaco code editor prefilled with starter code (syntax highlighting for both
+languages, and TypeScript type errors as red squiggles). Python syntax errors are checked as the
+user types: the error gets a red squiggle and a "Line N: message" line appears under the editor.
+Edits are saved per drill and language in localStorage (`grindstone:draft:<id>:<language>`),
+shown as "Draft saved in this browser."; "Reset code" goes back to the starter and offers
+"Undo reset". "Run tests" (or Ctrl/Cmd+Enter in the editor; on phones the Run bar sticks to the
+bottom) runs the code in a shared Web Worker. Before the first run, the Results section lists each
+test call with its expected value as "Not run". After a run it reports how many tests passed,
+with each call (or the test's label, for drills graded by a hidden check such as the Classes
+path), its expected value and what the code returned, written the way the language prints
+values (`None`/`True`/`'a'` in Python). Runtime errors show as "Line N · ErrorType: message",
+and `print()`/`console.log` output shows under each test. Code that doesn't load (a syntax
+error, a missing function) shows one "Your code stopped on line N" block with a "Go to line N"
+button, and every test row reads "Not run". If the editor already flagged a Python syntax
+error, Run stops and says "Fix the syntax error on line N before running." Results from older
+code are dimmed with "Code changed since this run.". When every test passes, a "Solved in
+<language>" panel appears with "Now solve it in <other language>" (if that one isn't solved yet)
+and "Next step: <title>". After two runs without a pass, "Stuck? Show a reference solution"
+appears. Code that runs longer than 5 seconds is stopped with a message about infinite loops.
+Finished runs are recorded in localStorage for the home page's progress; they count toward the
+streak and heatmap only when the code differs from the starter and from the last counted run.
 
 ## Sub-features
 
@@ -27,6 +41,11 @@ Every finished run is recorded in localStorage for the home page's progress.
 - `drill-run-timeout`: an infinite loop is stopped after 5 seconds with an infinite-loop message
 - `drill-python-syntax-error`: Python code with a missing colon gets a red squiggle and the message "Line 1: expected ':'"
 - `drill-python-syntax-cleared`: replacing it with valid code removes the squiggle and the message
+- `drill-load-error`: TypeScript that doesn't compile reports "No tests ran: your code has an error." with one "Your code stopped on line 2" block and three "Not run" rows
+- `drill-python-error-trimmed`: a Python runtime error shows "Line 3 · ZeroDivisionError: division by zero" and the test's print output, with no Pyodide internals
+- `drill-draft-restored`: edited code survives a reload; Reset code restores the starter and offers "Undo reset"
+- `drill-run-shortcut`: Ctrl/Cmd+Enter in the editor runs the tests
+- `drill-pass-other-language`: passing in TypeScript shows "Solved in TypeScript" and "Now solve it in Python", which switches the language
 - `drill-not-found`: an unknown drill id shows the not-found page, marked `noindex`
 
 ## How to get to it (user POV)
@@ -81,6 +100,19 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
   `.squiggly-error` in the editor.
 - **Python syntax cleared.** `pnpm verify --grep drill-python-syntax-cleared` does the same,
   then pastes the reference solution and expects no "Line N:" text and no `.squiggly-error`.
+- **Load error.** `pnpm verify --grep drill-load-error` runs TypeScript with an unclosed `(` on line 2
+  and expects the status "No tests ran: your code has an error.", the text "Your code stopped on
+  line 2", and three rows in the `list "Tests"` containing "Not run:".
+- **Python error trimmed.** `pnpm verify --grep drill-python-error-trimmed` runs Python that prints
+  and then divides by zero on line 3, expects "0 of 3 tests passed", a first row containing
+  "Line 3 · ZeroDivisionError: division by zero" and "start 0", and no "_pyodide" text.
+- **Draft restored.** `pnpm verify --grep drill-draft-restored` pastes TypeScript, expects "Draft
+  saved in this browser.", reloads and expects the pasted code, then clicks "Reset code" and
+  expects the starter and an "Undo reset" button.
+- **Run shortcut.** `pnpm verify --grep drill-run-shortcut` clicks into the TypeScript editor,
+  presses ControlOrMeta+Enter and expects "1 of 3 tests passed".
+- **Other language.** `pnpm verify --grep drill-pass-other-language` passes in TypeScript, expects
+  "Solved in TypeScript", clicks "Now solve it in Python" and expects Python pressed.
 - **Not found.** `pnpm verify --grep drill-not-found` visits `/drills/no-such-drill` and
   expects the text "This page could not be found" and a `robots` meta tag set to `noindex`.
 - **Proof.** Each sub-feature saves `artifacts/verify/solve-drill/<sub-feature-id>.png` and
@@ -88,6 +120,11 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
 
 ## Gotchas
 
+- Each Playwright test starts with empty localStorage, so drafts never leak between journeys.
+  When driving by hand, a saved draft replaces the starter code; clear
+  `grindstone:draft:*` keys to see the starter again.
+- The results rows live in a `list "Tests"`; the Pass/Fail/Not run word in each row is
+  screen-reader text before the call.
 - Python's first run loads Pyodide (about 10 MB) from `/pyodide/`. Those files are copied
   from `node_modules` by `pnpm pyodide:copy`, which `pnpm dev` and `pnpm build` run first. A
   server started some other way may 404 on them, and the run then ends in an error.

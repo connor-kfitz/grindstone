@@ -116,7 +116,7 @@ test.describe("solve-drill", () => {
     await expect.poll(() => editorText(page)).toBe("// Define the Dog class here");
     await page.getByRole("button", { name: "Run tests" }).click();
     await expect(page.getByRole("status")).toHaveText("0 of 2 tests passed");
-    await expect(page.getByRole("listitem").filter({ hasText: "Dog is not defined" })).toHaveCount(2);
+    await expect(page.getByRole("list", { name: "Tests" }).getByRole("listitem").filter({ hasText: "Dog is not defined" })).toHaveCount(2);
     await runCode(page, "TypeScript", classDrill.languages.typescript.solution);
     await expect(page.getByRole("status")).toHaveText("All 2 tests passed");
     await expect(page.getByRole("listitem").filter({ hasText: "Pass: Dog(\"Rex\", 3) has name \"Rex\" and age 3" })).toBeVisible();
@@ -149,6 +149,57 @@ test.describe("solve-drill", () => {
     await expect(codeEditor(page).getByText(/^Line \d+:/)).toHaveCount(0);
     await expect(codeEditor(page).locator(".squiggly-error")).toHaveCount(0);
     await captureEvidence(page, "solve-drill", "drill-python-syntax-cleared");
+  });
+
+  test("drill-load-error: code that doesn't compile reports the error once, with its line", async ({ page }) => {
+    await openDrill(page);
+    await runCode(page, "TypeScript", "function sumRange(start: number) {\n  return (start;\n}\n");
+    await expect(page.getByRole("status")).toHaveText("No tests ran: your code has an error.");
+    await expect(page.getByText("Your code stopped on line 2")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Tests" }).getByRole("listitem").filter({ hasText: "Not run:" })).toHaveCount(3);
+    await captureEvidence(page, "solve-drill", "drill-load-error");
+  });
+
+  test("drill-python-error-trimmed: a Python runtime error shows the user's line, not Pyodide internals", async ({ page }) => {
+    test.setTimeout(90_000);
+    await openDrill(page);
+    await runCode(page, "Python", "def sum_range(start, stop, step):\n    print('start', start)\n    return 1 / 0\n");
+    await expect(page.getByRole("status")).toHaveText("0 of 3 tests passed", { timeout: 60_000 });
+    const firstRow = page.getByRole("list", { name: "Tests" }).getByRole("listitem").first();
+    await expect(firstRow).toContainText("Line 3 · ZeroDivisionError: division by zero");
+    await expect(firstRow).toContainText("start 0");
+    await expect(page.getByText("_pyodide")).toHaveCount(0);
+    await captureEvidence(page, "solve-drill", "drill-python-error-trimmed");
+  });
+
+  test("drill-draft-restored: code survives a reload", async ({ page }) => {
+    await page.goto("/drills/for-loop-range?lang=typescript");
+    await pasteCode(page, "function sumRange() { return 42; }\n");
+    await expect(page.getByText("Draft saved in this browser.")).toBeVisible();
+    await page.reload();
+    await expect.poll(() => editorText(page)).toContain("return 42;");
+    await page.getByRole("button", { name: "Reset code" }).click();
+    await expect.poll(() => editorText(page)).toContain("function sumRange(");
+    await expect(page.getByRole("button", { name: "Undo reset" })).toBeVisible();
+    await captureEvidence(page, "solve-drill", "drill-draft-restored");
+  });
+
+  test("drill-run-shortcut: Ctrl/Cmd+Enter in the editor runs the tests", async ({ page }) => {
+    await page.goto("/drills/for-loop-range?lang=typescript");
+    await expect.poll(() => editorText(page)).toContain("function sumRange(");
+    await codeEditor(page).locator(".view-lines").click();
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await expect(page.getByRole("status")).toHaveText("1 of 3 tests passed");
+    await captureEvidence(page, "solve-drill", "drill-run-shortcut");
+  });
+
+  test("drill-pass-other-language: passing in one language offers the other", async ({ page }) => {
+    await openDrill(page);
+    await runCode(page, "TypeScript", drill.languages.typescript.solution);
+    await expect(page.getByText("Solved in TypeScript")).toBeVisible();
+    await captureEvidence(page, "solve-drill", "drill-pass-other-language");
+    await page.getByRole("button", { name: "Now solve it in Python" }).click();
+    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 
   test("drill-not-found: an unknown drill shows the not-found page", async ({ page }) => {

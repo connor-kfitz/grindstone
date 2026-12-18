@@ -1,6 +1,6 @@
 {
   "id": "dict-group-by-length",
-  "title": "Group items into a dict of lists",
+  "title": "Group items into lists by key",
   "prompt": "Group the words by length. Return a dict (Python) or object (TypeScript) whose keys are the lengths and whose values list the words of that length in their original order.",
   "difficulty": "medium",
   "topic": "collections",
