@@ -15,6 +15,7 @@
     "pyodide:copy": "tsx scripts/copy-pyodide.ts",
     "monaco:copy": "tsx scripts/copy-monaco.ts",
     "assets:copy": "pnpm pyodide:copy && pnpm monaco:copy",
+    "icons": "tsx scripts/brand-icons.ts",
     "prepare": "lefthook install",
     "verify": "playwright test e2e/features",
     "verify:doctor": "tsx scripts/verify/doctor.mjs",
