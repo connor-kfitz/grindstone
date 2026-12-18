@@ -97,6 +97,22 @@ test.describe("solve-drill", () => {
     await expect(page.getByRole("heading", { level: 1, name: path.next.title })).toBeVisible();
   });
 
+  test("drill-back-navigation: going back to a drill shows a working editor", async ({ page }) => {
+    if (!path.next) throw new Error("for-loop-range needs a next step");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openDrill(page);
+    await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
+    await page.getByRole("navigation", { name: "Path" }).getByRole("link", { name: new RegExp(`^Next · Step ${path.next.step}`) }).click();
+    await expect(page.getByRole("heading", { level: 1, name: path.next.title })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1, name: drill.title })).toBeVisible();
+    await expect.poll(() => editorText(page)).toContain("def sum_range(start, stop, step):");
+    await pickLanguage(page, "TypeScript");
+    await expect.poll(() => editorText(page)).toContain("function sumRange(");
+    expect(errors).toEqual([]);
+    await captureEvidence(page, "solve-drill", "drill-back-navigation");
+  });
 
   test("drill-next-after-pass: passing every test offers the next step", async ({ page }) => {
     if (!path.next) throw new Error("for-loop-range needs a next step");

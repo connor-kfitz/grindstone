@@ -57,7 +57,13 @@ function releaseTabOnEscape(editor: MountedEditor["editor"]) {
 export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun }: CodeEditorProps) {
   const id = useId();
   const [mounted, setMounted] = useState<MountedEditor | null>(null);
+  const [session, setSession] = useState(0);
   const onRunRef = useRef(onRun);
+
+  useEffect(() => () => {
+    setMounted(null);
+    setSession((count) => count + 1);
+  }, []);
 
   useEffect(() => {
     onRunRef.current = onRun;
@@ -96,6 +102,7 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
       <span id={`${id}-label`} className="text-sm font-medium">{label}</span>
       <div className="h-72 overflow-hidden lg:h-[26rem] rounded-lg border border-input bg-background py-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         <Editor
+          key={session}
           language={language}
           path={path}
           value={value}

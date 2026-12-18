@@ -36,6 +36,7 @@ streak and heatmap only when the code differs from the starter and from the last
 - `drill-run-pass-typescript`: running the TypeScript reference solution reports "All 3 tests passed"
 - `drill-run-pass-python`: running the Python reference solution reports "All 3 tests passed"
 - `drill-path-nav`: the page shows "Loops · Step N of M" and a Path navigation linking to the previous and next steps
+- `drill-back-navigation`: going to the next drill and pressing Back shows the first drill with a working editor and no page errors
 - `drill-next-after-pass`: passing every test shows a "Next step: <title>" link that opens the next drill
 - `drill-run-labelled`: on a class drill graded by a hidden check, missing code fails with "Dog is not defined" and passing rows show each test's label
 - `drill-run-timeout`: an infinite loop is stopped after 5 seconds with an infinite-loop message
@@ -84,6 +85,12 @@ read its reference solutions from `drills/for-loop-range.json`; `drill-run-label
   "Loops · Step N of M" (from `drillPath()`), and in the `navigation "Path"` a link starting
   "← Previous · Step N-1" to the previous drill and one starting "Next · Step N+1" holding the
   next drill's title. Clicking Next opens that drill.
+- **Back navigation.** `pnpm verify --grep drill-back-navigation` opens `for-loop-range`, waits
+  for the Python starter, clicks Next in the `navigation "Path"`, presses Back, and expects the
+  starter again, then picks TypeScript and expects `function sumRange(`, with no uncaught page
+  errors. Next keeps the left page in a hidden React Activity, which disposes Monaco; the
+  `CodeEditor` remounts its editor when shown again. Without that, Back throws
+  "InstantiationService has been disposed".
 - **Next after pass.** `pnpm verify --grep drill-next-after-pass` passes `for-loop-range` in
   TypeScript, expects a link "Next step: <next title>", clicks it, and expects the next drill's URL.
 - **Labelled tests.** `pnpm verify --grep drill-run-labelled` opens
