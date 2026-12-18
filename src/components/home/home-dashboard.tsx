@@ -6,7 +6,7 @@ import { ActivityCard } from "@/components/home/activity-card";
 import { ContinueCard } from "@/components/home/continue-card";
 import { DrillList } from "@/components/home/drill-list";
 import { useProgress, useToday } from "@/hooks/use-progress";
-import { defaultFilters, drillStatus, filterDrills, filtersFromParams, filtersToQuery, isFullySolved, suggestDrill, topicSummaries } from "@/lib/helpers";
+import { defaultFilters, drillStatus, filterDrills, filtersFromParams, filtersToQuery, solvedCounts, suggestDrill, topicSummaries } from "@/lib/helpers";
 import type { DrillSummary } from "@/types/drill.types";
 import type { DrillFilters } from "@/types/progress.types";
 
@@ -15,7 +15,7 @@ export function HomeDashboard({ drills, filters = defaultFilters, onFiltersChang
   const today = useToday();
   const visible = filterDrills(drills, progress, filters);
   const statuses = drills.map((drill) => drillStatus(progress, drill.id));
-  const solved = { both: statuses.filter(isFullySolved).length, python: statuses.filter((status) => status.python).length, typescript: statuses.filter((status) => status.typescript).length }
+  const solved = solvedCounts(statuses);
 
   return (
     <>

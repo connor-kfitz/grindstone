@@ -75,7 +75,7 @@ drills are added.
   "Python 0, TypeScript 1".
 - **Continue language.** `pnpm verify --grep home-continue-language` seeds a failed TypeScript run
   of `dict-invert`, clicks "Continue in TypeScript", and expects `/drills/dict-invert?lang=typescript`
-  with the TypeScript language button pressed.
+  with the `combobox "Language"` reading "TypeScript".
 - **Activity.** `pnpm verify --grep home-activity` seeds one run on each of the last three days and
   expects "3 day streak" and a heatmap `img` named "3 practice runs on 3 days in the last 16 weeks".
 - **Random.** `pnpm verify --grep home-random-drill` clicks the button named "Random drill" or

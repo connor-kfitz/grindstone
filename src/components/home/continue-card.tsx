@@ -7,7 +7,7 @@ import { TopicIcon } from "@/components/home/topic-icon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { difficultyLabel, drillStatus, inPathOrder, isFullySolved, languageLabels, topicLabel } from "@/lib/helpers";
+import { difficultyLabel, drillStatus, everyLanguagePhrase, inPathOrder, isFullySolved, languageLabel, topicLabel } from "@/lib/helpers";
 import type { DrillSummary } from "@/types/drill.types";
 import type { ProgressData, SuggestedDrill } from "@/types/progress.types";
 
@@ -56,7 +56,7 @@ export function ContinueCard({ suggestion, drills, progress, ready }: { suggesti
               <SparklesIcon aria-hidden className="size-5 text-brand"/>
               All caught up
             </h2>
-            <p className="max-w-prose text-sm text-muted-foreground">Every drill is solved in both languages. Pick a random one to keep the reps going.</p>
+            <p className="max-w-prose text-sm text-muted-foreground">{`Every drill is solved in ${everyLanguagePhrase}. Pick a random one to keep the reps going.`}</p>
           </div>
         )}
         {ready && suggestion && state && (
@@ -75,7 +75,7 @@ export function ContinueCard({ suggestion, drills, progress, ready }: { suggesti
                 href={`/drills/${suggestion.drill.id}?lang=${suggestion.language}`}
                 className={buttonVariants({ size: "lg", className: "self-start" })}
               >
-                  {`${suggestion.kind === "continue" ? "Continue" : "Start"} in ${languageLabels[suggestion.language]}`}
+                  {`${suggestion.kind === "continue" ? "Continue" : "Start"} in ${languageLabel(suggestion.language)}`}
                   <ArrowRightIcon data-icon="inline-end"/>
                 </Link>
                 {suggestion.drill.difficulty !== "easy" && <Badge variant="outline" className="text-muted-foreground">{difficultyLabel(suggestion.drill.difficulty)}</Badge>}

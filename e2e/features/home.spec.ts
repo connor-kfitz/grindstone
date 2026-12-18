@@ -6,6 +6,7 @@ import { progressStorageKey } from "../../src/lib/progress";
 import type { ProgressData, RunRecord } from "../../src/types/progress.types";
 import { pasteCode } from "../editor";
 import { captureEvidence } from "../evidence";
+import { languageSelect, pickLanguage } from "../language";
 
 const drills = loadDrills();
 const rangeDrill = drills.find((drill) => drill.id === "for-loop-range");
@@ -89,9 +90,7 @@ test.describe("home", () => {
 
   test("home-progress-recorded: solving a drill shows up on the home page", async ({ page }) => {
     await page.goto("/drills/for-loop-range");
-    const toggle = page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true });
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await pickLanguage(page, "TypeScript");
     await pasteCode(page, rangeDrill.languages.typescript.solution);
     await page.getByRole("button", { name: "Run tests" }).click();
     await expect(page.getByRole("status")).toHaveText("All 3 tests passed");
@@ -111,7 +110,7 @@ test.describe("home", () => {
     await page.goto("/");
     await page.getByRole("region", { name: "Continue where you left off" }).getByRole("link", { name: "Continue in TypeScript" }).click();
     await expect(page).toHaveURL("/drills/dict-invert?lang=typescript");
-    await expect(page.getByRole("group", { name: "Language" }).getByRole("button", { name: "TypeScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(languageSelect(page)).toHaveText("TypeScript");
     await captureEvidence(page, "home", "home-continue-language");
   });
 

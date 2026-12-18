@@ -12,13 +12,19 @@ import {
   filterDrills,
   filtersFromParams,
   filtersToQuery,
+  firstUnsolvedLanguage,
   formatCall,
   formatValue,
   inPathOrder,
   isJsonEqual,
+  isStarted,
   isSyntaxError,
+  languageIds,
+  languageInfo,
+  parseLanguage,
   pythonErrorSummary,
   resultSummary,
+  solvedCounts,
   suggestDrill,
   topicSummaries,
   withRun
@@ -198,11 +204,36 @@ describe("activityWeeks", () => {
   });
 });
 
+describe("language registry", () => {
+  it("lists every language once, in registry order, with its display info", () => {
+    expect(languageIds).toEqual(Object.keys(languageInfo));
+    expect(languageInfo.typescript).toEqual({ label: "TypeScript", shortLabel: "TS", fileExtension: "ts" });
+  });
+
+  it("parses a known language id and rejects anything else", () => {
+    expect(parseLanguage("typescript")).toBe("typescript");
+    expect(parseLanguage("ruby")).toBeUndefined();
+    expect(parseLanguage(null)).toBeUndefined();
+  });
+
+  it("finds the next unsolved language, skipping the one in use", () => {
+    expect(firstUnsolvedLanguage({ python: true, typescript: false }, "typescript")).toBeUndefined();
+    expect(firstUnsolvedLanguage({ python: false, typescript: false }, "python")).toBe("typescript");
+    expect(firstUnsolvedLanguage({ python: false, typescript: false })).toBe("python");
+  });
+
+  it("counts solved drills per language and across all of them", () => {
+    const statuses = [{ python: true, typescript: true }, { python: false, typescript: true }, { python: false, typescript: false }];
+    expect(solvedCounts(statuses)).toEqual({ all: 1, byLanguage: { python: 1, typescript: 2 } });
+    expect(statuses.map(isStarted)).toEqual([true, true, false]);
+  });
+});
+
 describe("topicSummaries", () => {
   it("counts solved drills per topic and per language", () => {
     const progress = solve(solve(emptyProgress(), "loop-a", ["python", "typescript"]), "loop-b", ["typescript"]);
     const loops = topicSummaries(drills, progress).find((summary) => summary.topic === "loops");
-    expect(loops).toEqual({ topic: "loops", label: "Loops", total: 2, solved: 1, python: 1, typescript: 2 });
+    expect(loops).toEqual({ topic: "loops", label: "Loops", total: 2, solved: 1, byLanguage: { python: 1, typescript: 2 } });
   });
 });
 

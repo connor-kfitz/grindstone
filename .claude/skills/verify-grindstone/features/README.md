@@ -16,7 +16,8 @@ how a user reaches it, and what proves it works.
 - One test per sub-feature, titled `<sub-feature-id>: <what the user sees>`.
 - Locate elements by role and accessible name.
 - UI controls are shadcn components on Base UI. Toggles are buttons: click them by role and
-  name, then assert `aria-pressed`. Never `force`.
+  name, then assert `aria-pressed`. The language picker is a Select: use `pickLanguage` from
+  `e2e/language.ts`. Never `force`.
 
 ## Proof and skip reporting
 

@@ -1,6 +1,6 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
-import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SuggestedDrill, TopicSummary } from "@/types/progress.types";
-import type { DrillLanguageId, DrillRunResult, JsonValue, RunError } from "@/types/runner.types";
+import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
+import type { DrillLanguageId, DrillRunResult, JsonValue, LanguageInfo, RunError } from "@/types/runner.types";
 
 function pythonString(text: string) {
   const quote = text.includes("'") && !text.includes("\"") ? "\"" : "'";
@@ -85,9 +85,26 @@ export const drillTopics: { topic: DrillTopic; label: string }[] = [
   { topic: "classes", label: "Classes" }
 ];
 
-export const languageIds: DrillLanguageId[] = ["python", "typescript"];
+export const languageInfo: Record<DrillLanguageId, LanguageInfo> = {
+  python: { label: "Python", shortLabel: "Py", fileExtension: "py" },
+  typescript: { label: "TypeScript", shortLabel: "TS", fileExtension: "ts" }
+}
 
-export const languageLabels: Record<DrillLanguageId, string> = { python: "Python", typescript: "TypeScript" }
+export const languageIds = Object.keys(languageInfo) as DrillLanguageId[];
+
+export const everyLanguagePhrase = languageIds.length === 2 ? "both languages" : "every language";
+
+export function languageLabel(language: DrillLanguageId) {
+  return languageInfo[language].label;
+}
+
+export function parseLanguage(value: string | null | undefined) {
+  return languageIds.find((language) => language === value);
+}
+
+function byLanguage<T>(pick: (language: DrillLanguageId) => T) {
+  return Object.fromEntries(languageIds.map((language) => [language, pick(language)])) as Record<DrillLanguageId, T>;
+}
 
 export function topicLabel(topic: DrillTopic) {
   return drillTopics.find((entry) => entry.topic === topic)?.label ?? topic;
@@ -144,11 +161,22 @@ export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
 
 export function drillStatus(progress: ProgressData, drillId: string): DrillStatus {
   const drill = progress.drills[drillId];
-  return { python: Boolean(drill?.python?.passed), typescript: Boolean(drill?.typescript?.passed) }
+  return byLanguage((language) => Boolean(drill?.[language]?.passed));
 }
 
 export function isFullySolved(status: DrillStatus) {
-  return status.python && status.typescript;
+  return languageIds.every((language) => status[language]);
+}
+
+export function isStarted(status: DrillStatus) {
+  return languageIds.some((language) => status[language]);
+}
+
+export function solvedCounts(statuses: DrillStatus[]): SolvedCounts {
+  return {
+    all: statuses.filter(isFullySolved).length,
+    byLanguage: byLanguage((language) => statuses.filter((status) => status[language]).length)
+  }
 }
 
 export function currentStreak(days: ProgressData["days"], today: Date) {
@@ -173,19 +201,13 @@ export function activityWeeks(days: ProgressData["days"], today: Date, weeks: nu
 export function topicSummaries(drills: DrillSummary[], progress: ProgressData): TopicSummary[] {
   return drillTopics.map(({ topic, label }) => {
     const statuses = drills.filter((drill) => drill.topic === topic).map((drill) => drillStatus(progress, drill.id));
-    return {
-      topic,
-      label,
-      total: statuses.length,
-      solved: statuses.filter(isFullySolved).length,
-      python: statuses.filter((status) => status.python).length,
-      typescript: statuses.filter((status) => status.typescript).length
-    }
+    const counts = solvedCounts(statuses);
+    return { topic, label, total: statuses.length, solved: counts.all, byLanguage: counts.byLanguage }
   });
 }
 
-export function firstUnsolvedLanguage(status: DrillStatus) {
-  return languageIds.find((language) => !status[language]);
+export function firstUnsolvedLanguage(status: DrillStatus, except?: DrillLanguageId) {
+  return languageIds.find((language) => language !== except && !status[language]);
 }
 
 export function suggestDrill(drills: DrillSummary[], progress: ProgressData): SuggestedDrill | null {

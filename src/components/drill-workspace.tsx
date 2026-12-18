@@ -12,33 +12,26 @@ import type { CSSProperties } from "react";
 
 import { DrillResults } from "@/components/drill-results";
 import { DrillStatusMarks } from "@/components/home/drill-status-marks";
+import { LanguageSelect } from "@/components/language-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useDraft } from "@/hooks/use-draft";
 import { useDrillRunner, usePythonStatus } from "@/hooks/use-drill-runner";
 import { useModifierKey } from "@/hooks/use-modifier-key";
 import { useProgress } from "@/hooks/use-progress";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
-import { drillStatus, isSyntaxError, languageLabels } from "@/lib/helpers";
+import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isSyntaxError, languageInfo, languageLabel, parseLanguage } from "@/lib/helpers";
 import { recordRun } from "@/lib/progress";
 import { warmPython } from "@/lib/runner-worker";
 import type { Drill, DrillSummary } from "@/types/drill.types";
 import type { CodeEditorHandle, DrillLanguageId } from "@/types/runner.types";
 
-const languages: { value: DrillLanguageId; label: string }[] = [
-  { value: "python", label: "Python" },
-  { value: "typescript", label: "TypeScript" }
-];
-
-const fileExtensions: Record<DrillLanguageId, string> = { python: "py", typescript: "ts" }
-
 const pythonStatusLabels = { cold: "Python starts on first run", loading: "Loading Python…", ready: "Python ready" }
 
 export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSummary | null }) {
   const searchParams = useSearchParams();
-  const [language, setLanguage] = useState<DrillLanguageId>(() => (searchParams.get("lang") === "typescript" ? "typescript" : "python"));
+  const [language, setLanguage] = useState<DrillLanguageId>(() => parseLanguage(searchParams.get("lang")) ?? "python");
   const starter = drill.languages[language].starter;
   const [code, setCode] = useDraft(drill.id, language, starter);
   const [undo, setUndo] = useState<{ language: DrillLanguageId; code: string } | null>(null);
@@ -50,7 +43,7 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   const modifierKey = useModifierKey();
   const progress = useProgress();
   const status = drillStatus(progress, drill.id);
-  const otherLanguage: DrillLanguageId = language === "python" ? "typescript" : "python";
+  const nextLanguage = firstUnsolvedLanguage(status, language);
   const attempts = progress.drills[drill.id]?.[language]?.attempts ?? 0;
   const offerSolution = attempts >= 2 && !status[language];
   const passedHere = state.status === "done" && state.result.passed && state.result.language === language;
@@ -95,20 +88,7 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ToggleGroup
-          aria-label="Language"
-          variant="outline"
-          spacing={0}
-          value={[language]}
-          onValueChange={(value) => {
-            const picked = languages.find((option) => option.value === value[0]);
-            if (picked) setLanguage(picked.value);
-          }}
-        >
-          {languages.map((option) => (
-            <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <LanguageSelect value={language} onChange={setLanguage}/>
         {language === "python" && (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {pythonStatus === "ready"
@@ -124,7 +104,7 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
         label="Code"
         description="Tab indents. Press Esc, then Tab, to leave the editor."
         language={language}
-        path={`${drill.id}.${fileExtensions[language]}`}
+        path={`${drill.id}.${languageInfo[language].fileExtension}`}
         value={code}
         onChange={(value) => {
           setCode(value);
@@ -181,25 +161,25 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
                     {[-60, -20, 20, 60, 100].map((angle) => <span key={angle} aria-hidden className="spark" style={{ "--angle": `${angle}deg` } as CSSProperties}/>)}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="font-medium">{`Solved in ${languageLabels[language]}`}</p>
+                    <p className="font-medium">{`Solved in ${languageLabel(language)}`}</p>
                     <p className="text-sm text-muted-foreground">
-                      {status[otherLanguage] ? "Solved in both languages. This drill is done." : `Same drill in ${languageLabels[otherLanguage]} next, while the idea is fresh.`}
+                      {nextLanguage ? `Same drill in ${languageLabel(nextLanguage)} next, while the idea is fresh.` : `Solved in ${everyLanguagePhrase}. This drill is done.`}
                     </p>
                   </div>
                   <DrillStatusMarks status={status}/>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                {!status[otherLanguage] && (
-                  <Button onClick={() => setLanguage(otherLanguage)}>{`Now solve it in ${languageLabels[otherLanguage]}`}</Button>
+                {nextLanguage && (
+                  <Button onClick={() => setLanguage(nextLanguage)}>{`Now solve it in ${languageLabel(nextLanguage)}`}</Button>
                 )}
                 {next
                   ? (
-                    <Link href={`/drills/${next.id}`} className={buttonVariants({ variant: status[otherLanguage] ? "default" : "outline" })}>
+                    <Link href={`/drills/${next.id}`} className={buttonVariants({ variant: nextLanguage ? "outline" : "default" })}>
                       {`Next step: ${next.title}`}
                       <span aria-hidden> →</span>
                     </Link>
                   )
-                  : status[otherLanguage] && <Link href="/" className={buttonVariants()}>Path complete: pick another topic</Link>}
+                  : !nextLanguage && <Link href="/" className={buttonVariants()}>Path complete: pick another topic</Link>}
                 </div>
               </div>
             )}

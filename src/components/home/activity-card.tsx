@@ -2,9 +2,8 @@ import { FlameIcon } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
-import { activityWeeks, currentStreak, languageIds, languageLabels, pluralize } from "@/lib/helpers";
-import type { ProgressData } from "@/types/progress.types";
-import type { DrillLanguageId } from "@/types/runner.types";
+import { activityWeeks, currentStreak, everyLanguagePhrase, languageIds, languageLabel, pluralize } from "@/lib/helpers";
+import type { ProgressData, SolvedCounts } from "@/types/progress.types";
 
 const heatmapWeeks = 16;
 
@@ -16,7 +15,7 @@ function toneIndex(count: number) {
   return count <= 3 ? 2 : 3;
 }
 
-export function ActivityCard({ progress, today, solved, total }: { progress: ProgressData; today: Date | null; solved: Record<DrillLanguageId | "both", number>; total: number }) {
+export function ActivityCard({ progress, today, solved, total }: { progress: ProgressData; today: Date | null; solved: SolvedCounts; total: number }) {
   const streak = today ? currentStreak(progress.days, today) : 0;
   const weeks = today ? activityWeeks(progress.days, today, heatmapWeeks) : [];
   const activeDays = weeks.flat().filter((day) => day.count > 0);
@@ -42,15 +41,15 @@ export function ActivityCard({ progress, today, solved, total }: { progress: Pro
           {languageIds.map((language) => (
             <Progress
               key={language}
-              value={total === 0 ? 0 : (solved[language] / total) * 100}
-              getAriaValueText={() => `${solved[language]} of ${total} drills`}
+              value={total === 0 ? 0 : (solved.byLanguage[language] / total) * 100}
+              getAriaValueText={() => `${solved.byLanguage[language]} of ${total} drills`}
               className="gap-1.5 [&_[data-slot=progress-indicator]]:bg-success [&_[data-slot=progress-track]]:h-1.5"
             >
-              <ProgressLabel className="font-normal text-muted-foreground">{`Solved in ${languageLabels[language]}`}</ProgressLabel>
-              <ProgressValue className="text-foreground tabular-nums">{() => `${solved[language]}/${total}`}</ProgressValue>
+              <ProgressLabel className="font-normal text-muted-foreground">{`Solved in ${languageLabel(language)}`}</ProgressLabel>
+              <ProgressValue className="text-foreground tabular-nums">{() => `${solved.byLanguage[language]}/${total}`}</ProgressValue>
             </Progress>
           ))}
-          <p className="text-xs text-muted-foreground">{`${pluralize(solved.both, "drill")} solved in both languages`}</p>
+          <p className="text-xs text-muted-foreground">{`${pluralize(solved.all, "drill")} solved in ${everyLanguagePhrase}`}</p>
         </div>
         <div className="flex flex-col gap-2">
           <div

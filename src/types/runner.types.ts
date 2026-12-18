@@ -4,6 +4,12 @@ export type JsonValue = DrillTest["expected"];
 
 export type DrillLanguageId = "python" | "typescript";
 
+export interface LanguageInfo {
+  label: string;
+  shortLabel: string;
+  fileExtension: string;
+}
+
 export interface RunError {
   message: string;
   line: number | null;
