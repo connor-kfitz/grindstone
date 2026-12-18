@@ -1,8 +1,10 @@
 import type { Monaco, OnMount } from "@monaco-editor/react";
-import type { ReactNode } from "react";
-import type { CodeIssue, DrillLanguageId } from "@/types/runner.types";
+import type { ReactNode, Ref } from "react";
+import type { Drill } from "@/types/drill.types";
+import type { CodeEditorHandle, CodeIssue, DrillLanguageId, RunState } from "@/types/runner.types";
 
 export interface CodeEditorProps {
+  ref?: Ref<CodeEditorHandle>;
   label: string;
   description?: ReactNode;
   language: DrillLanguageId;
@@ -10,6 +12,16 @@ export interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   issues?: CodeIssue[];
+  onRun?: () => void;
+}
+
+export interface DrillResultsProps {
+  drill: Drill;
+  language: DrillLanguageId;
+  code: string;
+  state: RunState;
+  blocked: CodeIssue | null;
+  onFocusLine: (line: number) => void;
 }
 
 export interface MountedEditor {

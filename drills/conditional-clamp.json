@@ -1,6 +1,6 @@
 {
   "id": "conditional-clamp",
-  "title": "Write an if / elif / else",
+  "title": "Chain an if / else-if / else",
   "prompt": "Return value kept inside the range low to high: low if value is below it, high if value is above it, and value itself otherwise. Use if / elif / else in Python and if / else if / else in TypeScript.",
   "difficulty": "easy",
   "topic": "conditionals",

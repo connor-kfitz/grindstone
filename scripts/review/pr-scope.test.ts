@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessPrScope, featureOf, largePrLabel, maxChangedLines, multiFeatureLabel, parseNumstat } from "./pr-scope";
+import { assessPrScope, featureLineProblem, featureOf, largePrLabel, maxChangedLines, multiFeatureLabel, parseNumstat, requiredLabels } from "./pr-scope";
 
 describe("parseNumstat", () => {
   it("adds additions and deletions per file and counts binary files as zero", () => {
@@ -57,5 +57,38 @@ describe("assessPrScope", () => {
     expect(report.features).toEqual(["home", "solve-drill"]);
     expect(report.problems).toHaveLength(1);
     expect(assessPrScope(changes, [multiFeatureLabel]).problems).toEqual([]);
+  });
+});
+
+describe("requiredLabels", () => {
+  const twoFeatures = [
+    { path: "e2e/features/home.spec.ts", changedLines: 5 },
+    { path: ".claude/skills/verify-grindstone/features/solve-drill.md", changedLines: 5 }
+  ];
+
+  it("asks for no label on a small single-feature PR", () => {
+    expect(requiredLabels([{ path: "src/lib/helpers.ts", changedLines: 10 }])).toEqual([]);
+  });
+
+  it("asks for each label the scope check would demand", () => {
+    expect(requiredLabels([{ path: "a.ts", changedLines: maxChangedLines + 1 }])).toEqual([largePrLabel]);
+    expect(requiredLabels(twoFeatures)).toEqual([multiFeatureLabel]);
+    expect(requiredLabels([...twoFeatures, { path: "a.ts", changedLines: maxChangedLines }])).toEqual([largePrLabel, multiFeatureLabel]);
+  });
+
+  it("returns labels that make the scope check pass", () => {
+    const changes = [...twoFeatures, { path: "a.ts", changedLines: maxChangedLines }];
+    expect(assessPrScope(changes, requiredLabels(changes)).problems).toEqual([]);
+  });
+});
+
+describe("featureLineProblem", () => {
+  it("accepts a filled-in Feature line", () => {
+    expect(featureLineProblem("## What changed\n\nFeature: `solve-drill`, `home`\n")).toBeNull();
+  });
+
+  it("rejects a missing or empty Feature line", () => {
+    expect(featureLineProblem("## What changed\n")).toMatch(/no "Feature:" line/);
+    expect(featureLineProblem("Feature:\n")).toMatch(/is empty/);
   });
 });

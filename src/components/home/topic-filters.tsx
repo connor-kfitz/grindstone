@@ -5,9 +5,7 @@ import type { TopicSummary } from "@/types/progress.types";
 
 export function TopicFilters({ summaries, selected, onSelect }: { summaries: TopicSummary[]; selected: DrillTopic | null; onSelect: (topic: DrillTopic | null) => void }) {
   return (
-    <section aria-labelledby="topics-heading" className="flex flex-col gap-3">
-      <h2 id="topics-heading" className="text-lg font-semibold tracking-tight">Topics</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div role="group" aria-label="Topics" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
         {summaries.map((summary) => (
           <Toggle
             key={summary.topic}
@@ -16,7 +14,7 @@ export function TopicFilters({ summaries, selected, onSelect }: { summaries: Top
             aria-label={`${summary.label}: ${summary.solved} of ${summary.total} solved, Python ${summary.python}, TypeScript ${summary.typescript}`}
             pressed={selected === summary.topic}
             onPressedChange={(pressed) => onSelect(pressed ? summary.topic : null)}
-            className="h-auto flex-col items-stretch gap-3 rounded-xl bg-card p-3 text-left whitespace-normal hover:border-(--topic)/40 hover:bg-(--topic)/5 aria-pressed:border-(--topic)/70 aria-pressed:bg-(--topic)/12 aria-pressed:shadow-[0_6px_22px_-10px] aria-pressed:shadow-(--topic)/60"
+            className="h-auto w-40 shrink-0 snap-start flex-col items-stretch gap-3 rounded-xl sm:w-auto bg-card p-3 text-left whitespace-normal hover:border-(--topic)/40 hover:bg-(--topic)/5 aria-pressed:border-(--topic)/70 aria-pressed:bg-(--topic)/12"
           >
             <span className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
@@ -25,13 +23,19 @@ export function TopicFilters({ summaries, selected, onSelect }: { summaries: Top
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">{`${summary.solved}/${summary.total}`}</span>
             </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-(--topic)/12">
-              <span className="block h-full rounded-full bg-(--topic)" style={{ width: `${summary.total === 0 ? 0 : (summary.solved / summary.total) * 100}%` }}/>
+            <span aria-hidden className="flex flex-col gap-1">
+              {(["python", "typescript"] as const).map((language) => (
+                <span key={language} className="flex items-center gap-2 font-mono text-[0.7rem] font-normal text-muted-foreground">
+                  <span className="w-4">{language === "python" ? "Py" : "TS"}</span>
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-(--topic)/12">
+                    <span className="block h-full rounded-full bg-(--topic) transition-[width] duration-500" style={{ width: `${summary.total === 0 ? 0 : (summary[language] / summary.total) * 100}%` }}/>
+                  </span>
+                  <span className="w-4 text-right tabular-nums">{summary[language]}</span>
+                </span>
+              ))}
             </span>
-            <span className="font-mono text-[0.7rem] font-normal text-muted-foreground">{`Py ${summary.python} · TS ${summary.typescript}`}</span>
           </Toggle>
         ))}
-      </div>
-    </section>
+    </div>
   );
 }

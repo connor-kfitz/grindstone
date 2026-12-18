@@ -1,6 +1,6 @@
 {
   "id": "dict-invert",
-  "title": "Swap a dict's keys and values",
+  "title": "Swap keys and values",
   "prompt": "Return a new dict (Python) or object (TypeScript) with the keys and values swapped. Every value is a unique string.",
   "difficulty": "easy",
   "topic": "collections",

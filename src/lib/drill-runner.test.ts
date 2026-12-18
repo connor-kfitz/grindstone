@@ -52,12 +52,24 @@ describe("runTypeScriptDrill", () => {
 
   it("reports a thrown error per test", () => {
     const result = runTypeScriptDrill(sumDrill, "function sumRange() { throw new Error(\"nope\"); }");
-    expect(result.outcomes.every((outcome) => outcome.error === "nope")).toBe(true);
+    expect(result.outcomes.every((outcome) => outcome.error?.message === "nope")).toBe(true);
   });
 
-  it("fails when the function is missing", () => {
+  it("fails to load when the function is missing", () => {
     const result = runTypeScriptDrill(sumDrill, "function other() {}");
-    expect(result.outcomes[0]?.error).toMatch(/sumRange is not defined/);
+    expect(result.passed).toBe(false);
+    expect(result.loadError?.message).toMatch(/sumRange is not defined/);
+  });
+
+  it("reports a syntax error once, with its line", () => {
+    const result = runTypeScriptDrill(sumDrill, "function sumRange() {\n  return (1;\n}\n");
+    expect(result.loadError).toMatchObject({ line: 2 });
+    expect(result.loadError?.message).toMatch(/^SyntaxError: /);
+  });
+
+  it("captures console output per test", () => {
+    const result = runTypeScriptDrill(sumDrill, "function sumRange(a: number) { console.log(\"start\", a); return 0; }");
+    expect(result.outcomes[0]?.output).toBe("start 0");
   });
 });
 
@@ -69,11 +81,13 @@ describe("drills with a hidden check", () => {
   });
 
   it("reports the missing class in TypeScript", () => {
-    expect(runTypeScriptDrill(dogDrill, "// nothing yet\n").outcomes[0]?.error).toMatch(/Dog is not defined/);
+    const result = runTypeScriptDrill(dogDrill, "// nothing yet\n");
+    expect(result.loadError?.message ?? result.outcomes[0]?.error?.message).toMatch(/Dog is not defined/);
   });
 
   it("reports the missing class in Python", () => {
-    expect(runPythonDrill(pyodide, dogDrill, "# nothing yet\n").outcomes[0]?.error).toMatch(/name 'Dog' is not defined/);
+    const result = runPythonDrill(pyodide, dogDrill, "# nothing yet\n");
+    expect(result.loadError?.message ?? result.outcomes[0]?.error?.message).toMatch(/name 'Dog' is not defined/);
   });
 });
 
@@ -83,9 +97,22 @@ describe("runPythonDrill", () => {
     expect(result.outcomes[0]).toMatchObject({ actual: 7, expected: 10, passed: false });
   });
 
-  it("reports a syntax error on every test", () => {
-    const result = runPythonDrill(pyodide, sumDrill, "def sum_range(:\n");
-    expect(result.outcomes.every((outcome) => outcome.error?.includes("SyntaxError"))).toBe(true);
+  it("reports a syntax error once, trimmed to the user's line", () => {
+    const result = runPythonDrill(pyodide, sumDrill, "x = 1\ndef sum_range(:\n");
+    expect(result.loadError).toMatchObject({ line: 2 });
+    expect(result.loadError?.message).toMatch(/^SyntaxError: /);
+    expect(result.loadError?.message).not.toMatch(/_pyodide/);
+  });
+
+  it("reports a runtime error with the user's line", () => {
+    const result = runPythonDrill(pyodide, sumDrill, "def sum_range(a, b, c):\n    return 1 / 0\n");
+    expect(result.outcomes[0]?.error).toEqual({ message: "ZeroDivisionError: division by zero", line: 2 });
+  });
+
+  it("captures print output per test", () => {
+    const result = runPythonDrill(pyodide, sumDrill, "def sum_range(a, b, c):\n    print('from', a)\n    return 0\n");
+    expect(result.outcomes[0]?.output).toBe("from 0");
+    expect(result.outcomes[1]?.output).toMatch(/^from /);
   });
 
   it("does not leak definitions between runs", () => {

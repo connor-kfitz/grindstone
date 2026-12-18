@@ -1,12 +1,59 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SuggestedDrill, TopicSummary } from "@/types/progress.types";
-import type { DrillLanguageId, DrillRunResult, JsonValue } from "@/types/runner.types";
+import type { DrillLanguageId, DrillRunResult, JsonValue, RunError } from "@/types/runner.types";
 
-export function formatCall(functionName: string, args: JsonValue[]) {
-  return `${functionName}(${args.map((arg) => JSON.stringify(arg)).join(", ")})`;
+function pythonString(text: string) {
+  const quote = text.includes("'") && !text.includes("\"") ? "\"" : "'";
+  const escaped = text.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\t", "\\t").replaceAll(quote, `\\${quote}`);
+  return `${quote}${escaped}${quote}`;
 }
 
-export function resultSummary({ outcomes }: DrillRunResult) {
+function pythonRepr(value: JsonValue): string {
+  if (value === null) return "None";
+  if (typeof value === "boolean") return value ? "True" : "False";
+  if (typeof value === "number") return String(value);
+  if (typeof value === "string") return pythonString(value);
+  if (Array.isArray(value)) return `[${value.map(pythonRepr).join(", ")}]`;
+  return `{${Object.entries(value).map(([key, item]) => `${pythonString(key)}: ${pythonRepr(item ?? null)}`).join(", ")}}`;
+}
+
+function typescriptLiteral(value: JsonValue): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(typescriptLiteral).join(", ")}]`;
+  const entries = Object.entries(value);
+  if (entries.length === 0) return "{}";
+  const fields = entries.map(([key, item]) => `${/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}: ${typescriptLiteral(item ?? null)}`);
+  return `{ ${fields.join(", ")} }`;
+}
+
+export function formatValue(value: JsonValue, language: DrillLanguageId) {
+  return language === "python" ? pythonRepr(value) : typescriptLiteral(value);
+}
+
+export function formatCall(functionName: string, args: JsonValue[], language: DrillLanguageId) {
+  return `${functionName}(${args.map((arg) => formatValue(arg, language)).join(", ")})`;
+}
+
+export function pythonErrorSummary(traceback: string, filename: string): RunError {
+  const lines = traceback.trimEnd().split("\n");
+  const last = lines.findLast((line) => line.trim() !== "" && !/^\s/.test(line) && !line.startsWith("Traceback")) ?? traceback;
+  const marker = `File "${filename}", line `;
+  const frame = lines.findLast((line) => line.includes(marker));
+  const line = frame ? Number.parseInt(frame.slice(frame.indexOf(marker) + marker.length), 10) : Number.NaN;
+  return { message: last.trim(), line: Number.isNaN(line) ? null : line }
+}
+
+export function isSyntaxError(error: RunError | undefined) {
+  return Boolean(error && /^(SyntaxError|IndentationError|TabError)\b/.test(error.message));
+}
+
+export function clipOutput(output: string, limit = 2000) {
+  const trimmed = output.replace(/\n+$/, "");
+  return trimmed.length > limit ? `${trimmed.slice(0, limit)}\n… output cut off after ${limit} characters` : trimmed;
+}
+
+export function resultSummary({ outcomes, loadError }: DrillRunResult) {
+  if (loadError) return "No tests ran: your code has an error.";
   const passed = outcomes.filter((outcome) => outcome.passed).length;
   if (passed === outcomes.length) return `All ${outcomes.length} tests passed`;
   return `${passed} of ${outcomes.length} tests passed`;
@@ -90,7 +137,7 @@ export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
         }
       }
     },
-    days: { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 },
+    days: run.counted ? { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 } : progress.days,
     last: { drillId: run.drillId, language: run.language }
   }
 }
@@ -137,7 +184,7 @@ export function topicSummaries(drills: DrillSummary[], progress: ProgressData): 
   });
 }
 
-function firstUnsolvedLanguage(status: DrillStatus) {
+export function firstUnsolvedLanguage(status: DrillStatus) {
   return languageIds.find((language) => !status[language]);
 }
 
@@ -148,6 +195,11 @@ export function suggestDrill(drills: DrillSummary[], progress: ProgressData): Su
     const status = drillStatus(progress, lastDrill.id);
     const language = status[last.language] ? firstUnsolvedLanguage(status) : last.language;
     if (language) return { kind: "continue", drill: lastDrill, language }
+    const laterSteps = inPathOrder(drills).filter((drill) => drill.topic === lastDrill.topic && drill.step > lastDrill.step);
+    for (const drill of laterSteps) {
+      const nextLanguage = firstUnsolvedLanguage(drillStatus(progress, drill.id));
+      if (nextLanguage) return { kind: "next", drill, language: nextLanguage }
+    }
   }
 
   for (const drill of inPathOrder(drills)) {
@@ -155,6 +207,45 @@ export function suggestDrill(drills: DrillSummary[], progress: ProgressData): Su
     if (language) return { kind: last ? "next" : "start", drill, language }
   }
   return null;
+}
+
+export const defaultFilters: DrillFilters = { topic: null, difficulty: "any", status: "all" }
+
+export function filtersFromParams(params: Pick<URLSearchParams, "get">): DrillFilters {
+  const topic = drillTopics.find((entry) => entry.topic === params.get("topic"))?.topic ?? null;
+  const difficulty = (["easy", "medium", "hard"] as const).find((value) => value === params.get("difficulty")) ?? "any";
+  const status = (["unsolved", "solved"] as const).find((value) => value === params.get("status")) ?? "all";
+  return { topic, difficulty, status }
+}
+
+export function filtersToQuery(filters: DrillFilters) {
+  const entries = [
+    ["topic", filters.topic],
+    ["difficulty", filters.difficulty === "any" ? null : filters.difficulty],
+    ["status", filters.status === "all" ? null : filters.status]
+  ].filter((entry): entry is [string, string] => entry[1] !== null);
+  return entries.length === 0 ? "" : `?${new URLSearchParams(entries).toString()}`;
+}
+
+export function isFiltered(filters: DrillFilters) {
+  return filters.topic !== null || filters.difficulty !== "any" || filters.status !== "all";
+}
+
+export function drillBadges(drill: Pick<DrillSummary, "difficulty" | "topic" | "tags">) {
+  const tags = drill.tags.filter((tag) => tag !== drill.topic);
+  return drill.difficulty === "easy" ? tags : [difficultyLabel(drill.difficulty), ...tags];
+}
+
+export function difficultyLabel(difficulty: DrillSummary["difficulty"]) {
+  return `${difficulty.charAt(0).toUpperCase()}${difficulty.slice(1)}`;
+}
+
+export function nextStepIn(drills: DrillSummary[], progress: ProgressData) {
+  return drills.find((drill) => !isFullySolved(drillStatus(progress, drill.id)))?.id ?? null;
+}
+
+export function pluralize(count: number, singular: string, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 export function filterDrills(drills: DrillSummary[], progress: ProgressData, filters: DrillFilters) {

@@ -54,3 +54,8 @@ next-env.d.ts
 
 # monaco editor, copied from node_modules by scripts/copy-monaco.ts
 /public/monaco/
+
+# impeccable design-skill files (context docs, critique snapshots, surface briefs, sidecar)
+/PRODUCT.md
+/DESIGN.md
+/.impeccable/

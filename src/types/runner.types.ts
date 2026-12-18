@@ -4,39 +4,57 @@ export type JsonValue = DrillTest["expected"];
 
 export type DrillLanguageId = "python" | "typescript";
 
+export interface RunError {
+  message: string;
+  line: number | null;
+}
+
 export interface TestOutcome {
   args: JsonValue[];
   expected: JsonValue;
   label?: string | undefined;
   passed: boolean;
   actual?: JsonValue;
-  error?: string;
+  error?: RunError;
+  output?: string;
 }
 
 export interface DrillRunResult {
   language: DrillLanguageId;
   passed: boolean;
   outcomes: TestOutcome[];
+  loadError?: RunError;
 }
 
 export interface RunRequest {
+  kind: "run";
   id: number;
   language: DrillLanguageId;
   drill: Drill;
   code: string;
 }
 
+export type RunnerRequest = RunRequest | { kind: "warm" }
+
 export type RunnerMessage =
   | { kind: "started"; id: number }
   | { kind: "finished"; id: number; result: DrillRunResult }
   | { kind: "failed"; id: number; error: string }
+  | { kind: "ready" }
+  | { kind: "unavailable" }
+
+export type PythonRuntimeStatus = "cold" | "loading" | "ready";
 
 export type RunState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "running" }
-  | { status: "done"; result: DrillRunResult }
+  | { status: "done"; result: DrillRunResult; code: string }
   | { status: "error"; message: string }
+
+export interface CodeEditorHandle {
+  focusLine: (line: number) => void;
+}
 
 export interface CodeIssue {
   line: number;

@@ -4,14 +4,20 @@ import {
   activityWeeks,
   currentStreak,
   dateKey,
+  drillBadges,
   drillPath,
   drillStatus,
   emptyProgress,
   errorMessage,
   filterDrills,
+  filtersFromParams,
+  filtersToQuery,
   formatCall,
+  formatValue,
   inPathOrder,
   isJsonEqual,
+  isSyntaxError,
+  pythonErrorSummary,
   resultSummary,
   suggestDrill,
   topicSummaries,
@@ -21,10 +27,55 @@ import type { DrillSummary } from "@/types/drill.types";
 import type { ProgressData } from "@/types/progress.types";
 
 describe("formatCall", () => {
-  it("renders a call with JSON arguments", () => {
-    expect(formatCall("sumRange", [0, 5, 1])).toBe("sumRange(0, 5, 1)");
-    expect(formatCall("join", [["a", "b"], "-"])).toBe("join([\"a\",\"b\"], \"-\")");
-    expect(formatCall("noArgs", [])).toBe("noArgs()");
+  it("renders a call with arguments in the drill's language", () => {
+    expect(formatCall("sumRange", [0, 5, 1], "typescript")).toBe("sumRange(0, 5, 1)");
+    expect(formatCall("join", [["a", "b"], "-"], "typescript")).toBe("join([\"a\", \"b\"], \"-\")");
+    expect(formatCall("join", [["a", "b"], "-"], "python")).toBe("join(['a', 'b'], '-')");
+    expect(formatCall("noArgs", [], "python")).toBe("noArgs()");
+  });
+});
+
+describe("formatValue", () => {
+  it("writes Python values the way Python prints them", () => {
+    expect(formatValue(null, "python")).toBe("None");
+    expect(formatValue([true, false], "python")).toBe("[True, False]");
+    expect(formatValue({ a: 1, "it's": "x" }, "python")).toBe("{'a': 1, \"it's\": 'x'}");
+    expect(formatValue("line\nbreak", "python")).toBe("'line\\nbreak'");
+  });
+
+  it("writes TypeScript values as literals", () => {
+    expect(formatValue(null, "typescript")).toBe("null");
+    expect(formatValue({ name: "Rex", "two words": 2 }, "typescript")).toBe("{ name: \"Rex\", \"two words\": 2 }");
+    expect(formatValue({}, "typescript")).toBe("{}");
+  });
+});
+
+describe("pythonErrorSummary", () => {
+  const traceback = [
+    "Traceback (most recent call last):",
+    "  File \"/lib/python314.zip/_pyodide/_base.py\", line 528, in eval_code",
+    "    .run(globals, locals)",
+    "  File \"<grindstone>\", line 3, in __grindstone_call",
+    "  File \"solution.py\", line 2, in count_up",
+    "    return 1 / 0",
+    "           ~~^~~",
+    "ZeroDivisionError: division by zero",
+    ""
+  ].join("\n");
+
+  it("keeps the final error and the user's line", () => {
+    expect(pythonErrorSummary(traceback, "solution.py")).toEqual({ message: "ZeroDivisionError: division by zero", line: 2 });
+  });
+
+  it("has no line when the user's file is not in the traceback", () => {
+    expect(pythonErrorSummary("NameError: name 'Dog' is not defined", "solution.py")).toEqual({ message: "NameError: name 'Dog' is not defined", line: null });
+  });
+
+  it("recognises syntax errors", () => {
+    expect(isSyntaxError({ message: "SyntaxError: '(' was never closed", line: 3 })).toBe(true);
+    expect(isSyntaxError({ message: "IndentationError: expected an indented block", line: 2 })).toBe(true);
+    expect(isSyntaxError({ message: "TypeError: nope", line: 2 })).toBe(false);
+    expect(isSyntaxError(undefined)).toBe(false);
   });
 });
 
@@ -34,6 +85,10 @@ describe("resultSummary", () => {
   it("counts passing tests", () => {
     expect(resultSummary({ language: "python", passed: true, outcomes: [outcome(true), outcome(true)] })).toBe("All 2 tests passed");
     expect(resultSummary({ language: "python", passed: false, outcomes: [outcome(true), outcome(false), outcome(false)] })).toBe("1 of 3 tests passed");
+  });
+
+  it("says no tests ran when the code failed to load", () => {
+    expect(resultSummary({ language: "python", passed: false, outcomes: [outcome(false)], loadError: { message: "SyntaxError: x", line: 1 } })).toBe("No tests ran: your code has an error.");
   });
 });
 
@@ -92,19 +147,25 @@ describe("drillPath", () => {
 });
 
 function solve(progress: ProgressData, drillId: string, languages: ("python" | "typescript")[], at = day("2026-12-16")) {
-  return languages.reduce((next, language) => withRun(next, { drillId, language, passed: true, at }), progress);
+  return languages.reduce((next, language) => withRun(next, { drillId, language, passed: true, counted: true, at }), progress);
 }
 
 describe("withRun", () => {
   it("counts attempts, keeps a pass once earned, and logs the day", () => {
     const at = day("2026-12-16");
-    let progress = withRun(emptyProgress(), { drillId: "loop-a", language: "python", passed: false, at });
-    progress = withRun(progress, { drillId: "loop-a", language: "python", passed: true, at });
-    progress = withRun(progress, { drillId: "loop-a", language: "python", passed: false, at });
+    let progress = withRun(emptyProgress(), { drillId: "loop-a", language: "python", passed: false, counted: true, at });
+    progress = withRun(progress, { drillId: "loop-a", language: "python", passed: true, counted: true, at });
+    progress = withRun(progress, { drillId: "loop-a", language: "python", passed: false, counted: true, at });
     expect(progress.drills["loop-a"]?.python).toMatchObject({ attempts: 3, passed: true });
     expect(progress.days["2026-12-16"]).toBe(3);
     expect(progress.last).toEqual({ drillId: "loop-a", language: "python" });
     expect(drillStatus(progress, "loop-a")).toEqual({ python: true, typescript: false });
+  });
+
+  it("keeps uncounted runs out of the activity log", () => {
+    const progress = withRun(emptyProgress(), { drillId: "loop-a", language: "python", passed: false, counted: false, at: day("2026-12-16") });
+    expect(progress.drills["loop-a"]?.python?.attempts).toBe(1);
+    expect(progress.days).toEqual({});
   });
 });
 
@@ -145,6 +206,24 @@ describe("topicSummaries", () => {
   });
 });
 
+describe("filtersFromParams and filtersToQuery", () => {
+  it("round-trips filters through the URL and ignores unknown values", () => {
+    const filters = { topic: "loops" as const, difficulty: "medium" as const, status: "unsolved" as const }
+    const query = filtersToQuery(filters);
+    expect(query).toBe("?topic=loops&difficulty=medium&status=unsolved");
+    expect(filtersFromParams(new URLSearchParams(query))).toEqual(filters);
+    expect(filtersFromParams(new URLSearchParams("?topic=nope&status=maybe"))).toEqual({ topic: null, difficulty: "any", status: "all" });
+    expect(filtersToQuery({ topic: null, difficulty: "any", status: "all" })).toBe("");
+  });
+});
+
+describe("drillBadges", () => {
+  it("drops the tag that repeats the topic and the default difficulty", () => {
+    expect(drillBadges({ difficulty: "easy", topic: "loops", tags: ["loops", "range"] })).toEqual(["range"]);
+    expect(drillBadges({ difficulty: "medium", topic: "strings", tags: ["strings"] })).toEqual(["Medium"]);
+  });
+});
+
 describe("suggestDrill", () => {
   it("starts with the first drill in Python when there is no progress", () => {
     expect(suggestDrill(drills, emptyProgress())).toMatchObject({ kind: "start", drill: { id: "loop-a" }, language: "python" });
@@ -168,6 +247,12 @@ describe("suggestDrill", () => {
   it("moves to the first unsolved drill once the last one is solved in both languages", () => {
     const progress = solve(emptyProgress(), "loop-a", ["python", "typescript"]);
     expect(suggestDrill(drills, progress)).toMatchObject({ kind: "next", drill: { id: "loop-b" }, language: "python" });
+  });
+
+  it("stays on the same path after finishing a drill, even when an earlier topic has gaps", () => {
+    const withStrings: DrillSummary[] = [...drills, { id: "string-b", title: "String B", prompt: "", difficulty: "easy", topic: "strings", step: 2, tags: ["strings"] }];
+    const progress = solve(emptyProgress(), "string-a", ["python", "typescript"]);
+    expect(suggestDrill(withStrings, progress)).toMatchObject({ kind: "next", drill: { id: "string-b" }, language: "python" });
   });
 
   it("returns null when every drill is solved", () => {

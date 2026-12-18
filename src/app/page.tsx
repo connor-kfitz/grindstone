@@ -1,6 +1,8 @@
+import { Suspense } from "react";
+
 import { BrandMark } from "@/components/home/brand-mark";
-import { HomeDashboard } from "@/components/home/home-dashboard";
-import { RandomDrillButton } from "@/components/home/random-drill-button";
+import { HomeDashboard, UrlHomeDashboard } from "@/components/home/home-dashboard";
+import { RandomDrillButton, UrlRandomDrillButton } from "@/components/home/random-drill-button";
 import { loadDrills } from "@/lib/drills";
 
 export default function Home() {
@@ -16,9 +18,13 @@ export default function Home() {
             <p className="text-muted-foreground">Daily reps for coding muscle memory.</p>
           </div>
         </div>
-        <RandomDrillButton drills={drills}/>
+        <Suspense fallback={<RandomDrillButton drills={drills}/>}>
+          <UrlRandomDrillButton drills={drills}/>
+        </Suspense>
       </header>
-      <HomeDashboard drills={drills}/>
+      <Suspense fallback={<HomeDashboard drills={drills}/>}>
+        <UrlHomeDashboard drills={drills}/>
+      </Suspense>
     </main>
   );
 }
