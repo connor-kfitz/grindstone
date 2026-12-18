@@ -44,3 +44,18 @@ export function assessPrScope(changes: PrFileChange[], labels: string[]): PrScop
 
   return { changedLines, features, problems }
 }
+
+export function requiredLabels(changes: PrFileChange[]) {
+  const report = assessPrScope(changes, []);
+  return [
+    ...(report.changedLines > maxChangedLines ? [largePrLabel] : []),
+    ...(report.features.length > 1 ? [multiFeatureLabel] : [])
+  ];
+}
+
+export function featureLineProblem(body: string) {
+  const line = body.split("\n").find((candidate) => candidate.startsWith("Feature:"));
+  if (!line) return "The PR body has no \"Feature:\" line. Start from .github/pull_request_template.md.";
+  if (line.replace("Feature:", "").trim() === "") return "The \"Feature:\" line is empty. Name the feature, or write \"no user-facing feature\".";
+  return null;
+}

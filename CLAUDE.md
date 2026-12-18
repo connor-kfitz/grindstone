@@ -12,6 +12,8 @@ Grindstone: a coding practice app. See `PLAN.md` for phases, stack, and backlog.
 - **Never push without explicit permission.**
 - `main` is protected: work on a branch and open a PR, one feature per PR. CI must pass
   before it merges, and the user reviews the diff and the proof.
+- Open PRs with `pnpm pr --title <title> --body-file <file>`, never bare `gh pr create`. It pushes,
+  adds the `large-pr`/`multi-feature` labels the scope check needs, and checks they landed.
 
 ## Trust workflow
 

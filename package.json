@@ -19,7 +19,8 @@
     "verify": "playwright test e2e/features",
     "verify:doctor": "tsx scripts/verify/doctor.mjs",
     "verify:proof": "tsx scripts/verify/proof-summary.ts",
-    "review:scope": "tsx scripts/review/check-pr-scope.ts"
+    "review:scope": "tsx scripts/review/check-pr-scope.ts",
+    "pr": "tsx scripts/review/open-pr.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
