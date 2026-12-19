@@ -45,9 +45,37 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 - [ ] Weekly challenges
 - [ ] Server-side runner for verified submissions (Judge0, Piston, or Vercel Sandbox)
 
-### Phase 5: Frontend / backend tracks
+### Phase 5: Frontend, backend and database tracks
 
 - [ ] Component-building and API-design problems (needs a new grading approach)
+- [ ] **Postgres practice**: SQL drills on a small seeded schema per path, in the same
+      step-by-step format (`SELECT` and `WHERE` → joins → `GROUP BY` / `HAVING` → subqueries and
+      CTEs → window functions → `INSERT` / `UPDATE` / upserts → indexes and reading `EXPLAIN`)
+  - Runs in the browser like the other languages: PGlite (Postgres compiled to WASM) in a Web
+    Worker, so no server and no shared database to protect
+  - Graded by comparing result sets with the reference query's (order only matters when the
+    drill asks for `ORDER BY`); write drills check the table's state afterwards
+  - SQL becomes a third language in the language registry, so the dropdown, marks and progress
+    pick it up; SQL drills live in their own paths since most Python/TS drills have no SQL form
+
+### Phase 6: RPG progression
+
+Keep it simple: an XP bar that unlocks characters, not a game. No stats, combat or inventory.
+
+- [ ] **XP and levels**: counted runs and first solves earn XP (more for a drill's first pass
+      in a language, less for repeats); an XP bar and level show in the header. XP is computed
+      from the saved progress, not stored separately, so it can't drift and can be rebalanced
+- [ ] **Pick a class**: on first visit choose a starting class (e.g. warrior, mage, rogue, ranger);
+      it only changes how your character looks. Original designs, not characters from existing games
+- [ ] **Unlock characters**: new characters and outfits at level milestones, shown on a small
+      roster page with locked slots and the level each one needs
+- [ ] **Generated sprites**: pixel sprites on the same 16 × 16 / 32 × 32 grid as the logo, built
+      from layers (body, class outfit, weapon, level accessory) plus palette swaps, so each class
+      and tier is a combination rather than hand-drawn art. Reuses the logo pipeline
+      (`src/lib/brand.ts` rows, the `pixelArt*` helpers, `pnpm icons`-style generation into files)
+- [ ] Level-up moment after a passing run (sprite preview and what it unlocked), kept quiet
+      enough not to slow the drill loop
+- [ ] Saved with progress: localStorage first, then the account once Phase 2 adds accounts
 
 ### Later: optional AI help
 
