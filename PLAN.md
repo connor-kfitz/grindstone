@@ -1,7 +1,7 @@
 # Grindstone: Plan
 
 A practice app for building coding muscle memory: quick syntax drills in Python 3 and
-TypeScript first, then OOP / CodeSignal-style problems, then a community problem library.
+TypeScript first, then multi-level OOP problems, then a community problem library.
 
 ## Phases
 
@@ -31,11 +31,25 @@ TypeScript first, then OOP / CodeSignal-style problems, then a community problem
 - [ ] **Mistake journal**: logs errors automatically and turns them into flashcards
 - [ ] Accounts + progress tracking (Postgres via Neon or Supabase)
 
-### Phase 3: OOP / interview problems
+### Phase 3: OOP / interview problems (in progress, ahead of Phase 2)
 
-- [ ] CodeSignal / Shopify-style **progressive problems**: level 1 → 4, requirements grow
+- [ ] **Progressive problems**: level 1 → 4, requirements grow
       (e.g. bank system → transfers → scheduled payments → account merging)
-- [ ] Multi-file / multi-class test suites
+  - [x] Problem files in `problems/`, checked by a Zod schema: each level adds a prompt, the
+        methods it introduces and its tests. A test is a call sequence on one fresh instance
+        (`deposit(2, "alice", 100)` → `100`), written once in camelCase and called in
+        snake_case for Python, so there is no hand-written check per language
+  - [x] Runner for both languages (`src/lib/problem-runner.ts`): runs every test up to the
+        chosen level, stops a test at its first wrong step, and reports each step. Every
+        problem's reference solution must pass every level in both languages
+  - [x] First problem: `bank-system` (accounts → transfers and top spenders → scheduled
+        payments → merges)
+  - [ ] Problem page `/problems/[id]`: one editor grows across levels; passing level N unlocks
+        level N + 1, and earlier levels' tests keep running so a regression shows
+  - [ ] Problems section on the home page, separate from the drill paths and their counts
+  - [ ] More problems
+- [ ] Multi-file solutions: file tabs and imports between files (a small module loader for
+      TypeScript in the worker), after single-file problems ship
 
 ### Phase 4: Community
 
@@ -85,7 +99,7 @@ Keep it simple: an XP bar that unlocks characters, not a game. No stats, combat 
 
 - [ ] **Problem upload**: authoring form (prompt, starter code per language, test cases,
       reference solution, tags, difficulty) → auto-validate that the reference solution passes
-      → moderation queue → published. Guard against pasted copyrighted problems (e.g. LeetCode).
+      → moderation queue → published. Guard against problems pasted from other sites.
 - [ ] Python type checking in the editor (Pyright in a Web Worker), beyond syntax errors
 - [ ] Offline support (PWA). Browser execution makes this nearly free.
 - [ ] Side-by-side "translate" mode: solve in Python, then rewrite in TS

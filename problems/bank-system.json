@@ -1,0 +1,279 @@
+{
+  "id": "bank-system",
+  "title": "Bank system",
+  "summary": "Grow one Bank class over four levels: accounts, then transfers and rankings, then scheduled payments, then merges.",
+  "difficulty": "medium",
+  "className": "Bank",
+  "tags": ["classes", "state", "sorting"],
+  "languages": {
+    "python": {
+      "starter": "class Bank:\n    def __init__(self):\n        pass\n\n    def create_account(self, timestamp, account_id):\n        pass\n\n    def deposit(self, timestamp, account_id, amount):\n        pass\n\n    def withdraw(self, timestamp, account_id, amount):\n        pass\n",
+      "solution": "class Bank:\n    def __init__(self):\n        self.balances = {}\n        self.outgoing = {}\n        self.payments = []\n        self.payment_count = 0\n\n    def _run_due_payments(self, timestamp):\n        due = [payment for payment in self.payments if payment[\"due\"] <= timestamp]\n        self.payments = [payment for payment in self.payments if payment[\"due\"] > timestamp]\n        for payment in sorted(due, key=lambda payment: (payment[\"due\"], payment[\"order\"])):\n            account_id = payment[\"account_id\"]\n            if account_id in self.balances and self.balances[account_id] >= payment[\"amount\"]:\n                self.balances[account_id] -= payment[\"amount\"]\n                self.outgoing[account_id] += payment[\"amount\"]\n\n    def create_account(self, timestamp, account_id):\n        self._run_due_payments(timestamp)\n        if account_id in self.balances:\n            return False\n        self.balances[account_id] = 0\n        self.outgoing[account_id] = 0\n        return True\n\n    def deposit(self, timestamp, account_id, amount):\n        self._run_due_payments(timestamp)\n        if account_id not in self.balances:\n            return None\n        self.balances[account_id] += amount\n        return self.balances[account_id]\n\n    def withdraw(self, timestamp, account_id, amount):\n        self._run_due_payments(timestamp)\n        if self.balances.get(account_id, -1) < amount:\n            return None\n        self.balances[account_id] -= amount\n        self.outgoing[account_id] += amount\n        return self.balances[account_id]\n\n    def transfer(self, timestamp, source_id, target_id, amount):\n        self._run_due_payments(timestamp)\n        if source_id == target_id or target_id not in self.balances:\n            return None\n        if self.balances.get(source_id, -1) < amount:\n            return None\n        self.balances[source_id] -= amount\n        self.balances[target_id] += amount\n        self.outgoing[source_id] += amount\n        return self.balances[source_id]\n\n    def top_spenders(self, timestamp, n):\n        self._run_due_payments(timestamp)\n        ranked = sorted(self.outgoing.items(), key=lambda item: (-item[1], item[0]))\n        return [[account_id, total] for account_id, total in ranked[:n]]\n\n    def schedule_payment(self, timestamp, account_id, amount, delay):\n        self._run_due_payments(timestamp)\n        if account_id not in self.balances:\n            return None\n        self.payment_count += 1\n        payment_id = f\"payment{self.payment_count}\"\n        self.payments.append({\n            \"id\": payment_id,\n            \"account_id\": account_id,\n            \"amount\": amount,\n            \"due\": timestamp + delay,\n            \"order\": self.payment_count,\n        })\n        return payment_id\n\n    def cancel_payment(self, timestamp, account_id, payment_id):\n        self._run_due_payments(timestamp)\n        for payment in self.payments:\n            if payment[\"id\"] == payment_id and payment[\"account_id\"] == account_id:\n                self.payments.remove(payment)\n                return True\n        return False\n\n    def merge_accounts(self, timestamp, target_id, source_id):\n        self._run_due_payments(timestamp)\n        if target_id == source_id or target_id not in self.balances or source_id not in self.balances:\n            return False\n        self.balances[target_id] += self.balances.pop(source_id)\n        self.outgoing[target_id] += self.outgoing.pop(source_id)\n        for payment in self.payments:\n            if payment[\"account_id\"] == source_id:\n                payment[\"account_id\"] = target_id\n        return True\n"
+    },
+    "typescript": {
+      "starter": "class Bank {\n  createAccount(timestamp: number, accountId: string): boolean {\n    return false;\n  }\n\n  deposit(timestamp: number, accountId: string, amount: number): number | null {\n    return null;\n  }\n\n  withdraw(timestamp: number, accountId: string, amount: number): number | null {\n    return null;\n  }\n}\n",
+      "solution": "interface Payment {\n  id: string;\n  accountId: string;\n  amount: number;\n  due: number;\n  order: number;\n}\n\nclass Bank {\n  private balances = new Map<string, number>();\n  private outgoing = new Map<string, number>();\n  private payments: Payment[] = [];\n  private paymentCount = 0;\n\n  private runDuePayments(timestamp: number): void {\n    const due = this.payments.filter((payment) => payment.due <= timestamp);\n    this.payments = this.payments.filter((payment) => payment.due > timestamp);\n    due.sort((left, right) => left.due - right.due || left.order - right.order);\n    for (const payment of due) {\n      const balance = this.balances.get(payment.accountId);\n      if (balance !== undefined && balance >= payment.amount) {\n        this.balances.set(payment.accountId, balance - payment.amount);\n        this.outgoing.set(payment.accountId, (this.outgoing.get(payment.accountId) ?? 0) + payment.amount);\n      }\n    }\n  }\n\n  createAccount(timestamp: number, accountId: string): boolean {\n    this.runDuePayments(timestamp);\n    if (this.balances.has(accountId)) return false;\n    this.balances.set(accountId, 0);\n    this.outgoing.set(accountId, 0);\n    return true;\n  }\n\n  deposit(timestamp: number, accountId: string, amount: number): number | null {\n    this.runDuePayments(timestamp);\n    const balance = this.balances.get(accountId);\n    if (balance === undefined) return null;\n    this.balances.set(accountId, balance + amount);\n    return balance + amount;\n  }\n\n  withdraw(timestamp: number, accountId: string, amount: number): number | null {\n    this.runDuePayments(timestamp);\n    const balance = this.balances.get(accountId);\n    if (balance === undefined || balance < amount) return null;\n    this.balances.set(accountId, balance - amount);\n    this.outgoing.set(accountId, (this.outgoing.get(accountId) ?? 0) + amount);\n    return balance - amount;\n  }\n\n  transfer(timestamp: number, sourceId: string, targetId: string, amount: number): number | null {\n    this.runDuePayments(timestamp);\n    const source = this.balances.get(sourceId);\n    const target = this.balances.get(targetId);\n    if (sourceId === targetId || source === undefined || target === undefined || source < amount) return null;\n    this.balances.set(sourceId, source - amount);\n    this.balances.set(targetId, target + amount);\n    this.outgoing.set(sourceId, (this.outgoing.get(sourceId) ?? 0) + amount);\n    return source - amount;\n  }\n\n  topSpenders(timestamp: number, n: number): [string, number][] {\n    this.runDuePayments(timestamp);\n    return [...this.outgoing.entries()]\n      .sort(([leftId, left], [rightId, right]) => right - left || leftId.localeCompare(rightId))\n      .slice(0, n);\n  }\n\n  schedulePayment(timestamp: number, accountId: string, amount: number, delay: number): string | null {\n    this.runDuePayments(timestamp);\n    if (!this.balances.has(accountId)) return null;\n    this.paymentCount += 1;\n    const id = `payment${this.paymentCount}`;\n    this.payments.push({ id, accountId, amount, due: timestamp + delay, order: this.paymentCount });\n    return id;\n  }\n\n  cancelPayment(timestamp: number, accountId: string, paymentId: string): boolean {\n    this.runDuePayments(timestamp);\n    const index = this.payments.findIndex((payment) => payment.id === paymentId && payment.accountId === accountId);\n    if (index === -1) return false;\n    this.payments.splice(index, 1);\n    return true;\n  }\n\n  mergeAccounts(timestamp: number, targetId: string, sourceId: string): boolean {\n    this.runDuePayments(timestamp);\n    const target = this.balances.get(targetId);\n    const source = this.balances.get(sourceId);\n    if (targetId === sourceId || target === undefined || source === undefined) return false;\n    this.balances.set(targetId, target + source);\n    this.outgoing.set(targetId, (this.outgoing.get(targetId) ?? 0) + (this.outgoing.get(sourceId) ?? 0));\n    this.balances.delete(sourceId);\n    this.outgoing.delete(sourceId);\n    for (const payment of this.payments) {\n      if (payment.accountId === sourceId) payment.accountId = targetId;\n    }\n    return true;\n  }\n}\n"
+    }
+  },
+  "levels": [
+    {
+      "title": "Accounts, deposits and withdrawals",
+      "prompt": "Build an in-memory bank. Every method takes a timestamp first: an integer that only grows from one call to the next. Ignore it for now; a later level uses it. New accounts start with a balance of 0.",
+      "methods": [
+        {
+          "name": "createAccount",
+          "params": ["timestamp", "accountId"],
+          "description": "Opens an account. Returns true, or false if an account with that id already exists."
+        },
+        {
+          "name": "deposit",
+          "params": ["timestamp", "accountId", "amount"],
+          "description": "Adds amount to the account and returns its new balance, or null if the account doesn't exist."
+        },
+        {
+          "name": "withdraw",
+          "params": ["timestamp", "accountId", "amount"],
+          "description": "Takes amount out of the account and returns its new balance. Returns null, and changes nothing, if the account doesn't exist or its balance is less than amount."
+        }
+      ],
+      "tests": [
+        {
+          "label": "An account can only be opened once",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "alice"], "expected": false },
+            { "call": "createAccount", "args": [3, "bob"], "expected": true }
+          ]
+        },
+        {
+          "label": "Deposits add to the balance",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "alice", 100], "expected": 100 },
+            { "call": "deposit", "args": [3, "alice", 50], "expected": 150 }
+          ]
+        },
+        {
+          "label": "Depositing to a missing account returns null",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "ghost", 10], "expected": null },
+            { "call": "deposit", "args": [3, "alice", 10], "expected": 10 }
+          ]
+        },
+        {
+          "label": "Withdrawals stop at the balance",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "alice", 100], "expected": 100 },
+            { "call": "withdraw", "args": [3, "alice", 30], "expected": 70 },
+            { "call": "withdraw", "args": [4, "alice", 80], "expected": null },
+            { "call": "withdraw", "args": [5, "alice", 70], "expected": 0 }
+          ]
+        },
+        {
+          "label": "Withdrawing from a missing account returns null",
+          "steps": [
+            { "call": "withdraw", "args": [1, "ghost", 5], "expected": null },
+            { "call": "createAccount", "args": [2, "ghost"], "expected": true },
+            { "call": "withdraw", "args": [3, "ghost", 5], "expected": null }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Transfers and top spenders",
+      "prompt": "Money can now move between accounts. An account's outgoing total is everything that has left it through withdrawals and transfers out; operations that fail don't count.",
+      "methods": [
+        {
+          "name": "transfer",
+          "params": ["timestamp", "sourceId", "targetId", "amount"],
+          "description": "Moves amount from the source account to the target and returns the source's new balance. Returns null, and changes nothing, if either account is missing, they're the same account, or the source's balance is less than amount."
+        },
+        {
+          "name": "topSpenders",
+          "params": ["timestamp", "n"],
+          "description": "Returns up to n [accountId, outgoingTotal] pairs, every account included, highest total first. Ties go in alphabetical order of account id."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Transfers move money between accounts",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "alice", 100], "expected": 100 },
+            { "call": "transfer", "args": [4, "alice", "bob", 40], "expected": 60 },
+            { "call": "withdraw", "args": [5, "bob", 40], "expected": 0 }
+          ]
+        },
+        {
+          "label": "Rejected transfers change nothing",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "alice", 50], "expected": 50 },
+            { "call": "transfer", "args": [4, "alice", "bob", 80], "expected": null },
+            { "call": "transfer", "args": [5, "alice", "alice", 10], "expected": null },
+            { "call": "transfer", "args": [6, "alice", "ghost", 10], "expected": null },
+            { "call": "transfer", "args": [7, "ghost", "alice", 10], "expected": null },
+            { "call": "deposit", "args": [8, "alice", 0], "expected": 50 }
+          ]
+        },
+        {
+          "label": "Top spenders rank by outgoing total, then id",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "createAccount", "args": [3, "carol"], "expected": true },
+            { "call": "deposit", "args": [4, "alice", 100], "expected": 100 },
+            { "call": "deposit", "args": [5, "bob", 100], "expected": 100 },
+            { "call": "withdraw", "args": [6, "alice", 30], "expected": 70 },
+            { "call": "transfer", "args": [7, "bob", "carol", 50], "expected": 50 },
+            { "call": "transfer", "args": [8, "alice", "carol", 20], "expected": 50 },
+            { "call": "topSpenders", "args": [9, 2], "expected": [["alice", 50], ["bob", 50]] },
+            { "call": "topSpenders", "args": [10, 5], "expected": [["alice", 50], ["bob", 50], ["carol", 0]] }
+          ]
+        },
+        {
+          "label": "Failed withdrawals don't count as spending",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "withdraw", "args": [2, "alice", 10], "expected": null },
+            { "call": "topSpenders", "args": [3, 1], "expected": [["alice", 0]] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Scheduled payments",
+      "prompt": "Accounts can schedule a payment to leave later. A payment is due at its schedule call's timestamp plus delay. Before any method does its own work, every payment due at or before the call's timestamp runs, earliest due first, and in the order they were scheduled when due at the same time. A payment the balance can't cover is dropped. Payments that run count toward the account's outgoing total.",
+      "methods": [
+        {
+          "name": "schedulePayment",
+          "params": ["timestamp", "accountId", "amount", "delay"],
+          "description": "Schedules a payment and returns its id: \"payment1\", \"payment2\" and so on, counted across the whole bank. Returns null if the account doesn't exist."
+        },
+        {
+          "name": "cancelPayment",
+          "params": ["timestamp", "accountId", "paymentId"],
+          "description": "Cancels a payment that hasn't run yet and returns true. Returns false if there's no such pending payment on that account."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A payment runs once it's due",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "alice", 100], "expected": 100 },
+            { "call": "schedulePayment", "args": [3, "alice", 30, 5], "expected": "payment1" },
+            { "call": "deposit", "args": [7, "alice", 0], "expected": 100 },
+            { "call": "deposit", "args": [8, "alice", 0], "expected": 70 },
+            { "call": "topSpenders", "args": [9, 1], "expected": [["alice", 30]] }
+          ]
+        },
+        {
+          "label": "Payments due together run in schedule order, and short ones are dropped",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "alice", 50], "expected": 50 },
+            { "call": "schedulePayment", "args": [3, "alice", 40, 10], "expected": "payment1" },
+            { "call": "schedulePayment", "args": [4, "alice", 20, 9], "expected": "payment2" },
+            { "call": "deposit", "args": [20, "alice", 0], "expected": 10 },
+            { "call": "topSpenders", "args": [21, 1], "expected": [["alice", 40]] }
+          ]
+        },
+        {
+          "label": "Only the owner can cancel a pending payment",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "alice", 100], "expected": 100 },
+            { "call": "schedulePayment", "args": [4, "alice", 25, 10], "expected": "payment1" },
+            { "call": "cancelPayment", "args": [5, "bob", "payment1"], "expected": false },
+            { "call": "cancelPayment", "args": [6, "alice", "payment1"], "expected": true },
+            { "call": "cancelPayment", "args": [7, "alice", "payment1"], "expected": false },
+            { "call": "deposit", "args": [20, "alice", 0], "expected": 100 }
+          ]
+        },
+        {
+          "label": "A payment that already ran can't be canceled",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "deposit", "args": [2, "alice", 10], "expected": 10 },
+            { "call": "schedulePayment", "args": [3, "alice", 10, 2], "expected": "payment1" },
+            { "call": "cancelPayment", "args": [5, "alice", "payment1"], "expected": false },
+            { "call": "deposit", "args": [6, "alice", 0], "expected": 0 }
+          ]
+        },
+        {
+          "label": "Scheduling for a missing account uses no id",
+          "steps": [
+            { "call": "schedulePayment", "args": [1, "ghost", 10, 5], "expected": null },
+            { "call": "createAccount", "args": [2, "alice"], "expected": true },
+            { "call": "schedulePayment", "args": [3, "alice", 10, 5], "expected": "payment1" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Merging accounts",
+      "prompt": "Two accounts can be merged into one. The source account's balance, outgoing total and pending payments move to the target, and the source account no longer exists, so its id is free to open again.",
+      "methods": [
+        {
+          "name": "mergeAccounts",
+          "params": ["timestamp", "targetId", "sourceId"],
+          "description": "Merges the source account into the target and returns true. Returns false if either account is missing or they're the same account."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Merging combines balances and frees the source id",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "alice", 100], "expected": 100 },
+            { "call": "deposit", "args": [4, "bob", 50], "expected": 50 },
+            { "call": "mergeAccounts", "args": [5, "alice", "bob"], "expected": true },
+            { "call": "deposit", "args": [6, "alice", 0], "expected": 150 },
+            { "call": "deposit", "args": [7, "bob", 10], "expected": null },
+            { "call": "createAccount", "args": [8, "bob"], "expected": true }
+          ]
+        },
+        {
+          "label": "The source's spending moves to the target",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "bob", 80], "expected": 80 },
+            { "call": "withdraw", "args": [4, "bob", 30], "expected": 50 },
+            { "call": "mergeAccounts", "args": [5, "alice", "bob"], "expected": true },
+            { "call": "topSpenders", "args": [6, 5], "expected": [["alice", 30]] }
+          ]
+        },
+        {
+          "label": "Pending payments move to the target",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "createAccount", "args": [2, "bob"], "expected": true },
+            { "call": "deposit", "args": [3, "alice", 100], "expected": 100 },
+            { "call": "schedulePayment", "args": [4, "bob", 60, 6], "expected": "payment1" },
+            { "call": "mergeAccounts", "args": [5, "alice", "bob"], "expected": true },
+            { "call": "cancelPayment", "args": [6, "bob", "payment1"], "expected": false },
+            { "call": "deposit", "args": [10, "alice", 0], "expected": 40 }
+          ]
+        },
+        {
+          "label": "Rejected merges change nothing",
+          "steps": [
+            { "call": "createAccount", "args": [1, "alice"], "expected": true },
+            { "call": "mergeAccounts", "args": [2, "alice", "alice"], "expected": false },
+            { "call": "mergeAccounts", "args": [3, "alice", "ghost"], "expected": false },
+            { "call": "mergeAccounts", "args": [4, "ghost", "alice"], "expected": false },
+            { "call": "deposit", "args": [5, "alice", 0], "expected": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

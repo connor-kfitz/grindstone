@@ -1,4 +1,5 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
+import type { LeveledTest, Problem } from "@/types/problem.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, DrillRunResult, JsonValue, LanguageInfo, RunError } from "@/types/runner.types";
 
@@ -75,6 +76,22 @@ export function isJsonEqual(left: JsonValue, right: JsonValue): boolean {
 
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+export function formatLogged(values: unknown[]) {
+  return values.map((value) => (typeof value === "string" ? value : JSON.stringify(value) ?? String(value))).join(" ");
+}
+
+export function pythonName(name: string) {
+  return name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+}
+
+export function methodNameIn(name: string, language: DrillLanguageId) {
+  return language === "python" ? pythonName(name) : name;
+}
+
+export function testsUpTo(problem: Pick<Problem, "levels">, level: number): LeveledTest[] {
+  return problem.levels.slice(0, level).flatMap((entry, index) => entry.tests.map((test) => ({ ...test, level: index + 1 })));
 }
 
 export const drillTopics: { topic: DrillTopic; label: string }[] = [

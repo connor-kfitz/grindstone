@@ -1,7 +1,7 @@
 import ts from "typescript";
 
 import type { PyodideAPI } from "pyodide";
-import { clipOutput, errorMessage, isJsonEqual, pythonErrorSummary } from "@/lib/helpers";
+import { clipOutput, errorMessage, formatLogged, isJsonEqual, pythonErrorSummary } from "@/lib/helpers";
 import type { Drill } from "@/types/drill.types";
 import type { DrillLanguageId, DrillRunResult, JsonValue, RunError, TestOutcome } from "@/types/runner.types";
 
@@ -33,10 +33,6 @@ function outcomeFor(test: Drill["tests"][number], produce: () => JsonValue, desc
 
 function typescriptError(error: unknown): RunError {
   return { message: errorMessage(error), line: null }
-}
-
-function formatLogged(values: unknown[]) {
-  return values.map((value) => (typeof value === "string" ? value : JSON.stringify(value) ?? String(value))).join(" ");
 }
 
 export function transpileTypeScript(code: string): string {
