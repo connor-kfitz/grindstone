@@ -42,6 +42,21 @@ test.describe("home", () => {
     await captureEvidence(page, "home", "home-open");
   });
 
+  test("home-brand: the header shows the pixel grindstone and the page links its icons", async ({ page }) => {
+    await page.goto("/");
+    const logo = page.locator("svg[data-slot='brand-mark']");
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("shape-rendering", "crispEdges");
+    const icons = await page.locator("head link[rel='icon'], head link[rel='apple-touch-icon']").evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    expect(icons.map((href) => href.split("?")[0]).sort()).toEqual(["/apple-icon.png", "/favicon.ico", "/icon.svg"]);
+    for (const href of icons) {
+      const response = await page.request.get(href);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()["content-type"], href).toMatch(/^image\//);
+    }
+    await captureEvidence(page, "home", "home-brand");
+  });
+
   test("home-drill-list: the home page lists every drill under its topic", async ({ page }) => {
     await page.goto("/");
     await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length);

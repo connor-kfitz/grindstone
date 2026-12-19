@@ -2,7 +2,7 @@
 
 The landing page at the site root, a dashboard built from the drill files and the progress
 saved in this browser's localStorage (key `grindstone:progress`; there are no accounts yet).
-The header has the app name and a "Random unsolved drill" button (just "Random drill" once
+The header has the pixel grindstone logo, the app name and a "Random unsolved drill" button (just "Random drill" once
 everything is solved; it names the topic, e.g. "Random unsolved loops drill", when a topic
 filter is on) that opens a random drill from that pool.
 Below it, a Continue card suggests what to do next ("Start here" for a new visitor,
@@ -24,6 +24,7 @@ Every drill page has an "All drills" link back here.
 ## Sub-features
 
 - `home-open`: opening the site shows the "Grindstone" heading
+- `home-brand`: the header shows the pixel grindstone logo, and the page links a favicon, an SVG icon and an Apple touch icon that all load
 - `home-drill-list`: the Drills section lists every drill under its topic in step order, with step number, title, solved marks and badges
 - `home-open-drill`: clicking a drill in the list opens its drill page
 - `home-back-from-drill`: the "All drills" link on a drill page returns to the home page
@@ -53,6 +54,11 @@ what the page recorded. Expected drills come from `loadDrills()`, so journeys ke
 drills are added.
 
 - **Open.** `pnpm verify --grep home-open` visits `/` and expects a level-1 heading "Grindstone".
+- **Brand.** `pnpm verify --grep home-brand` visits `/`, expects the logo (`svg[data-slot="brand-mark"]`,
+  decorative so it has no role) to be visible with `shape-rendering="crispEdges"`, and expects the
+  head to link exactly `/favicon.ico`, `/icon.svg` and `/apple-icon.png`, each answering 200 with an
+  image type. The logo and all three icons are drawn from the 16 × 16 sprite in `src/lib/brand.ts`;
+  after changing it, run `pnpm icons` (a unit test fails if `src/app/icon.svg` is stale).
 - **Drill list.** `pnpm verify --grep home-drill-list` expects the `region "Drills"` to hold one
   link per drill file and, for each topic, a list named after the topic holding that topic's
   drills in step order. Each link has `href` `/drills/<id>`, the text "Step N" (the number is

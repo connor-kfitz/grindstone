@@ -22,6 +22,9 @@ import {
   languageIds,
   languageInfo,
   parseLanguage,
+  pixelArtLayers,
+  pixelArtRgba,
+  pixelArtSvg,
   pythonErrorSummary,
   resultSummary,
   solvedCounts,
@@ -302,5 +305,36 @@ describe("filterDrills", () => {
     expect(ids({ topic: null, difficulty: "medium", status: "all" })).toEqual(["loop-b"]);
     expect(ids({ topic: null, difficulty: "any", status: "solved" })).toEqual(["loop-a"]);
     expect(ids({ topic: "loops", difficulty: "any", status: "unsolved" })).toEqual(["loop-b"]);
+  });
+});
+
+describe("pixel art", () => {
+  const rows = ["ab.", ".bb"];
+  const palette = { a: "#ff0000", b: "#00ff00" }
+
+  it("merges runs of one color into one path per color", () => {
+    expect(pixelArtLayers(rows, palette)).toEqual([
+      { fill: "#ff0000", d: "M0 0h1v1h-1z" },
+      { fill: "#00ff00", d: "M1 0h1v1h-1zM1 1h2v1h-2z" }
+    ]);
+  });
+
+  it("refuses a pixel with no color", () => {
+    expect(() => pixelArtLayers(["x"], palette)).toThrow("No color for \"x\" in row 0");
+  });
+
+  it("writes a crisp SVG sized to the grid", () => {
+    expect(pixelArtSvg(rows, palette)).toMatch(/^<svg [^>]*viewBox="0 0 3 2" shape-rendering="crispEdges">/);
+  });
+
+  it("scales pixels into a centred RGBA buffer, over an optional background", () => {
+    const pixels = pixelArtRgba(rows, palette, { size: 8, scale: 2, background: "#000010" });
+    const at = (x: number, y: number) => [...pixels.subarray((y * 8 + x) * 4, (y * 8 + x) * 4 + 4)];
+    expect(at(0, 0)).toEqual([0, 0, 16, 255]);
+    expect(at(1, 2)).toEqual([255, 0, 0, 255]);
+    expect(at(2, 2)).toEqual([255, 0, 0, 255]);
+    expect(at(3, 2)).toEqual([0, 255, 0, 255]);
+    expect(at(1, 4)).toEqual([0, 0, 16, 255]);
+    expect(pixelArtRgba(rows, palette, { size: 6, scale: 1 })[3]).toBe(0);
   });
 });
