@@ -1,8 +1,9 @@
 import type { PyodideAPI } from "pyodide";
 import { runPythonDrill, runTypeScriptDrill } from "@/lib/drill-runner";
 import { errorMessage } from "@/lib/helpers";
+import { runPythonProblem, runTypeScriptProblem } from "@/lib/problem-runner";
 import { loadPythonRuntime } from "@/lib/pyodide-loader";
-import type { DrillRunResult, RunnerMessage, RunnerRequest, RunRequest } from "@/types/runner.types";
+import type { RunnerMessage, RunnerRequest, RunRequest, RunResult } from "@/types/runner.types";
 
 let pyodide: Promise<PyodideAPI> | null = null;
 
@@ -23,15 +24,15 @@ async function pythonRuntime() {
   }
 }
 
-async function run({ id, language, drill, code }: RunRequest): Promise<DrillRunResult> {
+async function run({ id, language, target, code }: RunRequest): Promise<RunResult> {
   if (language === "typescript") {
     post({ kind: "started", id });
-    return runTypeScriptDrill(drill, code);
+    return target.kind === "drill" ? runTypeScriptDrill(target.drill, code) : runTypeScriptProblem(target.problem, target.level, code);
   }
 
   const runtime = await pythonRuntime();
   post({ kind: "started", id });
-  return runPythonDrill(runtime, drill, code);
+  return target.kind === "drill" ? runPythonDrill(runtime, target.drill, code) : runPythonProblem(runtime, target.problem, target.level, code);
 }
 
 self.addEventListener("message", (event: MessageEvent<RunnerRequest>) => {

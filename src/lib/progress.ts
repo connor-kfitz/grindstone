@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { emptyProgress, withRun } from "@/lib/helpers";
-import type { ProgressData, RunRecord } from "@/types/progress.types";
+import { emptyProgress, withProblemRun, withRun } from "@/lib/helpers";
+import type { ProblemRunRecord, ProgressData, RunRecord } from "@/types/progress.types";
 
 export const progressStorageKey = "grindstone:progress";
 
@@ -16,6 +16,11 @@ export const progressSchema = z.object({
     passed: z.boolean(),
     lastRunAt: z.string()
   }))),
+  problems: z.record(z.string(), z.partialRecord(languageIdSchema, z.object({
+    attempts: z.number().int().nonnegative(),
+    level: z.number().int().nonnegative(),
+    lastRunAt: z.string()
+  }))).default({}),
   days: z.record(z.string(), z.number().int().nonnegative()),
   last: z.object({ drillId: z.string(), language: languageIdSchema }).nullable()
 });
@@ -44,13 +49,21 @@ export function readProgress(): ProgressData {
   return cachedProgress;
 }
 
-export function recordRun(run: RunRecord) {
+function saveProgress(next: (progress: ProgressData) => ProgressData) {
   try {
-    window.localStorage.setItem(progressStorageKey, JSON.stringify(withRun(readProgress(), run)));
+    window.localStorage.setItem(progressStorageKey, JSON.stringify(next(readProgress())));
   } catch {
     return;
   }
   window.dispatchEvent(new Event(changeEvent));
+}
+
+export function recordRun(run: RunRecord) {
+  saveProgress((progress) => withRun(progress, run));
+}
+
+export function recordProblemRun(run: ProblemRunRecord) {
+  saveProgress((progress) => withProblemRun(progress, run));
 }
 
 export function subscribeToProgress(onChange: () => void) {

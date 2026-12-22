@@ -1,4 +1,5 @@
 import type { Drill, DrillTest } from "@/types/drill.types";
+import type { Problem, ProblemRunResult } from "@/types/problem.types";
 
 export type JsonValue = DrillTest["expected"];
 
@@ -32,11 +33,17 @@ export interface DrillRunResult {
   loadError?: RunError;
 }
 
+export type RunTarget =
+  | { kind: "drill"; drill: Drill }
+  | { kind: "problem"; problem: Problem; level: number }
+
+export type RunResult = DrillRunResult | ProblemRunResult;
+
 export interface RunRequest {
   kind: "run";
   id: number;
   language: DrillLanguageId;
-  drill: Drill;
+  target: RunTarget;
   code: string;
 }
 
@@ -44,18 +51,18 @@ export type RunnerRequest = RunRequest | { kind: "warm" }
 
 export type RunnerMessage =
   | { kind: "started"; id: number }
-  | { kind: "finished"; id: number; result: DrillRunResult }
+  | { kind: "finished"; id: number; result: RunResult }
   | { kind: "failed"; id: number; error: string }
   | { kind: "ready" }
   | { kind: "unavailable" }
 
 export type PythonRuntimeStatus = "cold" | "loading" | "ready";
 
-export type RunState =
+export type RunState<Result extends RunResult = DrillRunResult> =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "running" }
-  | { status: "done"; result: DrillRunResult; code: string }
+  | { status: "done"; result: Result; code: string }
   | { status: "error"; message: string }
 
 export interface CodeEditorHandle {
