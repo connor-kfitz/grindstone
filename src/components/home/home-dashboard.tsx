@@ -5,12 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ActivityCard } from "@/components/home/activity-card";
 import { ContinueCard } from "@/components/home/continue-card";
 import { DrillList } from "@/components/home/drill-list";
+import { ProblemList } from "@/components/home/problem-list";
 import { useProgress, useToday } from "@/hooks/use-progress";
 import { defaultFilters, drillStatus, filterDrills, filtersFromParams, filtersToQuery, solvedCounts, suggestDrill, topicSummaries } from "@/lib/helpers";
 import type { DrillSummary } from "@/types/drill.types";
+import type { ProblemSummary } from "@/types/problem.types";
 import type { DrillFilters } from "@/types/progress.types";
 
-export function HomeDashboard({ drills, filters = defaultFilters, onFiltersChange }: { drills: DrillSummary[]; filters?: DrillFilters; onFiltersChange?: (filters: DrillFilters) => void }) {
+export function HomeDashboard({ drills, problems, filters = defaultFilters, onFiltersChange }: { drills: DrillSummary[]; problems: ProblemSummary[]; filters?: DrillFilters; onFiltersChange?: (filters: DrillFilters) => void }) {
   const progress = useProgress();
   const today = useToday();
   const visible = filterDrills(drills, progress, filters);
@@ -23,6 +25,7 @@ export function HomeDashboard({ drills, filters = defaultFilters, onFiltersChang
         <ContinueCard suggestion={suggestDrill(drills, progress)} drills={drills} progress={progress} ready={today !== null}/>
         <ActivityCard progress={progress} today={today} solved={solved} total={drills.length}/>
       </div>
+      <ProblemList problems={problems} progress={progress}/>
       <DrillList
         drills={visible}
         allDrills={drills}
@@ -36,13 +39,14 @@ export function HomeDashboard({ drills, filters = defaultFilters, onFiltersChang
   );
 }
 
-export function UrlHomeDashboard({ drills }: { drills: DrillSummary[] }) {
+export function UrlHomeDashboard({ drills, problems }: { drills: DrillSummary[]; problems: ProblemSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   return (
     <HomeDashboard
       drills={drills}
+      problems={problems}
       filters={filtersFromParams(searchParams)}
       onFiltersChange={(next) => router.replace(`${pathname}${filtersToQuery(next)}`, { scroll: false })}
     />

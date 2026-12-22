@@ -1,5 +1,5 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
-import type { LeveledTest, LevelOutcomes, Problem, ProblemMethod } from "@/types/problem.types";
+import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemMethod, ProblemSummary } from "@/types/problem.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
 
@@ -106,14 +106,23 @@ export function outcomesByLevel<Outcome extends { level: number; passed: boolean
   });
 }
 
-export function problemLevelState(progress: ProgressData, problem: Pick<Problem, "id" | "levels">, language: DrillLanguageId): ProblemLevelState {
+export function problemLevelState(progress: ProgressData, problem: LeveledProblem, language: DrillLanguageId): ProblemLevelState {
   const total = problem.levels.length;
   const passed = Math.min(progress.problems[problem.id]?.[language]?.level ?? 0, total);
   return { passed, current: Math.min(passed + 1, total), total, solved: passed === total }
 }
 
-export function problemStatus(progress: ProgressData, problem: Pick<Problem, "id" | "levels">): DrillStatus {
+export function problemStatus(progress: ProgressData, problem: LeveledProblem): DrillStatus {
   return byLanguage((language) => problemLevelState(progress, problem, language).solved);
+}
+
+export function problemSummary({ id, title, summary, difficulty, tags, levels }: Problem): ProblemSummary {
+  return { id, title, summary, difficulty, tags, levels: levels.map((level) => ({ title: level.title })) }
+}
+
+export function problemProgressLabel(levels: ProblemLevelState) {
+  if (levels.solved) return "Solved";
+  return levels.passed === 0 ? "Not started" : `Level ${levels.current} of ${levels.total}`;
 }
 
 export function withProblemRun(progress: ProgressData, run: ProblemRunRecord): ProgressData {

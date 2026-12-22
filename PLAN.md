@@ -47,7 +47,7 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
   - [x] Problem page `/problems/[id]`: one editor grows across levels; passing level N unlocks
         level N + 1 (per language, saved under `problems` in progress), and earlier levels'
         tests keep running so a regression shows
-  - [ ] Problems section on the home page, separate from the drill paths and their counts
+  - [x] Problems section on the home page, separate from the drill paths and their counts
   - [ ] More problems
 - [ ] Multi-file solutions: file tabs and imports between files (a small module loader for
       TypeScript in the worker), after single-file problems ship

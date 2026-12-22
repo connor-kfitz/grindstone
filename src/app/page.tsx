@@ -4,9 +4,12 @@ import { BrandMark } from "@/components/home/brand-mark";
 import { HomeDashboard, UrlHomeDashboard } from "@/components/home/home-dashboard";
 import { RandomDrillButton, UrlRandomDrillButton } from "@/components/home/random-drill-button";
 import { loadDrills } from "@/lib/drills";
+import { problemSummary } from "@/lib/helpers";
+import { loadProblems } from "@/lib/problems";
 
 export default function Home() {
   const drills = loadDrills().map(({ id, title, prompt, difficulty, topic, step, tags }) => ({ id, title, prompt, difficulty, topic, step, tags }));
+  const problems = loadProblems().map(problemSummary);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -22,8 +25,8 @@ export default function Home() {
           <UrlRandomDrillButton drills={drills}/>
         </Suspense>
       </header>
-      <Suspense fallback={<HomeDashboard drills={drills}/>}>
-        <UrlHomeDashboard drills={drills}/>
+      <Suspense fallback={<HomeDashboard drills={drills} problems={problems}/>}>
+        <UrlHomeDashboard drills={drills} problems={problems}/>
       </Suspense>
     </main>
   );
