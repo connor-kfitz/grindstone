@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyProgress, methodSignature, outcomesByLevel, problemLevelState, problemProgressLabel, problemStatus, problemSummary, resultSummary, withProblemRun } from "@/lib/helpers";
+import { emptyProgress, errorLocation, methodSignature, outcomesByLevel, problemFiles, problemLevelState, problemProgressLabel, problemStatus, problemSummary, pythonErrorIn, resultSummary, withProblemRun } from "@/lib/helpers";
 import { loadProblems } from "@/lib/problems";
 import { parseProgress } from "@/lib/progress";
 import type { ProblemRunRecord, ProgressData } from "@/types/progress.types";
@@ -92,5 +92,34 @@ describe("problemSummary", () => {
     const summary = problemSummary(first);
     expect(Object.keys(summary).sort()).toEqual(["difficulty", "id", "levels", "summary", "tags", "title"]);
     expect(summary.levels).toEqual(first.levels.map((level) => ({ title: level.title })));
+  });
+});
+
+describe("problemFiles", () => {
+  it("treats a single-file problem as one solution file that is also the entry", () => {
+    const languages = { python: { starter: "s", solution: "x" }, typescript: { starter: "s", solution: "y" } }
+    expect(problemFiles({ languages }, "typescript")).toEqual({ entry: "solution.ts", files: [{ name: "solution.ts", starter: "s", solution: "y" }] });
+  });
+});
+
+describe("pythonErrorIn", () => {
+  it("takes the last frame in one of the user's files, by base name", () => {
+    const traceback = [
+      "Traceback (most recent call last):",
+      "  File \"/lib/python3.13/site-packages/_pyodide/_base.py\", line 597, in eval_code",
+      "  File \"scheduler.py\", line 4, in add_task",
+      "  File \"/grindstone/modules/models.py\", line 2, in label",
+      "ZeroDivisionError: division by zero"
+    ].join("\n");
+    expect(pythonErrorIn(traceback, ["models.py", "scheduler.py"])).toEqual({ message: "ZeroDivisionError: division by zero", line: 2, file: "models.py" });
+    expect(pythonErrorIn(traceback, ["other.py"])).toEqual({ message: "ZeroDivisionError: division by zero", line: null });
+  });
+});
+
+describe("errorLocation", () => {
+  it("names the file only when the error has one", () => {
+    expect(errorLocation({ message: "x", line: 3 })).toBe("Line 3");
+    expect(errorLocation({ message: "x", line: 3, file: "models.py" })).toBe("models.py, line 3");
+    expect(errorLocation({ message: "x", line: null })).toBeNull();
   });
 });

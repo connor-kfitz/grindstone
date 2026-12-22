@@ -27,12 +27,12 @@ async function pythonRuntime() {
 async function run({ id, language, target, code }: RunRequest): Promise<RunResult> {
   if (language === "typescript") {
     post({ kind: "started", id });
-    return target.kind === "drill" ? runTypeScriptDrill(target.drill, code) : runTypeScriptProblem(target.problem, target.level, code);
+    return target.kind === "drill" ? runTypeScriptDrill(target.drill, code) : runTypeScriptProblem(target.problem, target.level, target.files);
   }
 
   const runtime = await pythonRuntime();
   post({ kind: "started", id });
-  return target.kind === "drill" ? runPythonDrill(runtime, target.drill, code) : runPythonProblem(runtime, target.problem, target.level, code);
+  return target.kind === "drill" ? runPythonDrill(runtime, target.drill, code) : runPythonProblem(runtime, target.problem, target.level, target.files);
 }
 
 self.addEventListener("message", (event: MessageEvent<RunnerRequest>) => {

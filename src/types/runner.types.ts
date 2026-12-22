@@ -1,5 +1,5 @@
 import type { Drill, DrillTest } from "@/types/drill.types";
-import type { Problem, ProblemRunResult } from "@/types/problem.types";
+import type { Problem, ProblemRunResult, SourceFiles } from "@/types/problem.types";
 
 export type JsonValue = DrillTest["expected"];
 
@@ -14,6 +14,7 @@ export interface LanguageInfo {
 export interface RunError {
   message: string;
   line: number | null;
+  file?: string;
 }
 
 export interface TestOutcome {
@@ -35,7 +36,7 @@ export interface DrillRunResult {
 
 export type RunTarget =
   | { kind: "drill"; drill: Drill }
-  | { kind: "problem"; problem: Problem; level: number }
+  | { kind: "problem"; problem: Problem; level: number; files: SourceFiles }
 
 export type RunResult = DrillRunResult | ProblemRunResult;
 

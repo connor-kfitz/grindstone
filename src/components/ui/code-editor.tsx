@@ -43,6 +43,18 @@ const defineTheme: BeforeMount = (monaco) => {
   });
 }
 
+function syncSiblings(monaco: MountedEditor["monaco"], siblings: CodeEditorProps["siblings"], language: string, active: unknown) {
+  let created = false;
+  for (const sibling of siblings ?? []) {
+    const uri = monaco.Uri.parse(sibling.path);
+    const existing = monaco.editor.getModel(uri);
+    if (!existing) created = true;
+    const model = existing ?? monaco.editor.createModel(sibling.value, language, uri);
+    if (model !== active && model.getValue() !== sibling.value) model.setValue(sibling.value);
+  }
+  return created;
+}
+
 function releaseTabOnEscape(editor: MountedEditor["editor"]) {
   editor.onKeyDown((event) => {
     if (event.browserEvent.key === "Escape") {
@@ -54,11 +66,12 @@ function releaseTabOnEscape(editor: MountedEditor["editor"]) {
   editor.onDidBlurEditorText(() => editor.updateOptions({ tabFocusMode: false }));
 }
 
-export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun }: CodeEditorProps) {
+export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun, siblings }: CodeEditorProps) {
   const id = useId();
   const [mounted, setMounted] = useState<MountedEditor | null>(null);
   const [session, setSession] = useState(0);
   const onRunRef = useRef(onRun);
+  const siblingsRef = useRef(siblings);
 
   useEffect(() => () => {
     setMounted(null);
@@ -67,7 +80,8 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
 
   useEffect(() => {
     onRunRef.current = onRun;
-  }, [onRun]);
+    siblingsRef.current = siblings;
+  }, [onRun, siblings]);
 
   useImperativeHandle(ref, () => ({
     focusLine(line: number) {
@@ -83,6 +97,16 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.());
     setMounted({ editor, monaco });
   }
+
+  useEffect(() => {
+    if (!mounted || !siblings) return;
+    const { monaco, editor } = mounted;
+    const created = syncSiblings(monaco, siblings, language, editor.getModel());
+    if (created && language === "typescript") {
+      const defaults = monaco.typescript.typescriptDefaults;
+      defaults.setDiagnosticsOptions(defaults.getDiagnosticsOptions());
+    }
+  }, [mounted, siblings, language]);
 
   useEffect(() => {
     const model = mounted?.editor.getModel();
@@ -107,7 +131,10 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
           path={path}
           value={value}
           theme={themeName}
-          beforeMount={defineTheme}
+          beforeMount={(monaco) => {
+            defineTheme(monaco);
+            syncSiblings(monaco, siblingsRef.current, language, null);
+          }}
           onMount={handleMount}
           onChange={(next) => onChange(next ?? "")}
           loading={<div className="flex size-full flex-col gap-2.5 px-4 py-2"><span className="sr-only">Loading editor…</span>{[60, 35, 48].map((width) => <span key={width} aria-hidden className="h-3 animate-pulse rounded bg-muted/60 motion-reduce:animate-none" style={{ width: `${width}%` }}/>)}</div>}
@@ -121,6 +148,7 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
             tabSize: language === "python" ? 4 : 2,
             renderLineHighlight: "line",
             overviewRulerLanes: 0,
+            stickyScroll: { enabled: false },
             padding: { top: 4 }
           }}
         />

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { problemLevelSchema, problemMethodSchema, problemSchema, problemStepSchema, problemTestSchema } from "@/lib/problems";
+import type { problemFileSchema, problemLevelSchema, problemMethodSchema, problemSchema, problemStepSchema, problemTestSchema } from "@/lib/problems";
 import type { DrillLanguageId, JsonValue, RunError } from "@/types/runner.types";
 
 export type Problem = z.infer<typeof problemSchema>;
@@ -12,6 +12,21 @@ export type ProblemMethod = z.infer<typeof problemMethodSchema>;
 export type ProblemTest = z.infer<typeof problemTestSchema>;
 
 export type ProblemStep = z.infer<typeof problemStepSchema>;
+
+export type ProblemFile = z.infer<typeof problemFileSchema>;
+
+export interface ProblemFiles {
+  entry: string;
+  files: ProblemFile[];
+}
+
+export type SourceFiles = Record<string, string>;
+
+export interface DraftFile {
+  name: string;
+  draftId: string;
+  starter: string;
+}
 
 export type ProblemSummary = Pick<Problem, "id" | "title" | "summary" | "difficulty" | "tags"> & { levels: Pick<ProblemLevel, "title">[] }
 

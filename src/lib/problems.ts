@@ -3,7 +3,9 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import { languageIds } from "@/lib/helpers";
 import type { Problem } from "@/types/problem.types";
+import type { DrillLanguageId } from "@/types/runner.types";
 
 export const problemsDir = path.join(process.cwd(), "problems");
 
@@ -38,6 +40,19 @@ export const problemLanguageSchema = z.strictObject({
   solution: z.string().min(1)
 });
 
+export const problemFileSchema = z.strictObject({
+  name: z.string().min(1),
+  starter: z.string().min(1),
+  solution: z.string().min(1)
+});
+
+export const problemFilesSchema = z.strictObject({
+  entry: z.string().min(1),
+  files: z.array(problemFileSchema).min(2)
+});
+
+const problemSourceSchema = z.union([problemLanguageSchema, problemFilesSchema]);
+
 export const problemSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "id must be kebab-case"),
   title: z.string().min(1),
@@ -46,8 +61,8 @@ export const problemSchema = z.strictObject({
   className: z.string().regex(/^[A-Z][A-Za-z0-9]*$/, "className must be PascalCase"),
   tags: z.array(z.string().min(1)).min(1),
   languages: z.strictObject({
-    python: problemLanguageSchema,
-    typescript: problemLanguageSchema
+    python: problemSourceSchema,
+    typescript: problemSourceSchema
   }),
   levels: z.array(problemLevelSchema).min(2).max(4)
 });
@@ -71,6 +86,24 @@ export function methodErrors(problem: Problem): string[] {
   });
 }
 
+const fileNamePatterns: Record<DrillLanguageId, RegExp> = {
+  python: /^[a-z_][a-z0-9_]*\.py$/,
+  typescript: /^[a-z][a-z0-9-]*\.ts$/
+}
+
+export function fileErrors(problem: Problem): string[] {
+  return languageIds.flatMap((language) => {
+    const source = problem.languages[language];
+    if (!("files" in source)) return [];
+    const names = source.files.map((file) => file.name);
+    const errors = names.filter((name) => !fileNamePatterns[language].test(name)).map((name) => `${language}: file name ${name} must match ${fileNamePatterns[language].source}`);
+    const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
+    if (duplicates.length > 0) errors.push(`${language}: file names must be unique (${duplicates.join(", ")})`);
+    if (!names.includes(source.entry)) errors.push(`${language}: entry ${source.entry} isn't one of the files`);
+    return errors;
+  });
+}
+
 export function parseProblem(file: string, raw: string): Problem {
   let json: unknown;
   try {
@@ -89,7 +122,7 @@ export function parseProblem(file: string, raw: string): Problem {
     throw new Error(`${file}: file name must match the problem id (${expectedFile})`);
   }
 
-  const errors = methodErrors(result.data);
+  const errors = [...fileErrors(result.data), ...methodErrors(result.data)];
   if (errors.length > 0) {
     throw new Error(`${file}: ${errors.join("\n")}`);
   }
