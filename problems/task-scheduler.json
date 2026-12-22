@@ -1,0 +1,258 @@
+{
+  "id": "task-scheduler",
+  "title": "Task scheduler",
+  "summary": "Grow one TaskScheduler class over four levels: tasks, then priorities, then dependencies that can't form a cycle, then workers who pick up tasks and log their time.",
+  "difficulty": "hard",
+  "className": "TaskScheduler",
+  "tags": ["classes", "sorting", "graphs", "state"],
+  "languages": {
+    "python": {
+      "starter": "class TaskScheduler:\n    def __init__(self):\n        pass\n\n    def add_task(self, timestamp, name, priority):\n        pass\n\n    def get_task(self, timestamp, task_id):\n        pass\n\n    def remove_task(self, timestamp, task_id):\n        pass\n",
+      "solution": "class TaskScheduler:\n    def __init__(self):\n        self.tasks = {}\n        self.workers = {}\n        self.task_count = 0\n\n    def _is_ready(self, task):\n        return all(task_id not in self.tasks for task_id in task[\"depends_on\"])\n\n    def _reaches(self, from_id, target_id):\n        seen = set()\n        stack = [from_id]\n        while stack:\n            task_id = stack.pop()\n            if task_id == target_id:\n                return True\n            if task_id in seen or task_id not in self.tasks:\n                continue\n            seen.add(task_id)\n            stack.extend(self.tasks[task_id][\"depends_on\"])\n        return False\n\n    def _release(self, task):\n        if task[\"worker\"] is not None:\n            self.workers[task[\"worker\"]][\"task_id\"] = None\n        task[\"worker\"] = None\n\n    def add_task(self, timestamp, name, priority):\n        self.task_count += 1\n        task_id = f\"task{self.task_count}\"\n        self.tasks[task_id] = {\n            \"name\": name,\n            \"priority\": priority,\n            \"order\": self.task_count,\n            \"depends_on\": set(),\n            \"worker\": None,\n            \"assigned_at\": 0,\n        }\n        return task_id\n\n    def get_task(self, timestamp, task_id):\n        task = self.tasks.get(task_id)\n        return None if task is None else [task[\"name\"], task[\"priority\"]]\n\n    def remove_task(self, timestamp, task_id):\n        task = self.tasks.pop(task_id, None)\n        if task is None:\n            return False\n        self._release(task)\n        return True\n\n    def top_tasks(self, timestamp, n):\n        ready = [\n            (task_id, task) for task_id, task in self.tasks.items()\n            if task[\"worker\"] is None and self._is_ready(task)\n        ]\n        ready.sort(key=lambda item: (-item[1][\"priority\"], item[1][\"order\"]))\n        return [task_id for task_id, _ in ready[:n]]\n\n    def update_priority(self, timestamp, task_id, priority):\n        if task_id not in self.tasks:\n            return False\n        self.tasks[task_id][\"priority\"] = priority\n        return True\n\n    def add_dependency(self, timestamp, task_id, depends_on_id):\n        if task_id not in self.tasks or depends_on_id not in self.tasks or task_id == depends_on_id:\n            return False\n        task = self.tasks[task_id]\n        if depends_on_id in task[\"depends_on\"] or self._reaches(depends_on_id, task_id):\n            return False\n        task[\"depends_on\"].add(depends_on_id)\n        return True\n\n    def complete_task(self, timestamp, task_id):\n        task = self.tasks.get(task_id)\n        if task is None or not self._is_ready(task):\n            return False\n        if task[\"worker\"] is not None:\n            self.workers[task[\"worker\"]][\"time\"] += timestamp - task[\"assigned_at\"]\n        self._release(task)\n        del self.tasks[task_id]\n        return True\n\n    def add_worker(self, timestamp, worker_id):\n        if worker_id in self.workers:\n            return False\n        self.workers[worker_id] = {\"task_id\": None, \"time\": 0}\n        return True\n\n    def assign_tasks(self, timestamp):\n        queue = self.top_tasks(timestamp, len(self.tasks))\n        assigned = []\n        for worker_id, worker in self.workers.items():\n            if worker[\"task_id\"] is not None:\n                continue\n            if not queue:\n                break\n            task_id = queue.pop(0)\n            worker[\"task_id\"] = task_id\n            self.tasks[task_id][\"worker\"] = worker_id\n            self.tasks[task_id][\"assigned_at\"] = timestamp\n            assigned.append([worker_id, task_id])\n        return assigned\n\n    def worker_time(self, timestamp, worker_id):\n        worker = self.workers.get(worker_id)\n        return None if worker is None else worker[\"time\"]\n"
+    },
+    "typescript": {
+      "starter": "class TaskScheduler {\n  addTask(timestamp: number, name: string, priority: number): string {\n    return \"\";\n  }\n\n  getTask(timestamp: number, taskId: string): [string, number] | null {\n    return null;\n  }\n\n  removeTask(timestamp: number, taskId: string): boolean {\n    return false;\n  }\n}\n",
+      "solution": "interface Task {\n  name: string;\n  priority: number;\n  order: number;\n  dependsOn: Set<string>;\n  worker: string | null;\n  assignedAt: number;\n}\n\ninterface Worker {\n  taskId: string | null;\n  time: number;\n}\n\nclass TaskScheduler {\n  private tasks = new Map<string, Task>();\n  private workers = new Map<string, Worker>();\n  private taskCount = 0;\n\n  private isReady(task: Task): boolean {\n    return [...task.dependsOn].every((id) => !this.tasks.has(id));\n  }\n\n  private reaches(fromId: string, targetId: string): boolean {\n    const seen = new Set<string>();\n    const stack = [fromId];\n    while (stack.length > 0) {\n      const id = stack.pop() ?? \"\";\n      if (id === targetId) return true;\n      if (seen.has(id)) continue;\n      seen.add(id);\n      stack.push(...(this.tasks.get(id)?.dependsOn ?? []));\n    }\n    return false;\n  }\n\n  private release(task: Task): void {\n    const worker = task.worker === null ? undefined : this.workers.get(task.worker);\n    if (worker) worker.taskId = null;\n    task.worker = null;\n  }\n\n  addTask(timestamp: number, name: string, priority: number): string {\n    this.taskCount += 1;\n    const id = `task${this.taskCount}`;\n    this.tasks.set(id, { name, priority, order: this.taskCount, dependsOn: new Set(), worker: null, assignedAt: 0 });\n    return id;\n  }\n\n  getTask(timestamp: number, taskId: string): [string, number] | null {\n    const task = this.tasks.get(taskId);\n    return task ? [task.name, task.priority] : null;\n  }\n\n  removeTask(timestamp: number, taskId: string): boolean {\n    const task = this.tasks.get(taskId);\n    if (!task) return false;\n    this.release(task);\n    this.tasks.delete(taskId);\n    return true;\n  }\n\n  topTasks(timestamp: number, n: number): string[] {\n    return [...this.tasks.entries()]\n      .filter(([, task]) => task.worker === null && this.isReady(task))\n      .sort(([, left], [, right]) => right.priority - left.priority || left.order - right.order)\n      .slice(0, n)\n      .map(([id]) => id);\n  }\n\n  updatePriority(timestamp: number, taskId: string, priority: number): boolean {\n    const task = this.tasks.get(taskId);\n    if (!task) return false;\n    task.priority = priority;\n    return true;\n  }\n\n  addDependency(timestamp: number, taskId: string, dependsOnId: string): boolean {\n    const task = this.tasks.get(taskId);\n    if (!task || !this.tasks.has(dependsOnId) || taskId === dependsOnId) return false;\n    if (task.dependsOn.has(dependsOnId) || this.reaches(dependsOnId, taskId)) return false;\n    task.dependsOn.add(dependsOnId);\n    return true;\n  }\n\n  completeTask(timestamp: number, taskId: string): boolean {\n    const task = this.tasks.get(taskId);\n    if (!task || !this.isReady(task)) return false;\n    const worker = task.worker === null ? undefined : this.workers.get(task.worker);\n    if (worker) worker.time += timestamp - task.assignedAt;\n    this.release(task);\n    this.tasks.delete(taskId);\n    return true;\n  }\n\n  addWorker(timestamp: number, workerId: string): boolean {\n    if (this.workers.has(workerId)) return false;\n    this.workers.set(workerId, { taskId: null, time: 0 });\n    return true;\n  }\n\n  assignTasks(timestamp: number): [string, string][] {\n    const assigned: [string, string][] = [];\n    const queue = this.topTasks(timestamp, this.tasks.size);\n    for (const [workerId, worker] of this.workers) {\n      if (worker.taskId !== null) continue;\n      const taskId = queue.shift();\n      const task = taskId === undefined ? undefined : this.tasks.get(taskId);\n      if (taskId === undefined || !task) break;\n      worker.taskId = taskId;\n      task.worker = workerId;\n      task.assignedAt = timestamp;\n      assigned.push([workerId, taskId]);\n    }\n    return assigned;\n  }\n\n  workerTime(timestamp: number, workerId: string): number | null {\n    return this.workers.get(workerId)?.time ?? null;\n  }\n}\n"
+    }
+  },
+  "levels": [
+    {
+      "title": "Tasks",
+      "prompt": "Build a task scheduler. Each task has a name and a priority, where a higher number is more urgent. Every method takes a timestamp first: an integer that only grows from one call to the next. Ignore it for now; the last level uses it.",
+      "methods": [
+        {
+          "name": "addTask",
+          "params": ["timestamp", "name", "priority"],
+          "description": "Adds a task and returns its id: \"task1\", \"task2\" and so on. Ids are never reused."
+        },
+        {
+          "name": "getTask",
+          "params": ["timestamp", "taskId"],
+          "description": "Returns the task as [name, priority], or null if there's no such task."
+        },
+        {
+          "name": "removeTask",
+          "params": ["timestamp", "taskId"],
+          "description": "Removes the task and returns true, or false if there's no such task."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Tasks get ids in the order they're added",
+          "steps": [
+            { "call": "addTask", "args": [1, "write docs", 2], "expected": "task1" },
+            { "call": "addTask", "args": [2, "fix bug", 5], "expected": "task2" },
+            { "call": "getTask", "args": [3, "task2"], "expected": ["fix bug", 5] },
+            { "call": "getTask", "args": [4, "task3"], "expected": null }
+          ]
+        },
+        {
+          "label": "A removed task is gone and its id isn't reused",
+          "steps": [
+            { "call": "addTask", "args": [1, "write docs", 2], "expected": "task1" },
+            { "call": "removeTask", "args": [2, "task1"], "expected": true },
+            { "call": "getTask", "args": [3, "task1"], "expected": null },
+            { "call": "removeTask", "args": [4, "task1"], "expected": false },
+            { "call": "addTask", "args": [5, "fix bug", 5], "expected": "task2" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Priorities",
+      "prompt": "Decide what to work on next. Tasks rank by priority, highest first; tasks with the same priority rank in the order they were added.",
+      "methods": [
+        {
+          "name": "topTasks",
+          "params": ["timestamp", "n"],
+          "description": "Returns the ids of up to n tasks, in rank order."
+        },
+        {
+          "name": "updatePriority",
+          "params": ["timestamp", "taskId", "priority"],
+          "description": "Changes the task's priority and returns true, or false if there's no such task."
+        }
+      ],
+      "tests": [
+        {
+          "label": "The highest priority comes first",
+          "steps": [
+            { "call": "addTask", "args": [1, "write docs", 2], "expected": "task1" },
+            { "call": "addTask", "args": [2, "fix bug", 5], "expected": "task2" },
+            { "call": "addTask", "args": [3, "review", 3], "expected": "task3" },
+            { "call": "topTasks", "args": [4, 2], "expected": ["task2", "task3"] },
+            { "call": "topTasks", "args": [5, 10], "expected": ["task2", "task3", "task1"] }
+          ]
+        },
+        {
+          "label": "Ties go to the task added first",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 3], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 3], "expected": "task2" },
+            { "call": "addTask", "args": [3, "c", 1], "expected": "task3" },
+            { "call": "topTasks", "args": [4, 3], "expected": ["task1", "task2", "task3"] }
+          ]
+        },
+        {
+          "label": "Priorities can change",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 2], "expected": "task2" },
+            { "call": "updatePriority", "args": [3, "task1", 9], "expected": true },
+            { "call": "topTasks", "args": [4, 2], "expected": ["task1", "task2"] },
+            { "call": "getTask", "args": [5, "task1"], "expected": ["a", 9] },
+            { "call": "updatePriority", "args": [6, "task9", 1], "expected": false },
+            { "call": "removeTask", "args": [7, "task1"], "expected": true },
+            { "call": "topTasks", "args": [8, 5], "expected": ["task2"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dependencies",
+      "prompt": "A task can depend on other tasks. It's ready once none of its dependencies is left in the scheduler, because each was completed or removed. Completing a task takes it out of the scheduler, like removing it. From now on, topTasks lists only ready tasks.",
+      "methods": [
+        {
+          "name": "addDependency",
+          "params": ["timestamp", "taskId", "dependsOnId"],
+          "description": "Makes the task depend on another and returns true. Returns false if either task is missing, they're the same task, the dependency already exists, or it would make a cycle."
+        },
+        {
+          "name": "completeTask",
+          "params": ["timestamp", "taskId"],
+          "description": "Completes a ready task and returns true. Returns false if there's no such task or it isn't ready."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A task waits for its dependencies",
+          "steps": [
+            { "call": "addTask", "args": [1, "design", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "build", 5], "expected": "task2" },
+            { "call": "addDependency", "args": [3, "task2", "task1"], "expected": true },
+            { "call": "topTasks", "args": [4, 5], "expected": ["task1"] },
+            { "call": "completeTask", "args": [5, "task2"], "expected": false },
+            { "call": "completeTask", "args": [6, "task1"], "expected": true },
+            { "call": "topTasks", "args": [7, 5], "expected": ["task2"] },
+            { "call": "completeTask", "args": [8, "task2"], "expected": true },
+            { "call": "topTasks", "args": [9, 5], "expected": [] },
+            { "call": "getTask", "args": [10, "task1"], "expected": null }
+          ]
+        },
+        {
+          "label": "Invalid dependencies are rejected",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 1], "expected": "task2" },
+            { "call": "addDependency", "args": [3, "task1", "task1"], "expected": false },
+            { "call": "addDependency", "args": [4, "task1", "task9"], "expected": false },
+            { "call": "addDependency", "args": [5, "task1", "task2"], "expected": true },
+            { "call": "addDependency", "args": [6, "task1", "task2"], "expected": false }
+          ]
+        },
+        {
+          "label": "Dependencies can't form a cycle",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 1], "expected": "task2" },
+            { "call": "addTask", "args": [3, "c", 1], "expected": "task3" },
+            { "call": "addDependency", "args": [4, "task2", "task1"], "expected": true },
+            { "call": "addDependency", "args": [5, "task3", "task2"], "expected": true },
+            { "call": "addDependency", "args": [6, "task1", "task3"], "expected": false },
+            { "call": "topTasks", "args": [7, 5], "expected": ["task1"] }
+          ]
+        },
+        {
+          "label": "Removing a dependency frees the task waiting on it",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 1], "expected": "task2" },
+            { "call": "addDependency", "args": [3, "task2", "task1"], "expected": true },
+            { "call": "removeTask", "args": [4, "task1"], "expected": true },
+            { "call": "topTasks", "args": [5, 5], "expected": ["task2"] },
+            { "call": "completeTask", "args": [6, "task2"], "expected": true },
+            { "call": "completeTask", "args": [7, "task2"], "expected": false }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Workers",
+      "prompt": "Workers now pick up tasks. When tasks are assigned, each idle worker, in the order workers were added, takes the next task in topTasks order. An assigned task is in progress: it leaves topTasks until it's completed or removed, and either frees its worker. A worker's time is the sum, over the tasks they completed, of the completion timestamp minus the assignment timestamp; a removed task adds nothing.",
+      "methods": [
+        {
+          "name": "addWorker",
+          "params": ["timestamp", "workerId"],
+          "description": "Adds an idle worker and returns true, or false if the worker already exists."
+        },
+        {
+          "name": "assignTasks",
+          "params": ["timestamp"],
+          "description": "Assigns ready tasks to idle workers and returns the new [workerId, taskId] pairs, in the order they were made."
+        },
+        {
+          "name": "workerTime",
+          "params": ["timestamp", "workerId"],
+          "description": "Returns the worker's time on completed tasks, or null if there's no such worker."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Idle workers take the top ready tasks",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 5], "expected": "task2" },
+            { "call": "addTask", "args": [3, "c", 3], "expected": "task3" },
+            { "call": "addWorker", "args": [4, "w1"], "expected": true },
+            { "call": "addWorker", "args": [5, "w2"], "expected": true },
+            { "call": "addWorker", "args": [6, "w1"], "expected": false },
+            { "call": "assignTasks", "args": [7], "expected": [["w1", "task2"], ["w2", "task3"]] },
+            { "call": "topTasks", "args": [8, 5], "expected": ["task1"] },
+            { "call": "assignTasks", "args": [9], "expected": [] }
+          ]
+        },
+        {
+          "label": "Completing a task frees its worker and adds to their time",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "b", 1], "expected": "task2" },
+            { "call": "addWorker", "args": [3, "w1"], "expected": true },
+            { "call": "assignTasks", "args": [4], "expected": [["w1", "task1"]] },
+            { "call": "completeTask", "args": [10, "task1"], "expected": true },
+            { "call": "workerTime", "args": [11, "w1"], "expected": 6 },
+            { "call": "assignTasks", "args": [12], "expected": [["w1", "task2"]] },
+            { "call": "completeTask", "args": [15, "task2"], "expected": true },
+            { "call": "workerTime", "args": [16, "w1"], "expected": 9 },
+            { "call": "workerTime", "args": [17, "w2"], "expected": null }
+          ]
+        },
+        {
+          "label": "Workers wait for dependencies too",
+          "steps": [
+            { "call": "addTask", "args": [1, "design", 1], "expected": "task1" },
+            { "call": "addTask", "args": [2, "build", 9], "expected": "task2" },
+            { "call": "addDependency", "args": [3, "task2", "task1"], "expected": true },
+            { "call": "addWorker", "args": [4, "w1"], "expected": true },
+            { "call": "addWorker", "args": [5, "w2"], "expected": true },
+            { "call": "assignTasks", "args": [6], "expected": [["w1", "task1"]] },
+            { "call": "completeTask", "args": [8, "task1"], "expected": true },
+            { "call": "assignTasks", "args": [9], "expected": [["w1", "task2"]] },
+            { "call": "workerTime", "args": [10, "w1"], "expected": 2 }
+          ]
+        },
+        {
+          "label": "Removing an assigned task frees the worker without adding time",
+          "steps": [
+            { "call": "addTask", "args": [1, "a", 1], "expected": "task1" },
+            { "call": "addWorker", "args": [2, "w1"], "expected": true },
+            { "call": "assignTasks", "args": [3], "expected": [["w1", "task1"]] },
+            { "call": "removeTask", "args": [5, "task1"], "expected": true },
+            { "call": "workerTime", "args": [6, "w1"], "expected": 0 },
+            { "call": "addTask", "args": [7, "b", 1], "expected": "task2" },
+            { "call": "assignTasks", "args": [8], "expected": [["w1", "task2"]] }
+          ]
+        }
+      ]
+    }
+  ]
+}
