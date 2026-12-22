@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyProgress, methodSignature, outcomesByLevel, problemLevelState, problemStatus, resultSummary, withProblemRun } from "@/lib/helpers";
+import { emptyProgress, methodSignature, outcomesByLevel, problemLevelState, problemProgressLabel, problemStatus, problemSummary, resultSummary, withProblemRun } from "@/lib/helpers";
+import { loadProblems } from "@/lib/problems";
 import { parseProgress } from "@/lib/progress";
 import type { ProblemRunRecord, ProgressData } from "@/types/progress.types";
 
@@ -73,5 +74,23 @@ describe("parseProgress", () => {
 describe("resultSummary", () => {
   it("counts problem tests the same way as drill tests", () => {
     expect(resultSummary({ language: "python", level: 2, passed: false, outcomes: [{ level: 1, label: "a", passed: true, steps: [] }, { level: 2, label: "b", passed: false, steps: [] }] })).toBe("1 of 2 tests passed");
+  });
+});
+
+describe("problemProgressLabel", () => {
+  it("reads not started, the current level, or solved", () => {
+    expect(problemProgressLabel(problemLevelState(emptyProgress(), problem, "python"))).toBe("Not started");
+    expect(problemProgressLabel(problemLevelState(solve(emptyProgress(), { level: 1 }), problem, "python"))).toBe("Level 2 of 4");
+    expect(problemProgressLabel(problemLevelState(solve(emptyProgress(), { level: 4 }), problem, "python"))).toBe("Solved");
+  });
+});
+
+describe("problemSummary", () => {
+  it("keeps what the home page shows and drops prompts, tests and solutions", () => {
+    const [first] = loadProblems();
+    if (!first) throw new Error("No problems found");
+    const summary = problemSummary(first);
+    expect(Object.keys(summary).sort()).toEqual(["difficulty", "id", "levels", "summary", "tags", "title"]);
+    expect(summary.levels).toEqual(first.levels.map((level) => ({ title: level.title })));
   });
 });

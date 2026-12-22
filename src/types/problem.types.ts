@@ -13,6 +13,13 @@ export type ProblemTest = z.infer<typeof problemTestSchema>;
 
 export type ProblemStep = z.infer<typeof problemStepSchema>;
 
+export type ProblemSummary = Pick<Problem, "id" | "title" | "summary" | "difficulty" | "tags"> & { levels: Pick<ProblemLevel, "title">[] }
+
+export interface LeveledProblem {
+  id: string;
+  levels: readonly unknown[];
+}
+
 export type CallStep = (call: string, args: JsonValue[]) => JsonValue;
 
 export interface LeveledTest extends ProblemTest {

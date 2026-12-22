@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { loadDrills } from "../../src/lib/drills";
-import { drillBadges, drillTopics, emptyProgress, withRun } from "../../src/lib/helpers";
+import { drillBadges, drillTopics, emptyProgress, withProblemRun, withRun } from "../../src/lib/helpers";
+import { loadProblems } from "../../src/lib/problems";
 import { progressStorageKey } from "../../src/lib/progress";
 import type { ProgressData, RunRecord } from "../../src/types/progress.types";
 import { pasteCode } from "../editor";
@@ -25,6 +26,14 @@ function seedProgress(page: Page, runs: Omit<RunRecord, "at" | "counted">[], day
   return page.addInitScript(([key, value]) => {
     if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
   }, [progressStorageKey, JSON.stringify(progress)] as const);
+}
+
+const problems = loadProblems();
+const bank = problems.find((problem) => problem.id === "bank-system");
+if (!bank) throw new Error("Problem bank-system not found");
+
+function problemsSection(page: Page) {
+  return page.getByRole("region", { name: "Problems" });
 }
 
 function drillsSection(page: Page) {
@@ -98,8 +107,8 @@ test.describe("home", () => {
     await expect(card.getByText(firstDrill.title)).toBeVisible();
     await expect(card.getByRole("link", { name: "Start in Python" })).toHaveAttribute("href", `/drills/${firstDrill.id}?lang=python`);
     await expect(page.getByRole("region", { name: "Activity" })).toContainText("0 day streak");
-    await expect(page.getByRole("progressbar")).toHaveCount(2);
-    for (const bar of await page.getByRole("progressbar").all()) await expect(bar).toHaveAttribute("aria-valuetext", `0 of ${drills.length} drills`);
+    await expect(page.getByRole("region", { name: "Activity" }).getByRole("progressbar")).toHaveCount(2);
+    for (const bar of await page.getByRole("region", { name: "Activity" }).getByRole("progressbar").all()) await expect(bar).toHaveAttribute("aria-valuetext", `0 of ${drills.length} drills`);
     await captureEvidence(page, "home", "home-start-here");
   });
 
@@ -218,5 +227,43 @@ test.describe("home", () => {
     await captureEvidence(page, "home", "home-filter-empty");
     await page.getByRole("button", { name: "Clear filters" }).click();
     await expect(drillsSection(page).getByRole("link")).toHaveCount(drills.length);
+  });
+
+  test("home-problems: the Problems section lists every problem with its level progress", async ({ page }) => {
+    await page.goto("/");
+    const section = problemsSection(page);
+    await expect(section.getByRole("link")).toHaveCount(problems.length);
+    for (const problem of problems) {
+      const card = section.getByRole("link", { name: new RegExp(`^${problem.title}`) });
+      await expect(card).toHaveAttribute("href", `/problems/${problem.id}`);
+      await expect(card).toContainText(`${problem.levels.length} levels`);
+      await expect(card.getByRole("progressbar")).toHaveCount(2);
+      for (const bar of await card.getByRole("progressbar").all()) await expect(bar).toHaveAttribute("aria-valuetext", /: Not started$/);
+    }
+    await captureEvidence(page, "home", "home-problems");
+  });
+
+  test("home-problem-progress: a passed level shows on the problem's card", async ({ page }) => {
+    const progress = withProblemRun(emptyProgress(), { problemId: bank.id, language: "typescript", level: 1, passed: true, counted: true, at: new Date() });
+    await page.addInitScript(([key, value]) => {
+      if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
+    }, [progressStorageKey, JSON.stringify(progress)] as const);
+    await page.goto("/");
+    const card = problemsSection(page).getByRole("link", { name: new RegExp(`^${bank.title}`) });
+    await expect(card.getByRole("progressbar", { name: "TypeScript" })).toHaveAttribute("aria-valuetext", `TypeScript: Level 2 of ${bank.levels.length}`);
+    await expect(card.getByRole("progressbar", { name: "Python" })).toHaveAttribute("aria-valuetext", "Python: Not started");
+    await expect(drillsSection(page).getByRole("status")).toHaveText(new RegExp(`^${drills.length} drills in`));
+    await captureEvidence(page, "home", "home-problem-progress");
+  });
+
+  test("home-open-problem: clicking a problem opens it, and Home comes back", async ({ page }) => {
+    await page.goto("/");
+    await problemsSection(page).getByRole("link", { name: new RegExp(`^${bank.title}`) }).click();
+    await expect(page).toHaveURL(`/problems/${bank.id}`);
+    await expect(page.getByRole("heading", { level: 1, name: bank.title })).toBeVisible();
+    await captureEvidence(page, "home", "home-open-problem");
+    await page.getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(problemsSection(page)).toBeVisible();
   });
 });

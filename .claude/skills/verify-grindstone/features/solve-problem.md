@@ -38,7 +38,7 @@ heatmap on the same terms as drill runs.
 ## How to get to it (user POV)
 
 - Open a problem by its id: `/problems/[id]`, e.g. `/problems/bank-system`; add `?lang=typescript` to start in TypeScript
-- The home page doesn't list problems yet (the next Phase 3 step), so the URL is the only entry point for now
+- Click a problem card in the Problems section of the home page (`/`); see [Home](./home.md)
 
 ## Driving it with Playwright
 

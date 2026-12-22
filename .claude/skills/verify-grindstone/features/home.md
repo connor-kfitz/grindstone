@@ -20,6 +20,11 @@ languages as the current step (`aria-current="step"`). Rows show the step number
 Python/TypeScript solved marks, and badges: the difficulty only when it isn't easy, then the
 tags other than the topic's own. Filters live in the URL (`?topic=loops&difficulty=medium&status=unsolved`).
 Every drill page has an "All drills" link back here.
+Between those cards and the Drills section, a Problems section lists every problem file as a card
+linking to `/problems/<id>`: title, summary, badges (level count, difficulty, tags) and one level
+bar per language reading "Not started", "Level N of M" or "Solved", from the `problems` entry of
+the saved progress. Problems stay out of the drill counts, filters and Continue card. Every
+problem page has a "Home" link back here.
 
 ## Sub-features
 
@@ -39,11 +44,15 @@ Every drill page has an "All drills" link back here.
 - `home-filter-difficulty`: the Difficulty filter shows only drills of that difficulty
 - `home-filter-status`: the Status filter splits solved and unsolved drills
 - `home-filter-empty`: filters that match nothing show "No drills match these filters." and a "Clear filters" button
+- `home-problems`: the Problems section lists every problem with its level count and a "Not started" bar per language
+- `home-problem-progress`: with level 1 passed in TypeScript, the problem's TypeScript bar reads "Level 2 of 4" and the drill count is unchanged
+- `home-open-problem`: clicking a problem opens its page, and its "Home" link comes back
 
 ## How to get to it (user POV)
 
 - Open the site root: `/`
 - From any drill page (`/drills/[id]`), click "All drills" at the top
+- From any problem page (`/problems/[id]`), click "Home" at the top
 
 ## Driving it with Playwright
 
@@ -102,10 +111,24 @@ drills are added.
   (that one drill, reading "Python solved").
 - **Empty.** `pnpm verify --grep home-filter-empty` clicks "Solved" with no progress, expects
   "No drills match these filters.", then "Clear filters" restores every drill.
+- **Problems.** `pnpm verify --grep home-problems` expects the `region "Problems"` to hold one
+  link per problem file from `loadProblems()`, each with `href` `/problems/<id>`, the text
+  "N levels" and two progressbars whose `aria-valuetext` ends in ": Not started".
+- **Problem progress.** `pnpm verify --grep home-problem-progress` seeds level 1 passed in TypeScript
+  with `withProblemRun()`, and expects the bank-system card's `progressbar "TypeScript"` to read
+  "TypeScript: Level 2 of 4", its `progressbar "Python"` "Python: Not started", and the Drills
+  status still to start with the full drill count.
+- **Open a problem.** `pnpm verify --grep home-open-problem` clicks the bank-system card and expects
+  `/problems/bank-system` and its level-1 heading, then clicks "Home" and expects `/` with the
+  Problems region.
 - **Proof.** Each sub-feature saves `artifacts/verify/home/<sub-feature-id>.png` and
   `.aria.yml`, captured after the action.
 
 ## Gotchas
+
+- Problem cards are links whose accessible name runs on into the summary, badges and progress
+  text, so match them by a name starting with the title (`^Bank system`), and scope progressbar
+  locators to a region or card: the Activity card has its own two.
 
 - The dashboard reads localStorage with `useSyncExternalStore`. The server render and the first
   client render show empty progress and a loading Continue card; real values appear right after
