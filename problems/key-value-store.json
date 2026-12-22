@@ -1,0 +1,255 @@
+{
+  "id": "key-value-store",
+  "title": "Key-value store",
+  "summary": "Grow one KeyValueStore class over four levels: fields on keys, then sorted and prefix scans, then fields that expire, then snapshots you can roll back to.",
+  "difficulty": "medium",
+  "className": "KeyValueStore",
+  "tags": ["classes", "dicts", "sorting", "time"],
+  "languages": {
+    "python": {
+      "starter": "class KeyValueStore:\n    def __init__(self):\n        pass\n\n    def set(self, timestamp, key, field, value):\n        pass\n\n    def get(self, timestamp, key, field):\n        pass\n\n    def delete(self, timestamp, key, field):\n        pass\n",
+      "solution": "class KeyValueStore:\n    def __init__(self):\n        self.records = {}\n        self.snapshots = {}\n\n    def _live(self, timestamp, key, field):\n        entry = self.records.get(key, {}).get(field)\n        if entry is None:\n            return None\n        if entry[\"expires_at\"] is not None and timestamp >= entry[\"expires_at\"]:\n            self._remove(key, field)\n            return None\n        return entry\n\n    def _remove(self, key, field):\n        fields = self.records.get(key)\n        if fields is None:\n            return\n        fields.pop(field, None)\n        if not fields:\n            del self.records[key]\n\n    def _put(self, timestamp, key, field, value, expires_at):\n        is_new = self._live(timestamp, key, field) is None\n        self.records.setdefault(key, {})[field] = {\"value\": value, \"expires_at\": expires_at}\n        return is_new\n\n    def set(self, timestamp, key, field, value):\n        return self._put(timestamp, key, field, value, None)\n\n    def get(self, timestamp, key, field):\n        entry = self._live(timestamp, key, field)\n        return None if entry is None else entry[\"value\"]\n\n    def delete(self, timestamp, key, field):\n        if self._live(timestamp, key, field) is None:\n            return False\n        self._remove(key, field)\n        return True\n\n    def scan(self, timestamp, key):\n        return self.scan_by_prefix(timestamp, key, \"\")\n\n    def scan_by_prefix(self, timestamp, key, prefix):\n        pairs = []\n        for field in sorted(self.records.get(key, {})):\n            if not field.startswith(prefix):\n                continue\n            entry = self._live(timestamp, key, field)\n            if entry is not None:\n                pairs.append([field, entry[\"value\"]])\n        return pairs\n\n    def set_with_ttl(self, timestamp, key, field, value, ttl):\n        return self._put(timestamp, key, field, value, timestamp + ttl)\n\n    def expires_in(self, timestamp, key, field):\n        entry = self._live(timestamp, key, field)\n        if entry is None:\n            return None\n        return -1 if entry[\"expires_at\"] is None else entry[\"expires_at\"] - timestamp\n\n    def snapshot(self, timestamp):\n        records = {}\n        for key in list(self.records):\n            for field in list(self.records.get(key, {})):\n                entry = self._live(timestamp, key, field)\n                if entry is not None:\n                    records.setdefault(key, {})[field] = dict(entry)\n        snapshot_id = f\"snapshot{len(self.snapshots) + 1}\"\n        self.snapshots[snapshot_id] = {\"taken_at\": timestamp, \"records\": records}\n        return snapshot_id\n\n    def restore(self, timestamp, snapshot_id):\n        snapshot = self.snapshots.get(snapshot_id)\n        if snapshot is None:\n            return False\n        self.records = {}\n        for key, fields in snapshot[\"records\"].items():\n            for field, entry in fields.items():\n                expires_at = entry[\"expires_at\"]\n                if expires_at is not None:\n                    expires_at = timestamp + (expires_at - snapshot[\"taken_at\"])\n                self.records.setdefault(key, {})[field] = {\"value\": entry[\"value\"], \"expires_at\": expires_at}\n        return True\n"
+    },
+    "typescript": {
+      "starter": "class KeyValueStore {\n  set(timestamp: number, key: string, field: string, value: string): boolean {\n    return false;\n  }\n\n  get(timestamp: number, key: string, field: string): string | null {\n    return null;\n  }\n\n  delete(timestamp: number, key: string, field: string): boolean {\n    return false;\n  }\n}\n",
+      "solution": "interface Entry {\n  value: string;\n  expiresAt: number | null;\n}\n\ninterface Snapshot {\n  takenAt: number;\n  records: Map<string, Map<string, Entry>>;\n}\n\nclass KeyValueStore {\n  private records = new Map<string, Map<string, Entry>>();\n  private snapshots = new Map<string, Snapshot>();\n\n  private live(timestamp: number, key: string, field: string): Entry | null {\n    const entry = this.records.get(key)?.get(field);\n    if (!entry) return null;\n    if (entry.expiresAt !== null && timestamp >= entry.expiresAt) {\n      this.remove(key, field);\n      return null;\n    }\n    return entry;\n  }\n\n  private remove(key: string, field: string): void {\n    const fields = this.records.get(key);\n    if (!fields) return;\n    fields.delete(field);\n    if (fields.size === 0) this.records.delete(key);\n  }\n\n  private put(timestamp: number, key: string, field: string, value: string, expiresAt: number | null): boolean {\n    const isNew = this.live(timestamp, key, field) === null;\n    const fields = this.records.get(key) ?? new Map<string, Entry>();\n    fields.set(field, { value, expiresAt });\n    this.records.set(key, fields);\n    return isNew;\n  }\n\n  set(timestamp: number, key: string, field: string, value: string): boolean {\n    return this.put(timestamp, key, field, value, null);\n  }\n\n  get(timestamp: number, key: string, field: string): string | null {\n    return this.live(timestamp, key, field)?.value ?? null;\n  }\n\n  delete(timestamp: number, key: string, field: string): boolean {\n    if (this.live(timestamp, key, field) === null) return false;\n    this.remove(key, field);\n    return true;\n  }\n\n  scan(timestamp: number, key: string): [string, string][] {\n    return this.scanByPrefix(timestamp, key, \"\");\n  }\n\n  scanByPrefix(timestamp: number, key: string, prefix: string): [string, string][] {\n    const fields = [...(this.records.get(key)?.keys() ?? [])].filter((field) => field.startsWith(prefix)).sort();\n    const pairs: [string, string][] = [];\n    for (const field of fields) {\n      const entry = this.live(timestamp, key, field);\n      if (entry) pairs.push([field, entry.value]);\n    }\n    return pairs;\n  }\n\n  setWithTtl(timestamp: number, key: string, field: string, value: string, ttl: number): boolean {\n    return this.put(timestamp, key, field, value, timestamp + ttl);\n  }\n\n  expiresIn(timestamp: number, key: string, field: string): number | null {\n    const entry = this.live(timestamp, key, field);\n    if (!entry) return null;\n    return entry.expiresAt === null ? -1 : entry.expiresAt - timestamp;\n  }\n\n  snapshot(timestamp: number): string {\n    const records = new Map<string, Map<string, Entry>>();\n    for (const key of [...this.records.keys()]) {\n      for (const field of [...(this.records.get(key)?.keys() ?? [])]) {\n        const entry = this.live(timestamp, key, field);\n        if (!entry) continue;\n        const fields = records.get(key) ?? new Map<string, Entry>();\n        fields.set(field, { ...entry });\n        records.set(key, fields);\n      }\n    }\n    const id = `snapshot${this.snapshots.size + 1}`;\n    this.snapshots.set(id, { takenAt: timestamp, records });\n    return id;\n  }\n\n  restore(timestamp: number, snapshotId: string): boolean {\n    const snapshot = this.snapshots.get(snapshotId);\n    if (!snapshot) return false;\n    this.records = new Map();\n    for (const [key, fields] of snapshot.records) {\n      const copy = new Map<string, Entry>();\n      for (const [field, entry] of fields) {\n        const expiresAt = entry.expiresAt === null ? null : timestamp + (entry.expiresAt - snapshot.takenAt);\n        copy.set(field, { value: entry.value, expiresAt });\n      }\n      this.records.set(key, copy);\n    }\n    return true;\n  }\n}\n"
+    }
+  },
+  "levels": [
+    {
+      "title": "Keys and fields",
+      "prompt": "Build an in-memory store where each key holds named fields, and each field holds a string value. Every method takes a timestamp first: an integer that only grows from one call to the next. Ignore it for now; a later level uses it. A key exists while it has at least one field.",
+      "methods": [
+        {
+          "name": "set",
+          "params": ["timestamp", "key", "field", "value"],
+          "description": "Stores value in the key's field. Returns true if the field is new, or false if it replaced a value."
+        },
+        {
+          "name": "get",
+          "params": ["timestamp", "key", "field"],
+          "description": "Returns the field's value, or null if the key or field doesn't exist."
+        },
+        {
+          "name": "delete",
+          "params": ["timestamp", "key", "field"],
+          "description": "Removes the field and returns true. Returns false if the key or field doesn't exist."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A field reads back what was set",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "get", "args": [2, "user1", "name"], "expected": "Ada" },
+            { "call": "get", "args": [3, "user1", "age"], "expected": null },
+            { "call": "get", "args": [4, "user2", "name"], "expected": null }
+          ]
+        },
+        {
+          "label": "Setting a field again replaces its value",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "set", "args": [2, "user1", "name", "Grace"], "expected": false },
+            { "call": "get", "args": [3, "user1", "name"], "expected": "Grace" }
+          ]
+        },
+        {
+          "label": "Deleting removes only that field",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "set", "args": [2, "user1", "city", "London"], "expected": true },
+            { "call": "delete", "args": [3, "user1", "name"], "expected": true },
+            { "call": "get", "args": [4, "user1", "name"], "expected": null },
+            { "call": "get", "args": [5, "user1", "city"], "expected": "London" }
+          ]
+        },
+        {
+          "label": "Deleting something missing returns false",
+          "steps": [
+            { "call": "delete", "args": [1, "user1", "name"], "expected": false },
+            { "call": "set", "args": [2, "user1", "name", "Ada"], "expected": true },
+            { "call": "delete", "args": [3, "user1", "city"], "expected": false },
+            { "call": "delete", "args": [4, "user1", "name"], "expected": true },
+            { "call": "delete", "args": [5, "user1", "name"], "expected": false }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Scans",
+      "prompt": "Read a whole key at once. A scan returns [field, value] pairs sorted by field name, and an empty list for a key that doesn't exist.",
+      "methods": [
+        {
+          "name": "scan",
+          "params": ["timestamp", "key"],
+          "description": "Returns every field of the key as [field, value] pairs, sorted by field."
+        },
+        {
+          "name": "scanByPrefix",
+          "params": ["timestamp", "key", "prefix"],
+          "description": "Returns the key's fields whose names start with prefix, as [field, value] pairs sorted by field."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A scan lists a key's fields in order",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "role", "admin"], "expected": true },
+            { "call": "set", "args": [2, "user1", "age", "36"], "expected": true },
+            { "call": "set", "args": [3, "user1", "name", "Ada"], "expected": true },
+            { "call": "set", "args": [4, "user2", "name", "Grace"], "expected": true },
+            { "call": "scan", "args": [5, "user1"], "expected": [["age", "36"], ["name", "Ada"], ["role", "admin"]] },
+            { "call": "scan", "args": [6, "user3"], "expected": [] }
+          ]
+        },
+        {
+          "label": "A prefix scan keeps only matching fields",
+          "steps": [
+            { "call": "set", "args": [1, "place", "city", "Oslo"], "expected": true },
+            { "call": "set", "args": [2, "place", "country", "Norway"], "expected": true },
+            { "call": "set", "args": [3, "place", "code", "47"], "expected": true },
+            { "call": "set", "args": [4, "place", "name", "Home"], "expected": true },
+            { "call": "scanByPrefix", "args": [5, "place", "c"], "expected": [["city", "Oslo"], ["code", "47"], ["country", "Norway"]] },
+            { "call": "scanByPrefix", "args": [6, "place", "co"], "expected": [["code", "47"], ["country", "Norway"]] },
+            { "call": "scanByPrefix", "args": [7, "place", "z"], "expected": [] }
+          ]
+        },
+        {
+          "label": "Deleted fields drop out of scans",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "a", "1"], "expected": true },
+            { "call": "set", "args": [2, "user1", "b", "2"], "expected": true },
+            { "call": "delete", "args": [3, "user1", "a"], "expected": true },
+            { "call": "scan", "args": [4, "user1"], "expected": [["b", "2"]] },
+            { "call": "delete", "args": [5, "user1", "b"], "expected": true },
+            { "call": "scan", "args": [6, "user1"], "expected": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Expiring fields",
+      "prompt": "Fields can now expire. A field set with a ttl lives from its set call's timestamp up to, but not including, that timestamp plus ttl. From then on it acts as if it was never there: get returns null, delete returns false, scans skip it, and setting it again counts as new. Setting a field without a ttl makes it permanent again.",
+      "methods": [
+        {
+          "name": "setWithTtl",
+          "params": ["timestamp", "key", "field", "value", "ttl"],
+          "description": "Like set, but the field expires ttl after timestamp. Returns true if the field is new, or false if it replaced a live value."
+        },
+        {
+          "name": "expiresIn",
+          "params": ["timestamp", "key", "field"],
+          "description": "Returns how long the field has left to live, -1 if it never expires, or null if it doesn't exist."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A field expires once its ttl runs out",
+          "steps": [
+            { "call": "setWithTtl", "args": [1, "session", "token", "abc", 5], "expected": true },
+            { "call": "expiresIn", "args": [3, "session", "token"], "expected": 3 },
+            { "call": "get", "args": [5, "session", "token"], "expected": "abc" },
+            { "call": "get", "args": [6, "session", "token"], "expected": null },
+            { "call": "expiresIn", "args": [7, "session", "token"], "expected": null }
+          ]
+        },
+        {
+          "label": "Fields set without a ttl never expire",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "expiresIn", "args": [2, "user1", "name"], "expected": -1 },
+            { "call": "expiresIn", "args": [3, "user1", "city"], "expected": null },
+            { "call": "get", "args": [1000, "user1", "name"], "expected": "Ada" }
+          ]
+        },
+        {
+          "label": "An expired field is missing everywhere",
+          "steps": [
+            { "call": "setWithTtl", "args": [1, "user1", "a", "1", 3], "expected": true },
+            { "call": "set", "args": [2, "user1", "b", "2"], "expected": true },
+            { "call": "scan", "args": [4, "user1"], "expected": [["b", "2"]] },
+            { "call": "scanByPrefix", "args": [5, "user1", "a"], "expected": [] },
+            { "call": "delete", "args": [6, "user1", "a"], "expected": false },
+            { "call": "set", "args": [7, "user1", "a", "3"], "expected": true }
+          ]
+        },
+        {
+          "label": "Setting a field again replaces its ttl",
+          "steps": [
+            { "call": "setWithTtl", "args": [1, "user1", "name", "Ada", 3], "expected": true },
+            { "call": "set", "args": [2, "user1", "name", "Grace"], "expected": false },
+            { "call": "get", "args": [10, "user1", "name"], "expected": "Grace" },
+            { "call": "setWithTtl", "args": [11, "user1", "name", "Joan", 2], "expected": false },
+            { "call": "expiresIn", "args": [12, "user1", "name"], "expected": 1 },
+            { "call": "get", "args": [13, "user1", "name"], "expected": null }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Snapshots",
+      "prompt": "Save the whole store and roll back to it later. A snapshot records every live field. Restoring replaces everything in the store with the snapshot's fields; a field with a ttl gets back the lifetime it had left when the snapshot was taken, counted from the restore call. A snapshot can be restored any number of times.",
+      "methods": [
+        {
+          "name": "snapshot",
+          "params": ["timestamp"],
+          "description": "Saves the store and returns the snapshot's id: \"snapshot1\", \"snapshot2\" and so on."
+        },
+        {
+          "name": "restore",
+          "params": ["timestamp", "snapshotId"],
+          "description": "Replaces the store's contents with the snapshot's and returns true. Returns false if there's no such snapshot."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Restoring brings back a snapshot's data",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "snapshot", "args": [2], "expected": "snapshot1" },
+            { "call": "set", "args": [3, "user1", "name", "Grace"], "expected": false },
+            { "call": "set", "args": [4, "user1", "city", "London"], "expected": true },
+            { "call": "restore", "args": [5, "snapshot1"], "expected": true },
+            { "call": "scan", "args": [6, "user1"], "expected": [["name", "Ada"]] }
+          ]
+        },
+        {
+          "label": "Unknown snapshots can't be restored",
+          "steps": [
+            { "call": "restore", "args": [1, "snapshot1"], "expected": false },
+            { "call": "snapshot", "args": [2], "expected": "snapshot1" },
+            { "call": "snapshot", "args": [3], "expected": "snapshot2" },
+            { "call": "restore", "args": [4, "snapshot3"], "expected": false }
+          ]
+        },
+        {
+          "label": "Restored fields keep the lifetime they had left",
+          "steps": [
+            { "call": "setWithTtl", "args": [1, "session", "token", "abc", 10], "expected": true },
+            { "call": "setWithTtl", "args": [2, "session", "nonce", "x", 1], "expected": true },
+            { "call": "snapshot", "args": [4], "expected": "snapshot1" },
+            { "call": "restore", "args": [20, "snapshot1"], "expected": true },
+            { "call": "scan", "args": [21, "session"], "expected": [["token", "abc"]] },
+            { "call": "expiresIn", "args": [21, "session", "token"], "expected": 6 },
+            { "call": "get", "args": [26, "session", "token"], "expected": "abc" },
+            { "call": "get", "args": [27, "session", "token"], "expected": null }
+          ]
+        },
+        {
+          "label": "A snapshot can be restored again after later changes",
+          "steps": [
+            { "call": "set", "args": [1, "user1", "name", "Ada"], "expected": true },
+            { "call": "snapshot", "args": [2], "expected": "snapshot1" },
+            { "call": "delete", "args": [3, "user1", "name"], "expected": true },
+            { "call": "restore", "args": [4, "snapshot1"], "expected": true },
+            { "call": "set", "args": [5, "user1", "name", "Grace"], "expected": false },
+            { "call": "restore", "args": [6, "snapshot1"], "expected": true },
+            { "call": "get", "args": [7, "user1", "name"], "expected": "Ada" },
+            { "call": "snapshot", "args": [8], "expected": "snapshot2" }
+          ]
+        }
+      ]
+    }
+  ]
+}
