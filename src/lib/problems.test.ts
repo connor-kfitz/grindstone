@@ -70,3 +70,35 @@ describe("loadProblems", () => {
     expect(loadProblems().length).toBeGreaterThan(0);
   });
 });
+
+describe("multi-file problems", () => {
+  const scheduler = fs.readFileSync(path.join(problemsDir, "task-scheduler.json"), "utf8");
+
+  function withFiles(change: (source: { entry: string; files: { name: string }[] }) => void) {
+    const problem = JSON.parse(scheduler) as { languages: { python: { entry: string; files: { name: string }[] } } }
+    change(problem.languages.python);
+    return JSON.stringify(problem);
+  }
+
+  it("accepts a problem split into files", () => {
+    expect(parseProblem("task-scheduler.json", scheduler).id).toBe("task-scheduler");
+  });
+
+  it("rejects an entry that isn't one of the files", () => {
+    expect(() => parseProblem("task-scheduler.json", withFiles((source) => (source.entry = "main.py")))).toThrow(/entry main.py isn't one of the files/);
+  });
+
+  it("rejects a Python file name that can't be imported", () => {
+    expect(() => parseProblem("task-scheduler.json", withFiles((source) => {
+      const first = source.files[0];
+      if (first) first.name = "my-models.py";
+    }))).toThrow(/file name my-models.py must match/);
+  });
+
+  it("rejects duplicate file names", () => {
+    expect(() => parseProblem("task-scheduler.json", withFiles((source) => {
+      const first = source.files[0];
+      if (first) first.name = "scheduler.py";
+    }))).toThrow(/file names must be unique \(scheduler.py\)/);
+  });
+});

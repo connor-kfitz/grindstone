@@ -15,6 +15,7 @@ export interface CodeEditorProps {
   onChange: (value: string) => void;
   issues?: CodeIssue[];
   onRun?: () => void;
+  siblings?: { path: string; value: string }[];
 }
 
 export interface DrillResultsProps {
@@ -44,5 +45,5 @@ export interface ProblemResultsProps {
   code: string;
   state: RunState<ProblemRunResult>;
   blocked: CodeIssue | null;
-  onFocusLine: (line: number) => void;
+  onFocusLine: (line: number, file?: string) => void;
 }

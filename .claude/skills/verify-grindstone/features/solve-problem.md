@@ -22,6 +22,14 @@ passing the last level shows "Solved in <language>: all N levels" and "Now solve
 unsolved language>". Each finished run is saved under `problems` in `grindstone:progress`
 (attempts and highest level passed per language) and counts toward the home page's streak and
 heatmap on the same terms as drill runs.
+A problem can split its code into several files per language (task-scheduler has `models` and
+`scheduler`). Then a "Files" tab list sits above the editor, opening on the entry file (the one
+holding the graded class, named in the editor's description); the files import each other
+(`import { Task } from "./models"`, `from models import Task`), TypeScript's red squiggles see
+across files, drafts are kept per file (`grindstone:draft:problem:<id>/<file>:<language>`), and
+Reset code / Undo reset cover every file. An error in another file names it ("Your code stopped
+on line 3 of models.ts", "models.py, line 2 · ZeroDivisionError: …"), and "Go to models.ts, line 3"
+switches to that tab.
 
 ## Sub-features
 
@@ -34,6 +42,10 @@ heatmap on the same terms as drill runs.
 - `problem-run-pass-python`: the Python reference solution passes level 1 ("All 5 tests passed")
 - `problem-draft-restored`: edited code survives a reload; Reset code restores the starter and offers "Undo reset"
 - `problem-not-found`: an unknown problem id shows the not-found page, marked `noindex`
+- `problem-files-tabs`: task-scheduler shows "models.ts" and "scheduler.ts" tabs, opens on scheduler.ts, and switching shows models.ts
+- `problem-files-run`: the reference files pasted into their tabs pass level 1 in TypeScript and in Python
+- `problem-files-error`: a syntax error in models.ts reports "Your code stopped on line 3 of models.ts", and "Go to models.ts, line 3" opens that tab
+- `problem-files-drafts`: both files' drafts survive a reload; Reset code restores every file and offers "Undo reset"
 
 ## How to get to it (user POV)
 
@@ -75,10 +87,29 @@ so pasting it passes whichever level is current. Journeys that start past level 
   expects the starter and an "Undo reset" button.
 - **Not found.** `pnpm verify --grep problem-not-found` visits `/problems/no-such-problem` and
   expects "This page could not be found" and a `robots` meta tag set to `noindex`.
+- **File tabs.** `pnpm verify --grep problem-files-tabs` visits `/problems/task-scheduler?lang=typescript`
+  and expects the `tablist "Files"` to hold tabs "models.ts" and "scheduler.ts", scheduler.ts
+  `aria-selected`, the editor showing `import { Task } from "./models";`, and after clicking
+  models.ts, `export class Task {`.
+- **Files run.** `pnpm verify --grep problem-files-run` pastes each TypeScript reference file into its
+  tab, runs and expects "All 2 tests passed", then picks Python, expects tabs "models.py" and
+  "scheduler.py", pastes those files and expects "All 2 tests passed" within 60 seconds.
+- **File errors.** `pnpm verify --grep problem-files-error` pastes models.ts with an unclosed
+  `constructor(` and the reference scheduler.ts, runs, expects "Your code stopped on line 3 of
+  models.ts", clicks "Go to models.ts, line 3" and expects the models.ts tab selected.
+- **File drafts.** `pnpm verify --grep problem-files-drafts` pastes into both tabs, expects "Draft saved
+  in this browser.", reloads and expects both edits, clicks "Reset code" and expects both starters
+  and an "Undo reset" button.
 - **Proof.** Each sub-feature saves `artifacts/verify/solve-problem/<sub-feature-id>.png` and
   `.aria.yml`, captured after the result appears.
 
 ## Gotchas
+
+- On a multi-file problem there is still one `group "Code"` editor; the tab decides which file it
+  shows. Click the tab (and wait for `aria-selected="true"`) before pasting, or the paste lands in
+  the previous file. `pasteFiles` in the spec does both.
+- Monaco keeps every file of the problem as a model (`file:///problems/<id>/<file>`) so imports
+  resolve; a page with a multi-file problem therefore holds more than one Monaco model.
 
 - The level shown and run depends on saved progress for the selected language. A browser that
   already passed levels opens further in; clear `grindstone:progress` (or the problem's entry under

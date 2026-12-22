@@ -1,7 +1,7 @@
 import { CheckIcon, CircleDashedIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { formatCall, formatValue, languageLabel, methodNameIn, outcomesByLevel, resultSummary, testsUpTo } from "@/lib/helpers";
+import { errorLocation, formatCall, formatValue, languageLabel, methodNameIn, outcomesByLevel, resultSummary, testsUpTo } from "@/lib/helpers";
 import type { ProblemTestOutcome, StepOutcome } from "@/types/problem.types";
 import type { ProblemResultsProps } from "@/types/ui.types";
 
@@ -26,7 +26,8 @@ function StateIcon({ state }: { state: keyof typeof rowWords }) {
 }
 
 function errorText(error: NonNullable<StepOutcome["error"]>) {
-  return error.line ? `Line ${error.line} · ${error.message}` : error.message;
+  const location = errorLocation(error);
+  return location ? `${location} · ${error.message}` : error.message;
 }
 
 export function ProblemResults({ problem, language, level, code, state, blocked, onFocusLine }: ProblemResultsProps) {
@@ -63,12 +64,12 @@ export function ProblemResults({ problem, language, level, code, state, blocked,
       {result?.loadError && (
         <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
           <p className="text-sm font-medium text-destructive">
-            {result.loadError.line ? `Your code stopped on line ${result.loadError.line}` : "Your code didn't load"}
+            {result.loadError.line ? `Your code stopped on line ${result.loadError.line}${result.loadError.file ? ` of ${result.loadError.file}` : ""}` : "Your code didn't load"}
           </p>
           <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">{result.loadError.message}</pre>
           {result.loadError.line && (
-            <Button size="sm" variant="outline" className="self-start" onClick={() => onFocusLine(result.loadError?.line ?? 1)}>
-              {`Go to line ${result.loadError.line}`}
+            <Button size="sm" variant="outline" className="self-start" onClick={() => onFocusLine(result.loadError?.line ?? 1, result.loadError?.file)}>
+              {result.loadError.file ? `Go to ${result.loadError.file}, line ${result.loadError.line}` : `Go to line ${result.loadError.line}`}
             </Button>
           )}
         </div>

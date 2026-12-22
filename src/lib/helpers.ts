@@ -1,5 +1,5 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
-import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemMethod, ProblemSummary } from "@/types/problem.types";
+import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemFiles, ProblemMethod, ProblemSummary, SourceFiles } from "@/types/problem.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
 
@@ -36,12 +36,20 @@ export function formatCall(functionName: string, args: JsonValue[], language: Dr
 }
 
 export function pythonErrorSummary(traceback: string, filename: string): RunError {
+  const { message, line } = pythonErrorIn(traceback, [filename]);
+  return { message, line }
+}
+
+export function pythonErrorIn(traceback: string, filenames: string[]): RunError {
   const lines = traceback.trimEnd().split("\n");
   const last = lines.findLast((line) => line.trim() !== "" && !/^\s/.test(line) && !line.startsWith("Traceback")) ?? traceback;
-  const marker = `File "${filename}", line `;
-  const frame = lines.findLast((line) => line.includes(marker));
-  const line = frame ? Number.parseInt(frame.slice(frame.indexOf(marker) + marker.length), 10) : Number.NaN;
-  return { message: last.trim(), line: Number.isNaN(line) ? null : line }
+  const frames = lines.flatMap((line) => {
+    const match = /^\s*File "(?:[^"]*\/)?([^"/]+)", line (\d+)/.exec(line);
+    return match?.[1] && match[2] && filenames.includes(match[1]) ? [{ file: match[1], line: Number.parseInt(match[2], 10) }] : [];
+  });
+  const frame = frames.at(-1);
+  if (!frame) return { message: last.trim(), line: null }
+  return { message: last.trim(), line: frame.line, file: frame.file }
 }
 
 export function isSyntaxError(error: RunError | undefined) {
@@ -92,6 +100,27 @@ export function methodNameIn(name: string, language: DrillLanguageId) {
 
 export function testsUpTo(problem: Pick<Problem, "levels">, level: number): LeveledTest[] {
   return problem.levels.slice(0, level).flatMap((entry, index) => entry.tests.map((test) => ({ ...test, level: index + 1 })));
+}
+
+export function problemFiles(problem: Pick<Problem, "languages">, language: DrillLanguageId): ProblemFiles {
+  const source = problem.languages[language];
+  if ("files" in source) return { entry: source.entry, files: source.files }
+  const name = `solution.${languageInfo[language].fileExtension}`;
+  return { entry: name, files: [{ name, starter: source.starter, solution: source.solution }] }
+}
+
+export function sourceFiles(files: ProblemFiles, kind: "starter" | "solution"): SourceFiles {
+  return Object.fromEntries(files.files.map((file) => [file.name, file[kind]]));
+}
+
+export function entrySource(problem: Pick<Problem, "languages">, language: DrillLanguageId, kind: "starter" | "solution") {
+  const files = problemFiles(problem, language);
+  return sourceFiles(files, kind)[files.entry] ?? "";
+}
+
+export function errorLocation(error: RunError) {
+  if (error.line === null) return error.file ?? null;
+  return error.file ? `${error.file}, line ${error.line}` : `Line ${error.line}`;
 }
 
 export function methodSignature(method: Pick<ProblemMethod, "name" | "params">, language: DrillLanguageId) {

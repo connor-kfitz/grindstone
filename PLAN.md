@@ -31,7 +31,7 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
 - [ ] **Mistake journal**: logs errors automatically and turns them into flashcards
 - [ ] Accounts + progress tracking (Postgres via Neon or Supabase)
 
-### Phase 3: OOP / interview problems (in progress, ahead of Phase 2)
+### Phase 3: OOP / interview problems (done, ahead of Phase 2)
 
 - [x] **Progressive problems**: level 1 → 4, requirements grow
       (e.g. bank system → transfers → scheduled payments → account merging)
@@ -49,8 +49,9 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
         tests keep running so a regression shows
   - [x] Problems section on the home page, separate from the drill paths and their counts
   - [x] More problems: `key-value-store`, `cloud-storage` and `task-scheduler`
-- [ ] Multi-file solutions: file tabs and imports between files (a small module loader for
-      TypeScript in the worker), after single-file problems ship
+- [x] Multi-file solutions: file tabs and imports between files. A problem lists each language's
+      files and its entry file; TypeScript runs through a small CommonJS loader in the worker,
+      Python imports from files written to Pyodide's file system. First user: `task-scheduler`
 
 ### Phase 4: Community
 

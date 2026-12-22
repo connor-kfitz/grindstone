@@ -1,8 +1,10 @@
+import ts from "typescript";
+
 import type { PyodideAPI } from "pyodide";
 import type { PyProxy } from "pyodide/ffi";
-import { pythonSolutionFile, transpileTypeScript, typeScriptSyntaxError } from "@/lib/drill-runner";
-import { clipOutput, errorMessage, formatLogged, isJsonEqual, methodNameIn, pythonErrorSummary, testsUpTo } from "@/lib/helpers";
-import type { CallStep, LeveledTest, Problem, ProblemRunResult, ProblemTestOutcome, StepOutcome } from "@/types/problem.types";
+import { typeScriptSyntaxError } from "@/lib/drill-runner";
+import { clipOutput, errorMessage, formatLogged, isJsonEqual, methodNameIn, problemFiles, pythonErrorIn, testsUpTo } from "@/lib/helpers";
+import type { CallStep, LeveledTest, Problem, ProblemRunResult, ProblemTestOutcome, SourceFiles, StepOutcome } from "@/types/problem.types";
 import type { DrillLanguageId, JsonValue, RunError } from "@/types/runner.types";
 
 function summarize(language: DrillLanguageId, level: number, outcomes: ProblemTestOutcome[], loadError?: RunError): ProblemRunResult {
@@ -55,10 +57,50 @@ function typescriptError(error: unknown): RunError {
   return { message: errorMessage(error), line: null }
 }
 
-export function runTypeScriptProblem(problem: Problem, level: number, code: string): ProblemRunResult {
+export const pythonModulesDir = "/grindstone/modules";
+
+function sourcesFor(problem: Problem, language: DrillLanguageId, code: string | SourceFiles) {
+  const { entry, files } = problemFiles(problem, language);
+  const sources = typeof code === "string" ? { [entry]: code } : code;
+  return { entry, sources, multiFile: files.length > 1 }
+}
+
+function transpileCommonJs(code: string) {
+  return ts.transpileModule(code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
+  }).outputText;
+}
+
+function moduleName(specifier: string) {
+  const name = specifier.replace(/^\.\//, "");
+  return name.endsWith(".ts") ? name : `${name}.ts`;
+}
+
+function loadTypeScriptClass(sources: SourceFiles, entry: string, className: string, console: Record<string, (...values: unknown[]) => void>): unknown {
+  const cache = new Map<string, { exports: Record<string, unknown> }>();
+  const run = (name: string, suffix: string) => {
+    const record = { exports: {} as Record<string, unknown> }
+    cache.set(name, record);
+    return new Function("exports", "require", "module", "console", `${transpileCommonJs(sources[name] ?? "")}${suffix}`)(record.exports, require, record, console) as unknown;
+  }
+  const require = (specifier: string) => {
+    const name = moduleName(specifier);
+    if (!(name in sources) || !specifier.startsWith("./")) throw new Error(`Cannot find module '${specifier}'`);
+    const cached = cache.get(name);
+    if (cached) return cached.exports;
+    run(name, "");
+    return cache.get(name)?.exports;
+  }
+  return run(entry, `\nreturn typeof ${className} === "function" ? ${className} : undefined;`);
+}
+
+export function runTypeScriptProblem(problem: Problem, level: number, code: string | SourceFiles): ProblemRunResult {
   const { className } = problem;
-  const syntaxError = typeScriptSyntaxError(code);
-  if (syntaxError) return notRun(problem, "typescript", level, syntaxError);
+  const { entry, sources, multiFile } = sourcesFor(problem, "typescript", code);
+  for (const [name, source] of Object.entries(sources)) {
+    const syntaxError = typeScriptSyntaxError(source);
+    if (syntaxError) return notRun(problem, "typescript", level, multiFile ? { ...syntaxError, file: name } : syntaxError);
+  }
 
   const output: string[] = [];
   const log = (...values: unknown[]) => {
@@ -68,8 +110,7 @@ export function runTypeScriptProblem(problem: Problem, level: number, code: stri
   let SolutionClass: new () => Record<string, unknown>;
 
   try {
-    const body = `${transpileTypeScript(code)}\nreturn typeof ${className} === "function" ? ${className} : undefined;`;
-    const loaded: unknown = new Function("console", body)(capturedConsole);
+    const loaded = loadTypeScriptClass(sources, entry, className, capturedConsole);
     if (typeof loaded !== "function") throw new Error(`Class ${className} is not defined`);
     SolutionClass = loaded as new () => Record<string, unknown>;
   } catch (error) {
@@ -90,17 +131,44 @@ export function runTypeScriptProblem(problem: Problem, level: number, code: stri
   return summarize("typescript", level, outcomes);
 }
 
-export function runPythonProblem(pyodide: PyodideAPI, problem: Problem, level: number, code: string): ProblemRunResult {
+function writePythonModules(pyodide: PyodideAPI, sources: SourceFiles, entry: string) {
+  const { FS } = pyodide;
+  FS.mkdirTree(pythonModulesDir);
+  for (const name of FS.readdir(pythonModulesDir) as string[]) {
+    if (name.endsWith(".py")) FS.unlink(`${pythonModulesDir}/${name}`);
+  }
+  const modules = Object.keys(sources).filter((name) => name !== entry);
+  for (const name of modules) FS.writeFile(`${pythonModulesDir}/${name}`, sources[name] ?? "");
+  pyodide.runPython(
+    [
+      "import importlib, sys",
+      "sys.dont_write_bytecode = True",
+      `if ${JSON.stringify(pythonModulesDir)} not in sys.path: sys.path.insert(0, ${JSON.stringify(pythonModulesDir)})`,
+      `for name in ${JSON.stringify(modules.map((name) => name.replace(/\.py$/, "")))}: sys.modules.pop(name, None)`,
+      "importlib.invalidate_caches()"
+    ].join("\n"),
+    { filename: "<grindstone>" }
+  );
+}
+
+export function runPythonProblem(pyodide: PyodideAPI, problem: Problem, level: number, code: string | SourceFiles): ProblemRunResult {
   const { className } = problem;
+  const { entry, sources, multiFile } = sourcesFor(problem, "python", code);
   const namespace = pyodide.globals.get("dict")();
   const output: string[] = [];
   const instances: PyProxy[] = [];
-  const describe = (error: unknown) => pythonErrorSummary(errorMessage(error), pythonSolutionFile);
+  const describe = (error: unknown) => {
+    const summary = pythonErrorIn(errorMessage(error), Object.keys(sources));
+    if (multiFile) return summary;
+    const { message, line } = summary;
+    return { message, line }
+  }
   pyodide.setStdout({ batched: (line) => output.push(line) });
 
   try {
     try {
-      pyodide.runPython(code, { globals: namespace, filename: pythonSolutionFile });
+      writePythonModules(pyodide, sources, entry);
+      pyodide.runPython(sources[entry] ?? "", { globals: namespace, filename: entry });
       pyodide.runPython(
         [
           "import json as __grindstone_json",
