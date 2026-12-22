@@ -18,7 +18,7 @@
   "levels": [
     {
       "title": "Files and sizes",
-      "prompt": "Build an in-memory file store. A file is a path, such as \"/docs/notes.txt\", and a size. Every method takes a timestamp first: an integer that only grows from one call to the next. It isn't used yet; keep the parameter so later levels fit.",
+      "prompt": "Build an in-memory file store. A file is a path, such as \"/docs/notes.txt\", and a size. Every method takes a timestamp first: an integer that only grows from one call to the next. None of this problem's methods need it, but every call passes it.",
       "methods": [
         {
           "name": "addFile",

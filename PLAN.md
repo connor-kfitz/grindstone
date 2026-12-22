@@ -33,7 +33,7 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
 
 ### Phase 3: OOP / interview problems (in progress, ahead of Phase 2)
 
-- [ ] **Progressive problems**: level 1 → 4, requirements grow
+- [x] **Progressive problems**: level 1 → 4, requirements grow
       (e.g. bank system → transfers → scheduled payments → account merging)
   - [x] Problem files in `problems/`, checked by a Zod schema: each level adds a prompt, the
         methods it introduces and its tests. A test is a call sequence on one fresh instance
@@ -48,7 +48,7 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
         level N + 1 (per language, saved under `problems` in progress), and earlier levels'
         tests keep running so a regression shows
   - [x] Problems section on the home page, separate from the drill paths and their counts
-  - [ ] More problems
+  - [x] More problems: `key-value-store`, `cloud-storage` and `task-scheduler`
 - [ ] Multi-file solutions: file tabs and imports between files (a small module loader for
       TypeScript in the worker), after single-file problems ship
 
