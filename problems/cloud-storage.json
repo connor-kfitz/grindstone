@@ -1,0 +1,246 @@
+{
+  "id": "cloud-storage",
+  "title": "Cloud storage",
+  "summary": "Grow one CloudStorage class over four levels: files and sizes, then largest files and totals by prefix, then users with a capacity, then backups you can restore.",
+  "difficulty": "medium",
+  "className": "CloudStorage",
+  "tags": ["classes", "dicts", "sorting", "strings"],
+  "languages": {
+    "python": {
+      "starter": "class CloudStorage:\n    def __init__(self):\n        pass\n\n    def add_file(self, timestamp, path, size):\n        pass\n\n    def get_file_size(self, timestamp, path):\n        pass\n\n    def delete_file(self, timestamp, path):\n        pass\n",
+      "solution": "class CloudStorage:\n    def __init__(self):\n        self.files = {}\n        self.capacities = {}\n        self.backups = {}\n\n    def _used(self, user_id):\n        return sum(file[\"size\"] for file in self.files.values() if file[\"owner\"] == user_id)\n\n    def _matching(self, prefix):\n        return [[path, file[\"size\"]] for path, file in self.files.items() if path.startswith(prefix)]\n\n    def add_file(self, timestamp, path, size):\n        if path in self.files:\n            return False\n        self.files[path] = {\"size\": size, \"owner\": None}\n        return True\n\n    def get_file_size(self, timestamp, path):\n        file = self.files.get(path)\n        return None if file is None else file[\"size\"]\n\n    def delete_file(self, timestamp, path):\n        file = self.files.pop(path, None)\n        return None if file is None else file[\"size\"]\n\n    def largest_files(self, timestamp, prefix, n):\n        ranked = sorted(self._matching(prefix), key=lambda item: (-item[1], item[0]))\n        return ranked[:n]\n\n    def total_size(self, timestamp, prefix):\n        return sum(size for _, size in self._matching(prefix))\n\n    def add_user(self, timestamp, user_id, capacity):\n        if user_id in self.capacities:\n            return False\n        self.capacities[user_id] = capacity\n        return True\n\n    def add_file_as(self, timestamp, user_id, path, size):\n        if user_id not in self.capacities or path in self.files:\n            return None\n        used = self._used(user_id)\n        if used + size > self.capacities[user_id]:\n            return None\n        self.files[path] = {\"size\": size, \"owner\": user_id}\n        return self.capacities[user_id] - used - size\n\n    def backup_user(self, timestamp, user_id):\n        if user_id not in self.capacities:\n            return None\n        owned = [[path, file[\"size\"]] for path, file in self.files.items() if file[\"owner\"] == user_id]\n        self.backups[user_id] = owned\n        return len(owned)\n\n    def restore_user(self, timestamp, user_id):\n        if user_id not in self.capacities:\n            return None\n        self.files = {path: file for path, file in self.files.items() if file[\"owner\"] != user_id}\n        restored = 0\n        for path, size in self.backups.get(user_id, []):\n            if path in self.files:\n                continue\n            self.files[path] = {\"size\": size, \"owner\": user_id}\n            restored += 1\n        return restored\n"
+    },
+    "typescript": {
+      "starter": "class CloudStorage {\n  addFile(timestamp: number, path: string, size: number): boolean {\n    return false;\n  }\n\n  getFileSize(timestamp: number, path: string): number | null {\n    return null;\n  }\n\n  deleteFile(timestamp: number, path: string): number | null {\n    return null;\n  }\n}\n",
+      "solution": "interface StoredFile {\n  size: number;\n  owner: string | null;\n}\n\nclass CloudStorage {\n  private files = new Map<string, StoredFile>();\n  private capacities = new Map<string, number>();\n  private backups = new Map<string, [string, number][]>();\n\n  private used(userId: string): number {\n    let total = 0;\n    for (const file of this.files.values()) {\n      if (file.owner === userId) total += file.size;\n    }\n    return total;\n  }\n\n  private matching(prefix: string): [string, number][] {\n    return [...this.files.entries()].filter(([path]) => path.startsWith(prefix)).map(([path, file]) => [path, file.size]);\n  }\n\n  addFile(timestamp: number, path: string, size: number): boolean {\n    if (this.files.has(path)) return false;\n    this.files.set(path, { size, owner: null });\n    return true;\n  }\n\n  getFileSize(timestamp: number, path: string): number | null {\n    return this.files.get(path)?.size ?? null;\n  }\n\n  deleteFile(timestamp: number, path: string): number | null {\n    const file = this.files.get(path);\n    if (!file) return null;\n    this.files.delete(path);\n    return file.size;\n  }\n\n  largestFiles(timestamp: number, prefix: string, n: number): [string, number][] {\n    return this.matching(prefix)\n      .sort(([leftPath, left], [rightPath, right]) => right - left || (leftPath < rightPath ? -1 : 1))\n      .slice(0, n);\n  }\n\n  totalSize(timestamp: number, prefix: string): number {\n    return this.matching(prefix).reduce((total, [, size]) => total + size, 0);\n  }\n\n  addUser(timestamp: number, userId: string, capacity: number): boolean {\n    if (this.capacities.has(userId)) return false;\n    this.capacities.set(userId, capacity);\n    return true;\n  }\n\n  addFileAs(timestamp: number, userId: string, path: string, size: number): number | null {\n    const capacity = this.capacities.get(userId);\n    if (capacity === undefined || this.files.has(path)) return null;\n    const used = this.used(userId);\n    if (used + size > capacity) return null;\n    this.files.set(path, { size, owner: userId });\n    return capacity - used - size;\n  }\n\n  backupUser(timestamp: number, userId: string): number | null {\n    if (!this.capacities.has(userId)) return null;\n    const owned: [string, number][] = [];\n    for (const [path, file] of this.files) {\n      if (file.owner === userId) owned.push([path, file.size]);\n    }\n    this.backups.set(userId, owned);\n    return owned.length;\n  }\n\n  restoreUser(timestamp: number, userId: string): number | null {\n    if (!this.capacities.has(userId)) return null;\n    for (const [path, file] of [...this.files]) {\n      if (file.owner === userId) this.files.delete(path);\n    }\n    let restored = 0;\n    for (const [path, size] of this.backups.get(userId) ?? []) {\n      if (this.files.has(path)) continue;\n      this.files.set(path, { size, owner: userId });\n      restored += 1;\n    }\n    return restored;\n  }\n}\n"
+    }
+  },
+  "levels": [
+    {
+      "title": "Files and sizes",
+      "prompt": "Build an in-memory file store. A file is a path, such as \"/docs/notes.txt\", and a size. Every method takes a timestamp first: an integer that only grows from one call to the next. It isn't used yet; keep the parameter so later levels fit.",
+      "methods": [
+        {
+          "name": "addFile",
+          "params": ["timestamp", "path", "size"],
+          "description": "Adds a file and returns true, or false if a file with that path already exists."
+        },
+        {
+          "name": "getFileSize",
+          "params": ["timestamp", "path"],
+          "description": "Returns the file's size, or null if there's no such file."
+        },
+        {
+          "name": "deleteFile",
+          "params": ["timestamp", "path"],
+          "description": "Deletes the file and returns its size, or null if there's no such file."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A file keeps its size",
+          "steps": [
+            { "call": "addFile", "args": [1, "/docs/a.txt", 10], "expected": true },
+            { "call": "getFileSize", "args": [2, "/docs/a.txt"], "expected": 10 },
+            { "call": "getFileSize", "args": [3, "/docs/b.txt"], "expected": null }
+          ]
+        },
+        {
+          "label": "A path can only be added once",
+          "steps": [
+            { "call": "addFile", "args": [1, "/docs/a.txt", 10], "expected": true },
+            { "call": "addFile", "args": [2, "/docs/a.txt", 20], "expected": false },
+            { "call": "getFileSize", "args": [3, "/docs/a.txt"], "expected": 10 }
+          ]
+        },
+        {
+          "label": "Deleting returns the file's size",
+          "steps": [
+            { "call": "addFile", "args": [1, "/docs/a.txt", 10], "expected": true },
+            { "call": "deleteFile", "args": [2, "/docs/a.txt"], "expected": 10 },
+            { "call": "getFileSize", "args": [3, "/docs/a.txt"], "expected": null },
+            { "call": "deleteFile", "args": [4, "/docs/a.txt"], "expected": null },
+            { "call": "addFile", "args": [5, "/docs/a.txt", 7], "expected": true }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Largest files and totals",
+      "prompt": "Answer questions about everything under a prefix: the files whose paths start with it. \"/docs/\" covers \"/docs/a.txt\" but not \"/img/b.png\", and \"/\" covers every file.",
+      "methods": [
+        {
+          "name": "largestFiles",
+          "params": ["timestamp", "prefix", "n"],
+          "description": "Returns up to n [path, size] pairs under the prefix, largest first. Ties go in alphabetical order of path."
+        },
+        {
+          "name": "totalSize",
+          "params": ["timestamp", "prefix"],
+          "description": "Returns the sizes of every file under the prefix added together, or 0 if there are none."
+        }
+      ],
+      "tests": [
+        {
+          "label": "The largest files come first",
+          "steps": [
+            { "call": "addFile", "args": [1, "/docs/a.txt", 10], "expected": true },
+            { "call": "addFile", "args": [2, "/docs/b.txt", 30], "expected": true },
+            { "call": "addFile", "args": [3, "/docs/c.txt", 20], "expected": true },
+            { "call": "addFile", "args": [4, "/img/d.png", 50], "expected": true },
+            { "call": "largestFiles", "args": [5, "/docs/", 2], "expected": [["/docs/b.txt", 30], ["/docs/c.txt", 20]] },
+            { "call": "largestFiles", "args": [6, "/", 10], "expected": [["/img/d.png", 50], ["/docs/b.txt", 30], ["/docs/c.txt", 20], ["/docs/a.txt", 10]] }
+          ]
+        },
+        {
+          "label": "Files of the same size go in path order",
+          "steps": [
+            { "call": "addFile", "args": [1, "/b.txt", 5], "expected": true },
+            { "call": "addFile", "args": [2, "/a.txt", 5], "expected": true },
+            { "call": "addFile", "args": [3, "/c.txt", 9], "expected": true },
+            { "call": "largestFiles", "args": [4, "/", 3], "expected": [["/c.txt", 9], ["/a.txt", 5], ["/b.txt", 5]] },
+            { "call": "largestFiles", "args": [5, "/music/", 3], "expected": [] }
+          ]
+        },
+        {
+          "label": "The total adds up everything under a prefix",
+          "steps": [
+            { "call": "addFile", "args": [1, "/docs/a.txt", 10], "expected": true },
+            { "call": "addFile", "args": [2, "/docs/b.txt", 15], "expected": true },
+            { "call": "addFile", "args": [3, "/img/c.png", 40], "expected": true },
+            { "call": "totalSize", "args": [4, "/docs/"], "expected": 25 },
+            { "call": "totalSize", "args": [5, "/"], "expected": 65 },
+            { "call": "deleteFile", "args": [6, "/docs/a.txt"], "expected": 10 },
+            { "call": "totalSize", "args": [7, "/docs/"], "expected": 15 },
+            { "call": "totalSize", "args": [8, "/music/"], "expected": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Users and capacity",
+      "prompt": "Users can now own files. Each user has a capacity, and the files they own can't add up to more than it. Files added with addFile belong to no user and have no limit. Deleting a user's file frees its space.",
+      "methods": [
+        {
+          "name": "addUser",
+          "params": ["timestamp", "userId", "capacity"],
+          "description": "Adds a user with the given capacity and returns true, or false if the user already exists."
+        },
+        {
+          "name": "addFileAs",
+          "params": ["timestamp", "userId", "path", "size"],
+          "description": "Adds a file owned by the user and returns the capacity they have left. Returns null, and adds nothing, if the user doesn't exist, the path is taken, or the file doesn't fit."
+        }
+      ],
+      "tests": [
+        {
+          "label": "A user's files must fit their capacity",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 100], "expected": true },
+            { "call": "addFileAs", "args": [2, "ana", "/ana/a.txt", 60], "expected": 40 },
+            { "call": "addFileAs", "args": [3, "ana", "/ana/b.txt", 50], "expected": null },
+            { "call": "addFileAs", "args": [4, "ana", "/ana/b.txt", 40], "expected": 0 },
+            { "call": "getFileSize", "args": [5, "/ana/b.txt"], "expected": 40 }
+          ]
+        },
+        {
+          "label": "The user must exist and the path must be free",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 100], "expected": true },
+            { "call": "addUser", "args": [2, "ana", 50], "expected": false },
+            { "call": "addFileAs", "args": [3, "bo", "/bo/a.txt", 10], "expected": null },
+            { "call": "addFile", "args": [4, "/shared.txt", 10], "expected": true },
+            { "call": "addFileAs", "args": [5, "ana", "/shared.txt", 10], "expected": null }
+          ]
+        },
+        {
+          "label": "Deleting a file frees the user's space",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 50], "expected": true },
+            { "call": "addFileAs", "args": [2, "ana", "/ana/a.txt", 50], "expected": 0 },
+            { "call": "deleteFile", "args": [3, "/ana/a.txt"], "expected": 50 },
+            { "call": "addFileAs", "args": [4, "ana", "/ana/b.txt", 30], "expected": 20 }
+          ]
+        },
+        {
+          "label": "Files without an owner have no limit",
+          "steps": [
+            { "call": "addFile", "args": [1, "/big.iso", 1000000], "expected": true },
+            { "call": "addUser", "args": [2, "ana", 10], "expected": true },
+            { "call": "addFileAs", "args": [3, "ana", "/ana/a.txt", 10], "expected": 0 },
+            { "call": "totalSize", "args": [4, "/"], "expected": 1000010 }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Backups",
+      "prompt": "Users can back up their files and restore them later. A backup records the path and size of every file the user owns, replacing their previous backup. Restoring deletes every file the user owns now, then adds back the backed-up files as theirs, skipping any path that another file has taken since.",
+      "methods": [
+        {
+          "name": "backupUser",
+          "params": ["timestamp", "userId"],
+          "description": "Backs up the user's files and returns how many there are, or null if the user doesn't exist."
+        },
+        {
+          "name": "restoreUser",
+          "params": ["timestamp", "userId"],
+          "description": "Restores the user's last backup and returns how many files came back: 0 if they have no backup. Returns null if the user doesn't exist."
+        }
+      ],
+      "tests": [
+        {
+          "label": "Restoring brings the backup back",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 100], "expected": true },
+            { "call": "addFileAs", "args": [2, "ana", "/ana/a.txt", 10], "expected": 90 },
+            { "call": "addFileAs", "args": [3, "ana", "/ana/b.txt", 20], "expected": 70 },
+            { "call": "backupUser", "args": [4, "ana"], "expected": 2 },
+            { "call": "deleteFile", "args": [5, "/ana/a.txt"], "expected": 10 },
+            { "call": "addFileAs", "args": [6, "ana", "/ana/c.txt", 30], "expected": 50 },
+            { "call": "restoreUser", "args": [7, "ana"], "expected": 2 },
+            { "call": "largestFiles", "args": [8, "/ana/", 5], "expected": [["/ana/b.txt", 20], ["/ana/a.txt", 10]] }
+          ]
+        },
+        {
+          "label": "Backups need a user",
+          "steps": [
+            { "call": "backupUser", "args": [1, "ana"], "expected": null },
+            { "call": "restoreUser", "args": [2, "ana"], "expected": null },
+            { "call": "addUser", "args": [3, "ana", 10], "expected": true },
+            { "call": "restoreUser", "args": [4, "ana"], "expected": 0 }
+          ]
+        },
+        {
+          "label": "Restoring skips paths someone else took",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 100], "expected": true },
+            { "call": "addUser", "args": [2, "bo", 100], "expected": true },
+            { "call": "addFileAs", "args": [3, "ana", "/a.txt", 10], "expected": 90 },
+            { "call": "addFileAs", "args": [4, "ana", "/b.txt", 10], "expected": 80 },
+            { "call": "backupUser", "args": [5, "ana"], "expected": 2 },
+            { "call": "deleteFile", "args": [6, "/a.txt"], "expected": 10 },
+            { "call": "addFileAs", "args": [7, "bo", "/a.txt", 5], "expected": 95 },
+            { "call": "restoreUser", "args": [8, "ana"], "expected": 1 },
+            { "call": "getFileSize", "args": [9, "/a.txt"], "expected": 5 },
+            { "call": "getFileSize", "args": [10, "/b.txt"], "expected": 10 }
+          ]
+        },
+        {
+          "label": "A new backup replaces the old one",
+          "steps": [
+            { "call": "addUser", "args": [1, "ana", 100], "expected": true },
+            { "call": "addFileAs", "args": [2, "ana", "/ana/a.txt", 10], "expected": 90 },
+            { "call": "backupUser", "args": [3, "ana"], "expected": 1 },
+            { "call": "addFileAs", "args": [4, "ana", "/ana/b.txt", 20], "expected": 70 },
+            { "call": "backupUser", "args": [5, "ana"], "expected": 2 },
+            { "call": "deleteFile", "args": [6, "/ana/a.txt"], "expected": 10 },
+            { "call": "deleteFile", "args": [7, "/ana/b.txt"], "expected": 20 },
+            { "call": "restoreUser", "args": [8, "ana"], "expected": 2 },
+            { "call": "totalSize", "args": [9, "/"], "expected": 30 }
+          ]
+        }
+      ]
+    }
+  ]
+}
