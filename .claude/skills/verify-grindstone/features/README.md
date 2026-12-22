@@ -5,7 +5,7 @@ how a user reaches it, and what proves it works.
 
 ## Baseline preconditions
 
-- Drill files in `drills/` are valid (`pnpm verify:doctor`).
+- Drill files in `drills/` and problem files in `problems/` are valid (`pnpm verify:doctor`, `pnpm validate:drills`).
 - The app runs on `http://localhost:3100` (started or reused by `pnpm verify`).
 - No signed-in state exists yet: every page is public. Progress lives in the browser's
   localStorage, and each Playwright test starts with it empty.
@@ -42,3 +42,4 @@ behavior, then exactly four H2 sections in this order:
 
 - [Home](./home.md): the dashboard: Continue card, activity, topic filters and the drill list.
 - [Solve a drill](./solve-drill.md): the drill page, where code runs against the tests.
+- [Solve a problem](./solve-problem.md): the problem page, where one class grows across levels.

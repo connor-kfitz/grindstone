@@ -46,3 +46,9 @@ export interface ProblemRunResult {
   outcomes: ProblemTestOutcome[];
   loadError?: RunError;
 }
+
+export interface LevelOutcomes<Outcome = ProblemTestOutcome> {
+  level: number;
+  outcomes: Outcome[];
+  passed: number;
+}

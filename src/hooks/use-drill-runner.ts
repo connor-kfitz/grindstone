@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 
 import { onRunnerCrash, onRunnerMessage, postToRunner, readPythonStatus, resetRunner, subscribeToPythonStatus, takeRunId } from "@/lib/runner-worker";
 import type { Drill } from "@/types/drill.types";
-import type { DrillLanguageId, PythonRuntimeStatus, RunState } from "@/types/runner.types";
+import type { DrillLanguageId, DrillRunResult, PythonRuntimeStatus, RunResult, RunState, RunTarget } from "@/types/runner.types";
 
 export const runTimeoutMs = 5000;
 
@@ -14,17 +14,17 @@ export function usePythonStatus() {
   return useSyncExternalStore(subscribeToPythonStatus, readPythonStatus, coldOnServer);
 }
 
-export function useDrillRunner(drill: Drill) {
+export function useRunner<Result extends RunResult>() {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeRunRef = useRef<{ id: number; language: DrillLanguageId; code: string } | null>(null);
-  const [state, setState] = useState<RunState>({ status: "idle" });
+  const [state, setState] = useState<RunState<Result>>({ status: "idle" });
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
   }, []);
 
-  const finish = useCallback((next: RunState) => {
+  const finish = useCallback((next: RunState<Result>) => {
     clearTimer();
     activeRunRef.current = null;
     setState(next);
@@ -45,7 +45,7 @@ export function useDrillRunner(drill: Drill) {
       }
 
       finish(message.kind === "finished"
-        ? { status: "done", result: message.result, code: activeRun.code }
+        ? { status: "done", result: message.result as Result, code: activeRun.code }
         : { status: "error", message: message.error });
     });
     const stopCrashListener = onRunnerCrash((message) => {
@@ -61,14 +61,22 @@ export function useDrillRunner(drill: Drill) {
     }
   }, [clearTimer, finish]);
 
-  const run = useCallback((language: DrillLanguageId, code: string) => {
+  const run = useCallback((language: DrillLanguageId, code: string, target: RunTarget) => {
     if (activeRunRef.current) resetRunner();
     clearTimer();
     const id = takeRunId();
     activeRunRef.current = { id, language, code }
     setState({ status: language === "python" && readPythonStatus() !== "ready" ? "loading" : "running" });
-    postToRunner({ kind: "run", id, language, drill, code });
-  }, [clearTimer, drill]);
+    postToRunner({ kind: "run", id, language, target, code });
+  }, [clearTimer]);
 
   return { state, run }
+}
+
+export function useDrillRunner(drill: Drill) {
+  const { state, run } = useRunner<DrillRunResult>();
+  const runDrill = useCallback((language: DrillLanguageId, code: string) => {
+    run(language, code, { kind: "drill", drill });
+  }, [drill, run]);
+  return { state, run: runDrill }
 }

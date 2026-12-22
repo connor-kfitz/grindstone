@@ -14,6 +14,22 @@ export interface RunRecord {
   at: Date;
 }
 
+export interface ProblemRunRecord {
+  problemId: string;
+  language: DrillLanguageId;
+  level: number;
+  passed: boolean;
+  counted: boolean;
+  at: Date;
+}
+
+export interface ProblemLevelState {
+  passed: number;
+  current: number;
+  total: number;
+  solved: boolean;
+}
+
 export type DrillStatus = Record<DrillLanguageId, boolean>;
 
 export interface TopicSummary {

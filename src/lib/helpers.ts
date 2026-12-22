@@ -1,7 +1,7 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
-import type { LeveledTest, Problem } from "@/types/problem.types";
-import type { ActivityDay, DrillFilters, DrillStatus, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
-import type { DrillLanguageId, DrillRunResult, JsonValue, LanguageInfo, RunError } from "@/types/runner.types";
+import type { LeveledTest, LevelOutcomes, Problem, ProblemMethod } from "@/types/problem.types";
+import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
+import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
 
 function pythonString(text: string) {
   const quote = text.includes("'") && !text.includes("\"") ? "\"" : "'";
@@ -53,9 +53,9 @@ export function clipOutput(output: string, limit = 2000) {
   return trimmed.length > limit ? `${trimmed.slice(0, limit)}\n… output cut off after ${limit} characters` : trimmed;
 }
 
-export function resultSummary({ outcomes, loadError }: DrillRunResult) {
+export function resultSummary({ outcomes, loadError }: RunResult) {
   if (loadError) return "No tests ran: your code has an error.";
-  const passed = outcomes.filter((outcome) => outcome.passed).length;
+  const passed = outcomes.filter((outcome: { passed: boolean }) => outcome.passed).length;
   if (passed === outcomes.length) return `All ${outcomes.length} tests passed`;
   return `${passed} of ${outcomes.length} tests passed`;
 }
@@ -92,6 +92,49 @@ export function methodNameIn(name: string, language: DrillLanguageId) {
 
 export function testsUpTo(problem: Pick<Problem, "levels">, level: number): LeveledTest[] {
   return problem.levels.slice(0, level).flatMap((entry, index) => entry.tests.map((test) => ({ ...test, level: index + 1 })));
+}
+
+export function methodSignature(method: Pick<ProblemMethod, "name" | "params">, language: DrillLanguageId) {
+  return `${methodNameIn(method.name, language)}(${method.params.map((param) => methodNameIn(param, language)).join(", ")})`;
+}
+
+export function outcomesByLevel<Outcome extends { level: number; passed: boolean }>(outcomes: Outcome[]): LevelOutcomes<Outcome>[] {
+  const levels = [...new Set(outcomes.map((outcome) => outcome.level))].sort((left, right) => left - right);
+  return levels.map((level) => {
+    const inLevel = outcomes.filter((outcome) => outcome.level === level);
+    return { level, outcomes: inLevel, passed: inLevel.filter((outcome) => outcome.passed).length }
+  });
+}
+
+export function problemLevelState(progress: ProgressData, problem: Pick<Problem, "id" | "levels">, language: DrillLanguageId): ProblemLevelState {
+  const total = problem.levels.length;
+  const passed = Math.min(progress.problems[problem.id]?.[language]?.level ?? 0, total);
+  return { passed, current: Math.min(passed + 1, total), total, solved: passed === total }
+}
+
+export function problemStatus(progress: ProgressData, problem: Pick<Problem, "id" | "levels">): DrillStatus {
+  return byLanguage((language) => problemLevelState(progress, problem, language).solved);
+}
+
+export function withProblemRun(progress: ProgressData, run: ProblemRunRecord): ProgressData {
+  const problem = progress.problems[run.problemId] ?? {}
+  const previous = problem[run.language];
+  const day = dateKey(run.at);
+  return {
+    ...progress,
+    problems: {
+      ...progress.problems,
+      [run.problemId]: {
+        ...problem,
+        [run.language]: {
+          attempts: (previous?.attempts ?? 0) + 1,
+          level: Math.max(previous?.level ?? 0, run.passed ? run.level : 0),
+          lastRunAt: run.at.toISOString()
+        }
+      }
+    },
+    days: run.counted ? { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 } : progress.days
+  }
 }
 
 export const drillTopics: { topic: DrillTopic; label: string }[] = [
@@ -139,7 +182,7 @@ export function drillPath(drills: DrillSummary[], drill: Pick<DrillSummary, "top
 }
 
 export function emptyProgress(): ProgressData {
-  return { version: 1, drills: {}, days: {}, last: null }
+  return { version: 1, drills: {}, problems: {}, days: {}, last: null }
 }
 
 export function dateKey(date: Date) {

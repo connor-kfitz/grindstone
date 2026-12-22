@@ -1,6 +1,8 @@
 import type { Monaco, OnMount } from "@monaco-editor/react";
 import type { ReactNode, Ref } from "react";
 import type { Drill } from "@/types/drill.types";
+import type { Problem, ProblemRunResult } from "@/types/problem.types";
+import type { ProblemLevelState } from "@/types/progress.types";
 import type { CodeEditorHandle, CodeIssue, DrillLanguageId, RunState } from "@/types/runner.types";
 
 export interface CodeEditorProps {
@@ -27,4 +29,20 @@ export interface DrillResultsProps {
 export interface MountedEditor {
   editor: Parameters<OnMount>[0];
   monaco: Monaco;
+}
+
+export interface ProblemLevelsProps {
+  problem: Problem;
+  language: DrillLanguageId;
+  levels: ProblemLevelState;
+}
+
+export interface ProblemResultsProps {
+  problem: Problem;
+  language: DrillLanguageId;
+  level: number;
+  code: string;
+  state: RunState<ProblemRunResult>;
+  blocked: CodeIssue | null;
+  onFocusLine: (line: number) => void;
 }
