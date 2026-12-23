@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { progressSchema, reviewSchema } from "@/lib/progress";
-import type { DrillDifficulty, DrillSummary, DrillTopic } from "@/types/drill.types";
+import type { Drill, DrillDifficulty, DrillSummary, DrillTopic } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 
 export type ProgressData = z.infer<typeof progressSchema>;
@@ -20,6 +20,21 @@ export interface RunRecord {
   passed: boolean;
   counted: boolean;
   at: Date;
+}
+
+export interface FlashRecord extends Omit<RunRecord, "counted"> {
+  attempted: boolean;
+}
+
+export interface FlashResult {
+  passed: boolean;
+  seconds: number;
+}
+
+export interface FlashSessionState {
+  language: DrillLanguageId;
+  drills: Drill[];
+  results: FlashResult[];
 }
 
 export interface DraftUndo {

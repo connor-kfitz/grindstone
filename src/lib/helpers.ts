@@ -1,6 +1,6 @@
 import type { Drill, DrillFile, DrillParameters, DrillPath, DrillSummary, DrillTopic, DrillVariation } from "@/types/drill.types";
 import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemFiles, ProblemMethod, ProblemSummary, SourceFiles } from "@/types/problem.types";
-import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, ReviewState, RunRecord, ScheduledReview, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
+import type { ActivityDay, DrillFilters, DrillStatus, FlashRecord, ProblemLevelState, ProblemRunRecord, ProgressData, ReviewState, RunRecord, ScheduledReview, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
 
 function pythonString(text: string) {
@@ -318,13 +318,17 @@ export function reviewNote(review: ReviewState | undefined, passed: boolean, tod
   return `This drill comes back for review ${when}.`;
 }
 
+function withReview(progress: ProgressData, { drillId, language, passed, at }: Omit<RunRecord, "counted">): ProgressData {
+  const review = nextReview(progress.reviews[drillId]?.[language], passed, at);
+  return review ? { ...progress, reviews: { ...progress.reviews, [drillId]: { ...progress.reviews[drillId], [language]: review } } } : progress;
+}
+
 export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
   const drill = progress.drills[run.drillId] ?? {}
   const previous = drill[run.language];
-  const review = run.counted ? nextReview(progress.reviews[run.drillId]?.[run.language], run.passed, run.at) : undefined;
   const day = dateKey(run.at);
   return {
-    ...progress,
+    ...(run.counted ? withReview(progress, run) : progress),
     drills: {
       ...progress.drills,
       [run.drillId]: {
@@ -337,9 +341,37 @@ export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
       }
     },
     days: run.counted ? { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 } : progress.days,
-    reviews: review ? { ...progress.reviews, [run.drillId]: { ...progress.reviews[run.drillId], [run.language]: review } } : progress.reviews,
     last: { drillId: run.drillId, language: run.language }
   }
+}
+
+export const flashSessionSize = 5;
+
+export const flashSeconds = 60;
+
+export function flashDrills<T extends DrillSummary>(drills: T[], progress: ProgressData, language: DrillLanguageId, today: Date): T[] {
+  const ordered = inPathOrder(drills);
+  const review = (drill: T) => progress.reviews[drill.id]?.[language];
+  const lastRun = (drill: T) => progress.drills[drill.id]?.[language]?.lastRunAt ?? "";
+  const due = ordered.filter((drill) => isReviewDue(review(drill), today)).sort((left, right) => (review(left)?.due ?? "").localeCompare(review(right)?.due ?? ""));
+  const others = ordered.filter((drill) => !due.includes(drill));
+  const solved = others.filter((drill) => drillStatus(progress, drill.id)[language]).sort((left, right) => lastRun(left).localeCompare(lastRun(right)));
+  const unsolved = others.filter((drill) => !solved.includes(drill));
+  return [...due, ...solved, ...unsolved].slice(0, flashSessionSize);
+}
+
+export function withOtherVariation(drill: Drill, shown: string, random: number): Drill {
+  const current = withVariation(drill, shown).variation;
+  const others = drill.variations.filter((entry) => entry.variation !== current);
+  return withVariation(drill, others[Math.floor(random * others.length)]?.variation ?? current);
+}
+
+export function withFlashResult(progress: ProgressData, { attempted, ...run }: FlashRecord): ProgressData {
+  return attempted ? { ...withRun(progress, { ...run, counted: true }), last: progress.last } : withReview(progress, run);
+}
+
+export function clockTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 export function drillStatus(progress: ProgressData, drillId: string): DrillStatus {

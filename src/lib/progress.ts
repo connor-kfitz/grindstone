@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { emptyProgress, withProblemRun, withRun } from "@/lib/helpers";
-import type { ProblemRunRecord, ProgressData, RunRecord } from "@/types/progress.types";
+import { emptyProgress, withFlashResult, withProblemRun, withRun } from "@/lib/helpers";
+import type { FlashRecord, ProblemRunRecord, ProgressData, RunRecord } from "@/types/progress.types";
 
 export const progressStorageKey = "grindstone:progress";
 
@@ -67,6 +67,10 @@ function saveProgress(next: (progress: ProgressData) => ProgressData) {
 
 export function recordRun(run: RunRecord) {
   saveProgress((progress) => withRun(progress, run));
+}
+
+export function recordFlashResult(run: FlashRecord) {
+  saveProgress((progress) => withFlashResult(progress, run));
 }
 
 export function recordProblemRun(run: ProblemRunRecord) {

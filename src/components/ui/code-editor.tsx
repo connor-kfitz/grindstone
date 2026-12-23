@@ -66,11 +66,12 @@ function releaseTabOnEscape(editor: MountedEditor["editor"]) {
   editor.onDidBlurEditorText(() => editor.updateOptions({ tabFocusMode: false }));
 }
 
-export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun, siblings }: CodeEditorProps) {
+export function CodeEditor({ ref, label, description, language, path, value, onChange, issues = [], onRun, onReady, readOnly = false, siblings }: CodeEditorProps) {
   const id = useId();
   const [mounted, setMounted] = useState<MountedEditor | null>(null);
   const [session, setSession] = useState(0);
   const onRunRef = useRef(onRun);
+  const onReadyRef = useRef(onReady);
   const siblingsRef = useRef(siblings);
 
   useEffect(() => () => {
@@ -80,8 +81,9 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
 
   useEffect(() => {
     onRunRef.current = onRun;
+    onReadyRef.current = onReady;
     siblingsRef.current = siblings;
-  }, [onRun, siblings]);
+  }, [onRun, onReady, siblings]);
 
   useImperativeHandle(ref, () => ({
     focusLine(line: number) {
@@ -97,6 +99,10 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.());
     setMounted({ editor, monaco });
   }
+
+  useEffect(() => {
+    if (mounted) onReadyRef.current?.();
+  }, [mounted]);
 
   useEffect(() => {
     if (!mounted || !siblings) return;
@@ -140,6 +146,8 @@ export function CodeEditor({ ref, label, description, language, path, value, onC
           loading={<div className="flex size-full flex-col gap-2.5 px-4 py-2"><span className="sr-only">Loading editor…</span>{[60, 35, 48].map((width) => <span key={width} aria-hidden className="h-3 animate-pulse rounded bg-muted/60 motion-reduce:animate-none" style={{ width: `${width}%` }}/>)}</div>}
           options={{
             ariaLabel: label,
+            readOnly,
+            domReadOnly: readOnly,
             fontFamily: "var(--font-mono), ui-monospace, monospace",
             fontSize: 14,
             minimap: { enabled: false },
