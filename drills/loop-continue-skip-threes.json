@@ -1,27 +1,36 @@
 {
   "id": "loop-continue-skip-threes",
   "title": "Skip an iteration with continue",
-  "prompt": "Add up the numbers from 1 to n, skipping any number divisible by 3. Use continue to skip them.",
+  "prompt": "Add up the numbers from 1 to n, skipping any number divisible by {{divisor}}. Use continue to skip them.",
   "difficulty": "easy",
   "topic": "loops",
   "step": 7,
   "tags": ["loops", "continue"],
+  "parameters": { "divisor": 3, "snakeName": "threes", "camelName": "Threes" },
   "languages": {
     "python": {
-      "functionName": "sum_skipping_threes",
-      "starter": "def sum_skipping_threes(n):\n    pass\n",
-      "solution": "def sum_skipping_threes(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 3 == 0:\n            continue\n        total += i\n    return total\n"
+      "functionName": "sum_skipping_{{snakeName}}",
+      "starter": "def sum_skipping_{{snakeName}}(n):\n    pass\n",
+      "solution": "def sum_skipping_{{snakeName}}(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % {{divisor}} == 0:\n            continue\n        total += i\n    return total\n"
     },
     "typescript": {
-      "functionName": "sumSkippingThrees",
-      "starter": "function sumSkippingThrees(n: number): number {\n  return 0;\n}\n",
-      "solution": "function sumSkippingThrees(n: number): number {\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    if (i % 3 === 0) {\n      continue;\n    }\n    total += i;\n  }\n  return total;\n}\n"
+      "functionName": "sumSkipping{{camelName}}",
+      "starter": "function sumSkipping{{camelName}}(n: number): number {\n  return 0;\n}\n",
+      "solution": "function sumSkipping{{camelName}}(n: number): number {\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    if (i % {{divisor}} === 0) {\n      continue;\n    }\n    total += i;\n  }\n  return total;\n}\n"
     }
   },
   "tests": [
     { "args": [10], "expected": 37 },
     { "args": [3], "expected": 3 },
     { "args": [2], "expected": 3 },
-    { "args": [0], "expected": 0 }
+    { "args": [0], "expected": 0 },
+    { "args": [20], "expected": 147 }
+  ],
+  "variations": [
+    { "parameters": { "divisor": 2, "snakeName": "twos", "camelName": "Twos" }, "expected": [25, 4, 1, 0, 100] },
+    { "parameters": { "divisor": 4, "snakeName": "fours", "camelName": "Fours" }, "expected": [43, 6, 3, 0, 150] },
+    { "parameters": { "divisor": 5, "snakeName": "fives", "camelName": "Fives" }, "expected": [40, 6, 3, 0, 160] },
+    { "parameters": { "divisor": 7, "snakeName": "sevens", "camelName": "Sevens" }, "expected": [48, 6, 3, 0, 189] },
+    { "parameters": { "divisor": 10, "snakeName": "tens", "camelName": "Tens" }, "expected": [45, 6, 3, 0, 180] }
   ]
 }

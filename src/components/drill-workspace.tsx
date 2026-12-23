@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { CalendarClockIcon, CheckIcon, Loader2Icon } from "lucide-react";
+import { CalendarClockIcon, CheckIcon, Loader2Icon, RefreshCwIcon } from "lucide-react";
 
 import { useSearchParams } from "next/navigation";
 
@@ -17,26 +17,28 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
-import { useDraft } from "@/hooks/use-draft";
+import { useDraft, useDrillVariation } from "@/hooks/use-draft";
 import { useDrillRunner, usePythonStatus } from "@/hooks/use-drill-runner";
 import { useModifierKey } from "@/hooks/use-modifier-key";
 import { useProgress, useToday } from "@/hooks/use-progress";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
-import { readDraft, writeDraft } from "@/lib/drafts";
-import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isReviewDue, isSyntaxError, languageInfo, languageLabel, parseLanguage, reviewNote } from "@/lib/helpers";
+import { restoreDraft, startFresh } from "@/lib/drafts";
+import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isReviewDue, isSyntaxError, languageInfo, languageLabel, parseLanguage, reviewNote, variationNumber } from "@/lib/helpers";
 import { readProgress, recordRun } from "@/lib/progress";
 import { warmPython } from "@/lib/runner-worker";
 import type { Drill, DrillSummary } from "@/types/drill.types";
+import type { DraftUndo } from "@/types/progress.types";
 import type { CodeEditorHandle, DrillLanguageId } from "@/types/runner.types";
 
 const pythonStatusLabels = { cold: "Python starts on first run", loading: "Loading Python…", ready: "Python ready" }
 
-export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSummary | null }) {
+export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: DrillSummary | null }) {
+  const drill = useDrillVariation(source);
   const searchParams = useSearchParams();
   const [language, setLanguage] = useState<DrillLanguageId>(() => parseLanguage(searchParams.get("lang")) ?? "python");
   const starter = drill.languages[language].starter;
-  const [code, setCode] = useDraft(drill.id, language, starter);
-  const [undo, setUndo] = useState<{ language: DrillLanguageId; code: string } | null>(null);
+  const [code, setCode] = useDraft(drill.id, language, starter, drill.variation);
+  const [undo, setUndo] = useState<DraftUndo | null>(null);
   const [blockedCode, setBlockedCode] = useState<string | null>(null);
   const editorRef = useRef<CodeEditorHandle>(null);
   const countedRef = useRef<string | null>(null);
@@ -58,7 +60,8 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   const issues = useMemo(() => (syntaxIssue ? [syntaxIssue] : []), [syntaxIssue]);
   const busy = state.status === "loading" || state.status === "running";
   const blocked = blockedCode === code ? syntaxIssue : null;
-  const canUndo = undo?.language === language && code === starter;
+  const canUndo = undo?.language === language && undo.shownIn === drill.variation && code === starter;
+  const undoesVariation = undo?.variation !== undo?.shownIn;
 
   useEffect(() => {
     if (language !== "python") return;
@@ -72,21 +75,18 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
     const timer = setTimeout(() => {
       window.history.replaceState(null, "", `?lang=${requested}`);
       setLanguage(requested);
-      if (!isReviewDue(readProgress().reviews[drill.id]?.[requested], new Date())) return;
+      if (!isReviewDue(readProgress().reviews[source.id]?.[requested], new Date())) return;
       countedRef.current = null;
-      const draft = readDraft(drill.id, requested);
-      if (draft === null) return;
-      setUndo({ language: requested, code: draft });
-      writeDraft(drill.id, requested, null);
+      setUndo(startFresh(source, requested));
     }, 0);
     return () => clearTimeout(timer);
-  }, [drill.id, searchParams]);
+  }, [source, searchParams]);
 
   useEffect(() => {
     if (state.status !== "done" || recordedRef.current === state || isSyntaxError(state.result.loadError)) return;
     recordedRef.current = state;
     const { result } = state;
-    const fingerprint = `${result.language}\n${state.code}`;
+    const fingerprint = `${result.language}\n${drill.variation}\n${state.code}`;
     const counted = state.code.trim() !== drill.languages[result.language].starter.trim() && countedRef.current !== fingerprint;
     if (counted) countedRef.current = fingerprint;
     recordRun({ drillId: drill.id, language: result.language, passed: result.passed, counted, at: new Date() });
@@ -104,7 +104,7 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
 
   const resetCode = () => {
     if (code === starter) return;
-    setUndo({ language, code });
+    setUndo({ language, shownIn: drill.variation, variation: drill.variation, code });
     setCode(starter);
   }
 
@@ -118,6 +118,15 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
               <CalendarClockIcon aria-hidden/>
               Due for review
             </Badge>
+          )}
+          {drill.variations.length > 0 && (
+            <>
+              <Button variant="outline" disabled={busy} onClick={() => setUndo(startFresh(source, language))}>
+                <RefreshCwIcon data-icon="inline-start" aria-hidden/>
+                New variation
+              </Button>
+              <p className="text-xs text-muted-foreground">{`Variation ${variationNumber(drill)} of ${drill.variations.length}`}</p>
+            </>
           )}
         </div>
         {language === "python" && (
@@ -156,15 +165,15 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
         {canUndo
           ? (
             <Button variant="outline" onClick={() => {
-              setCode(undo.code);
+              restoreDraft(drill.id, undo);
               setUndo(null);
             }}>
-              Undo reset
+              {undoesVariation ? "Undo new variation" : "Undo reset"}
             </Button>
           )
           : <Button variant="ghost" disabled={code === starter} onClick={resetCode}>Reset code</Button>}
         <p aria-live="polite" className="text-xs text-muted-foreground">
-          {canUndo ? "Code reset to the starter." : code !== starter ? "Draft saved in this browser." : ""}
+          {canUndo ? (undoesVariation ? "New variation, with the starter code." : "Code reset to the starter.") : code !== starter ? "Draft saved in this browser." : ""}
         </p>
       </div>
 
@@ -219,7 +228,7 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
               </div>
             )}
             {offerSolution && !passedHere && (
-              <details className="rounded-lg border px-3 py-2 text-sm">
+              <details key={drill.variation} className="rounded-lg border px-3 py-2 text-sm">
                 <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Stuck? Show a reference solution</summary>
                 <pre className="mt-2 overflow-auto rounded-md bg-background/60 p-3 font-mono text-xs leading-relaxed">{drill.languages[language].solution}</pre>
               </details>

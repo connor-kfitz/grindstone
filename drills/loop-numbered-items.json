@@ -1,26 +1,34 @@
 {
   "id": "loop-numbered-items",
   "title": "Loop with an index",
-  "prompt": "Return each item prefixed with its position, counting from 1, like \"1. apple\". Try enumerate() in Python and entries() or an index in TypeScript.",
+  "prompt": "Return each item prefixed with its position, counting from {{start}}, like \"{{start}}{{mark}} apple\". Try enumerate() in Python and entries() or an index in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
   "step": 6,
   "tags": ["loops", "enumerate", "strings"],
+  "parameters": { "start": 1, "mark": "." },
   "languages": {
     "python": {
       "functionName": "numbered",
       "starter": "def numbered(items):\n    pass\n",
-      "solution": "def numbered(items):\n    result = []\n    for index, item in enumerate(items, start=1):\n        result.append(f\"{index}. {item}\")\n    return result\n"
+      "solution": "def numbered(items):\n    result = []\n    for index, item in enumerate(items, start={{start}}):\n        result.append(f\"{index}{{mark}} {item}\")\n    return result\n"
     },
     "typescript": {
       "functionName": "numbered",
       "starter": "function numbered(items: string[]): string[] {\n  return [];\n}\n",
-      "solution": "function numbered(items: string[]): string[] {\n  const result: string[] = [];\n  items.forEach((item, index) => {\n    result.push(`${index + 1}. ${item}`);\n  });\n  return result;\n}\n"
+      "solution": "function numbered(items: string[]): string[] {\n  const result: string[] = [];\n  items.forEach((item, index) => {\n    result.push(`${index + {{start}}}{{mark}} ${item}`);\n  });\n  return result;\n}\n"
     }
   },
   "tests": [
     { "args": [["apple", "banana"]], "expected": ["1. apple", "2. banana"] },
     { "args": [["x"]], "expected": ["1. x"] },
     { "args": [[]], "expected": [] }
+  ],
+  "variations": [
+    { "parameters": { "start": 10, "mark": "." }, "expected": [["10. apple", "11. banana"], ["10. x"], []] },
+    { "parameters": { "start": 1, "mark": ")" }, "expected": [["1) apple", "2) banana"], ["1) x"], []] },
+    { "parameters": { "start": 5, "mark": ":" }, "expected": [["5: apple", "6: banana"], ["5: x"], []] },
+    { "parameters": { "start": 100, "mark": " -" }, "expected": [["100 - apple", "101 - banana"], ["100 - x"], []] },
+    { "parameters": { "start": 3, "mark": ")" }, "expected": [["3) apple", "4) banana"], ["3) x"], []] }
   ]
 }

@@ -10,6 +10,8 @@ function coldOnServer(): PythonRuntimeStatus {
   return "cold";
 }
 
+const notRunYet: RunState = { status: "idle" }
+
 export function usePythonStatus() {
   return useSyncExternalStore(subscribeToPythonStatus, readPythonStatus, coldOnServer);
 }
@@ -75,8 +77,10 @@ export function useRunner<Result extends RunResult>() {
 
 export function useDrillRunner(drill: Drill) {
   const { state, run } = useRunner<DrillRunResult>();
+  const [ranVariation, setRanVariation] = useState(drill.variation);
   const runDrill = useCallback((language: DrillLanguageId, code: string) => {
+    setRanVariation(drill.variation);
     run(language, code, { kind: "drill", drill });
   }, [drill, run]);
-  return { state, run: runDrill }
+  return { state: ranVariation === drill.variation ? state : notRunYet, run: runDrill }
 }

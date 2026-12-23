@@ -22,6 +22,13 @@ export interface RunRecord {
   at: Date;
 }
 
+export interface DraftUndo {
+  language: DrillLanguageId;
+  shownIn: string;
+  variation: string;
+  code: string | null;
+}
+
 export interface ProblemRunRecord {
   problemId: string;
   language: DrillLanguageId;

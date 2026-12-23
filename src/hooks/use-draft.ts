@@ -1,14 +1,21 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-import { readDraft, subscribeToDrafts, writeDraft } from "@/lib/drafts";
+import { readDraft, readVariation, subscribeToDrafts, writeDraft } from "@/lib/drafts";
+import { withVariation } from "@/lib/helpers";
+import type { Drill } from "@/types/drill.types";
 import type { DraftFile, SourceFiles } from "@/types/problem.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 
-export function useDraft(drillId: string, language: DrillLanguageId, starter: string) {
-  const code = useSyncExternalStore(subscribeToDrafts, () => readDraft(drillId, language) ?? starter, () => starter);
+export function useDrillVariation(drill: Drill) {
+  const variation = useSyncExternalStore(subscribeToDrafts, () => readVariation(drill.id), () => "");
+  return useMemo(() => withVariation(drill, variation), [drill, variation]);
+}
+
+export function useDraft(drillId: string, language: DrillLanguageId, starter: string, variation: string) {
+  const code = useSyncExternalStore(subscribeToDrafts, () => readDraft(drillId, language, variation) ?? starter, () => starter);
   const setCode = useCallback((next: string) => {
-    writeDraft(drillId, language, next === starter ? null : next);
-  }, [drillId, language, starter]);
+    writeDraft(drillId, language, next === starter ? null : next, variation);
+  }, [drillId, language, starter, variation]);
   return [code, setCode] as const;
 }
 

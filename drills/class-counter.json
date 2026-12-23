@@ -1,26 +1,34 @@
 {
   "id": "class-counter",
   "title": "Keep state between method calls",
-  "prompt": "Finish the Counter class: a count field that starts at 0, an increment() method that adds 1, and a reset() method that sets it back to 0. The function below the class, which drives it, is already written.",
+  "prompt": "Finish the Counter class: a count field that starts at {{start}}, an increment() method that adds {{amount}}, and a reset() method that sets it back to {{start}}. The function below the class, which drives it, is already written.",
   "difficulty": "easy",
   "topic": "classes",
   "step": 8,
   "tags": ["classes", "fields", "methods"],
+  "parameters": { "start": 0, "amount": 1 },
   "languages": {
     "python": {
       "functionName": "run_counter",
       "starter": "class Counter:\n    pass\n\n\ndef run_counter(actions):\n    counter = Counter()\n    for action in actions:\n        if action == \"increment\":\n            counter.increment()\n        elif action == \"reset\":\n            counter.reset()\n    return counter.count\n",
-      "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self):\n        self.count += 1\n\n    def reset(self):\n        self.count = 0\n\n\ndef run_counter(actions):\n    counter = Counter()\n    for action in actions:\n        if action == \"increment\":\n            counter.increment()\n        elif action == \"reset\":\n            counter.reset()\n    return counter.count\n"
+      "solution": "class Counter:\n    def __init__(self):\n        self.count = {{start}}\n\n    def increment(self):\n        self.count += {{amount}}\n\n    def reset(self):\n        self.count = {{start}}\n\n\ndef run_counter(actions):\n    counter = Counter()\n    for action in actions:\n        if action == \"increment\":\n            counter.increment()\n        elif action == \"reset\":\n            counter.reset()\n    return counter.count\n"
     },
     "typescript": {
       "functionName": "runCounter",
       "starter": "class Counter {\n}\n\nfunction runCounter(actions: string[]): number {\n  const counter = new Counter();\n  for (const action of actions) {\n    if (action === \"increment\") {\n      counter.increment();\n    } else if (action === \"reset\") {\n      counter.reset();\n    }\n  }\n  return counter.count;\n}\n",
-      "solution": "class Counter {\n  count = 0;\n\n  increment(): void {\n    this.count += 1;\n  }\n\n  reset(): void {\n    this.count = 0;\n  }\n}\n\nfunction runCounter(actions: string[]): number {\n  const counter = new Counter();\n  for (const action of actions) {\n    if (action === \"increment\") {\n      counter.increment();\n    } else if (action === \"reset\") {\n      counter.reset();\n    }\n  }\n  return counter.count;\n}\n"
+      "solution": "class Counter {\n  count = {{start}};\n\n  increment(): void {\n    this.count += {{amount}};\n  }\n\n  reset(): void {\n    this.count = {{start}};\n  }\n}\n\nfunction runCounter(actions: string[]): number {\n  const counter = new Counter();\n  for (const action of actions) {\n    if (action === \"increment\") {\n      counter.increment();\n    } else if (action === \"reset\") {\n      counter.reset();\n    }\n  }\n  return counter.count;\n}\n"
     }
   },
   "tests": [
     { "args": [["increment", "increment", "increment"]], "expected": 3 },
     { "args": [["increment", "reset", "increment"]], "expected": 1 },
     { "args": [[]], "expected": 0 }
+  ],
+  "variations": [
+    { "parameters": { "start": 10, "amount": 1 }, "expected": [13, 11, 10] },
+    { "parameters": { "start": 0, "amount": 5 }, "expected": [15, 5, 0] },
+    { "parameters": { "start": 100, "amount": 10 }, "expected": [130, 110, 100] },
+    { "parameters": { "start": 1, "amount": 2 }, "expected": [7, 3, 1] },
+    { "parameters": { "start": 3, "amount": 3 }, "expected": [12, 6, 3] }
   ]
 }
