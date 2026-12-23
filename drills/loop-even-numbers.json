@@ -1,26 +1,35 @@
 {
   "id": "loop-even-numbers",
   "title": "Loop with a step",
-  "prompt": "Return every even number from 0 up to and including n, counting up by 2. Use range(start, stop, step) in Python and i += 2 in TypeScript.",
+  "prompt": "Return every {{numbers}} from {{start}} up to and including n, counting up by {{step}}. Use range(start, stop, step) in Python and i += {{step}} in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
   "step": 2,
   "tags": ["loops", "ranges"],
+  "parameters": { "numbers": "even number", "start": 0, "step": 2, "snakeName": "even_numbers", "camelName": "evenNumbers" },
   "languages": {
     "python": {
-      "functionName": "even_numbers",
-      "starter": "def even_numbers(n):\n    pass\n",
-      "solution": "def even_numbers(n):\n    result = []\n    for i in range(0, n + 1, 2):\n        result.append(i)\n    return result\n"
+      "functionName": "{{snakeName}}",
+      "starter": "def {{snakeName}}(n):\n    pass\n",
+      "solution": "def {{snakeName}}(n):\n    result = []\n    for i in range({{start}}, n + 1, {{step}}):\n        result.append(i)\n    return result\n"
     },
     "typescript": {
-      "functionName": "evenNumbers",
-      "starter": "function evenNumbers(n: number): number[] {\n  return [];\n}\n",
-      "solution": "function evenNumbers(n: number): number[] {\n  const result: number[] = [];\n  for (let i = 0; i <= n; i += 2) {\n    result.push(i);\n  }\n  return result;\n}\n"
+      "functionName": "{{camelName}}",
+      "starter": "function {{camelName}}(n: number): number[] {\n  return [];\n}\n",
+      "solution": "function {{camelName}}(n: number): number[] {\n  const result: number[] = [];\n  for (let i = {{start}}; i <= n; i += {{step}}) {\n    result.push(i);\n  }\n  return result;\n}\n"
     }
   },
   "tests": [
     { "args": [10], "expected": [0, 2, 4, 6, 8, 10] },
     { "args": [7], "expected": [0, 2, 4, 6] },
-    { "args": [0], "expected": [0] }
+    { "args": [0], "expected": [0] },
+    { "args": [21], "expected": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20] }
+  ],
+  "variations": [
+    { "parameters": { "numbers": "odd number", "start": 1, "step": 2, "snakeName": "odd_numbers", "camelName": "oddNumbers" }, "expected": [[1, 3, 5, 7, 9], [1, 3, 5, 7], [], [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21]] },
+    { "parameters": { "numbers": "multiple of 3", "start": 0, "step": 3, "snakeName": "multiples_of_3", "camelName": "multiplesOf3" }, "expected": [[0, 3, 6, 9], [0, 3, 6], [0], [0, 3, 6, 9, 12, 15, 18, 21]] },
+    { "parameters": { "numbers": "multiple of 5", "start": 5, "step": 5, "snakeName": "multiples_of_5", "camelName": "multiplesOf5" }, "expected": [[5, 10], [5], [], [5, 10, 15, 20]] },
+    { "parameters": { "numbers": "multiple of 4", "start": 0, "step": 4, "snakeName": "multiples_of_4", "camelName": "multiplesOf4" }, "expected": [[0, 4, 8], [0, 4], [0], [0, 4, 8, 12, 16, 20]] },
+    { "parameters": { "numbers": "multiple of 10", "start": 10, "step": 10, "snakeName": "multiples_of_10", "camelName": "multiplesOf10" }, "expected": [[10], [], [], [10, 20]] }
   ]
 }

@@ -2,7 +2,21 @@ import type { z } from "zod";
 
 import type { drillSchema, drillTestSchema, drillTopicSchema, languageSchema } from "@/lib/drills";
 
-export type Drill = z.infer<typeof drillSchema>;
+export type DrillFile = z.infer<typeof drillSchema>;
+
+export type DrillParameters = Record<string, string | number>;
+
+export interface DrillVariation {
+  variation: string;
+  prompt: string;
+  promptParts: string[];
+  languages: DrillFile["languages"];
+  tests: DrillTest[];
+}
+
+export interface Drill extends Omit<DrillFile, "parameters" | "variations" | "prompt" | "languages" | "tests">, DrillVariation {
+  variations: DrillVariation[];
+}
 
 export type DrillTest = z.infer<typeof drillTestSchema>;
 

@@ -28,7 +28,10 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
       after 1, 3, 7, 14 and 30 days (`nextReview` in `src/lib/helpers.ts`, saved under `reviews`
       in progress). A due pass moves to the next interval, a miss starts over, and an early pass
       changes nothing. The home page's Reviews card lists what's due
-- [ ] **Parameterized drills**: templates like "loop from {a} to {b} by {step}" generate variations
+- [x] **Parameterized drills**: a drill file can declare `parameters`, use them as `{{name}}` in its
+      text and code, and list `variations` with the results each one expects. "New variation" steps
+      through them, and a due review opens on the next one. Every variation's reference solution
+      must pass in every language, and no two may expect the same results. Seven drills use it
 - [ ] **Timed flash mode**: 60 seconds per drill
 - [ ] **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)
 - [ ] **Mistake journal**: logs errors automatically and turns them into flashcards

@@ -3,9 +3,11 @@ import type { PyodideAPI } from "pyodide";
 import { beforeAll, describe, expect, it } from "vitest";
 import { runPythonDrill, runTypeScriptDrill } from "@/lib/drill-runner";
 import { loadDrills } from "@/lib/drills";
+import { withVariation } from "@/lib/helpers";
 import type { DrillRunResult } from "@/types/runner.types";
 
 const drills = loadDrills();
+const everyVariation = drills.flatMap((drill) => (drill.variations.length > 0 ? drill.variations.map(({ variation }) => withVariation(drill, variation)) : [drill]));
 
 function requireDrill(id: string) {
   const drill = drills.find((candidate) => candidate.id === id);
@@ -25,7 +27,7 @@ function failures(result: DrillRunResult) {
   return result.outcomes.filter((outcome) => !outcome.passed);
 }
 
-describe.each(drills)("drill $id", (drill) => {
+describe.each(everyVariation)("drill $id $variation", (drill) => {
   it("TypeScript reference solution passes its own tests", () => {
     expect(failures(runTypeScriptDrill(drill, drill.languages.typescript.solution))).toEqual([]);
   });

@@ -1,26 +1,33 @@
 {
   "id": "dict-get-default",
   "title": "Look up a key with a default",
-  "prompt": "Return the price of item from prices, a dict (Python) or object (TypeScript), or 0 if the item isn't in it. Try prices.get() in Python and ?? in TypeScript.",
+  "prompt": "Return the price of item from prices, a dict (Python) or object (TypeScript), or {{fallback}} if the item isn't in it. Try prices.get() in Python and ?? in TypeScript.",
   "difficulty": "easy",
   "topic": "collections",
   "step": 7,
   "tags": ["dicts", "lookup"],
+  "parameters": { "fallback": 0 },
   "languages": {
     "python": {
       "functionName": "price_of",
       "starter": "def price_of(prices, item):\n    pass\n",
-      "solution": "def price_of(prices, item):\n    return prices.get(item, 0)\n"
+      "solution": "def price_of(prices, item):\n    return prices.get(item, {{fallback}})\n"
     },
     "typescript": {
       "functionName": "priceOf",
       "starter": "function priceOf(prices: Record<string, number>, item: string): number {\n  return -1;\n}\n",
-      "solution": "function priceOf(prices: Record<string, number>, item: string): number {\n  return prices[item] ?? 0;\n}\n"
+      "solution": "function priceOf(prices: Record<string, number>, item: string): number {\n  return prices[item] ?? {{fallback}};\n}\n"
     }
   },
   "tests": [
     { "args": [{"apple": 3, "pear": 5}, "pear"], "expected": 5 },
     { "args": [{"apple": 3}, "kiwi"], "expected": 0 },
     { "args": [{}, "apple"], "expected": 0 }
+  ],
+  "variations": [
+    { "parameters": { "fallback": -1 }, "expected": [5, -1, -1] },
+    { "parameters": { "fallback": 1 }, "expected": [5, 1, 1] },
+    { "parameters": { "fallback": 10 }, "expected": [5, 10, 10] },
+    { "parameters": { "fallback": 100 }, "expected": [5, 100, 100] }
   ]
 }

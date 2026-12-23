@@ -1,26 +1,34 @@
 {
   "id": "string-format-sentence",
   "title": "Fill in values with an f-string / template literal",
-  "prompt": "Return a sentence like \"Ada is 36 years old.\" using an f-string (Python) or template literal (TypeScript). Write \"year\" instead of \"years\" when age is 1.",
+  "prompt": "Return a sentence like \"Ada {{verb}} 36 years{{ending}}\" using an f-string (Python) or template literal (TypeScript). Write \"year\" instead of \"years\" when age is 1.",
   "difficulty": "easy",
   "topic": "strings",
   "step": 2,
   "tags": ["strings", "formatting", "conditionals"],
+  "parameters": { "verb": "is", "ending": " old." },
   "languages": {
     "python": {
       "functionName": "describe_person",
       "starter": "def describe_person(name, age):\n    pass\n",
-      "solution": "def describe_person(name, age):\n    unit = \"year\" if age == 1 else \"years\"\n    return f\"{name} is {age} {unit} old.\"\n"
+      "solution": "def describe_person(name, age):\n    unit = \"year\" if age == 1 else \"years\"\n    return f\"{name} {{verb}} {age} {unit}{{ending}}\"\n"
     },
     "typescript": {
       "functionName": "describePerson",
       "starter": "function describePerson(name: string, age: number): string {\n  return \"\";\n}\n",
-      "solution": "function describePerson(name: string, age: number): string {\n  const unit = age === 1 ? \"year\" : \"years\";\n  return `${name} is ${age} ${unit} old.`;\n}\n"
+      "solution": "function describePerson(name: string, age: number): string {\n  const unit = age === 1 ? \"year\" : \"years\";\n  return `${name} {{verb}} ${age} ${unit}{{ending}}`;\n}\n"
     }
   },
   "tests": [
     { "args": ["Ada", 36], "expected": "Ada is 36 years old." },
     { "args": ["Lin", 1], "expected": "Lin is 1 year old." },
     { "args": ["Sam", 0], "expected": "Sam is 0 years old." }
+  ],
+  "variations": [
+    { "parameters": { "verb": "has worked here for", "ending": "." }, "expected": ["Ada has worked here for 36 years.", "Lin has worked here for 1 year.", "Sam has worked here for 0 years."] },
+    { "parameters": { "verb": "turns", "ending": " old today." }, "expected": ["Ada turns 36 years old today.", "Lin turns 1 year old today.", "Sam turns 0 years old today."] },
+    { "parameters": { "verb": "moved here", "ending": " ago." }, "expected": ["Ada moved here 36 years ago.", "Lin moved here 1 year ago.", "Sam moved here 0 years ago."] },
+    { "parameters": { "verb": "has played chess for", "ending": "." }, "expected": ["Ada has played chess for 36 years.", "Lin has played chess for 1 year.", "Sam has played chess for 0 years."] },
+    { "parameters": { "verb": "retires in", "ending": "." }, "expected": ["Ada retires in 36 years.", "Lin retires in 1 year.", "Sam retires in 0 years."] }
   ]
 }

@@ -35,6 +35,7 @@ import {
   scheduledReviews,
   solvedCounts,
   suggestDrill,
+  templateParts,
   topicSummaries,
   withRun
 } from "@/lib/helpers";
@@ -243,6 +244,18 @@ describe("reviews in progress", () => {
       ["loop-b", "typescript", "2026-12-17"],
       ["loop-a", "typescript", "2026-12-18"]
     ]);
+  });
+});
+
+describe("templateParts", () => {
+  it("alternates between text and filled-in values", () => {
+    expect(templateParts("from {{a}} to {{b}}", { a: 0, b: "ten" })).toEqual(["from ", "0", " to ", "ten", ""]);
+  });
+
+  it("leaves braces in code and unknown names alone", () => {
+    expect(templateParts("f\"{index}{{mark}} {item}\"", { mark: ")" }).join("")).toBe("f\"{index}) {item}\"");
+    expect(templateParts("`${index + {{start}}}`", { start: 1 }).join("")).toBe("`${index + 1}`");
+    expect(templateParts("{{other}}", {}).join("")).toBe("{{other}}");
   });
 });
 

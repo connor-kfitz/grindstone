@@ -1,4 +1,4 @@
-import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
+import type { Drill, DrillFile, DrillParameters, DrillPath, DrillSummary, DrillTopic, DrillVariation } from "@/types/drill.types";
 import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemFiles, ProblemMethod, ProblemSummary, SourceFiles } from "@/types/problem.types";
 import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, ReviewState, RunRecord, ScheduledReview, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
@@ -202,6 +202,47 @@ export function parseLanguage(value: string | null | undefined) {
 
 function byLanguage<T>(pick: (language: DrillLanguageId) => T) {
   return Object.fromEntries(languageIds.map((language) => [language, pick(language)])) as Record<DrillLanguageId, T>;
+}
+
+export function templateParts(text: string, parameters: DrillParameters) {
+  return text.split(/\{\{(\w+)\}\}/).map((part, index) => (index % 2 === 0 ? part : String(parameters[part] ?? `{{${part}}}`)));
+}
+
+function renderVariation(file: DrillFile, variation: string, parameters: DrillParameters, expected?: JsonValue[]): DrillVariation {
+  const fill = (text: string) => templateParts(text, parameters).join("");
+  return {
+    variation,
+    prompt: fill(file.prompt),
+    promptParts: templateParts(file.prompt, parameters),
+    languages: byLanguage((language) => {
+      const { functionName, starter, solution, check } = file.languages[language];
+      return { functionName: fill(functionName), starter: fill(starter), solution: fill(solution), ...(check ? { check: fill(check) } : {}) }
+    }),
+    tests: file.tests.map((test, index) => ({
+      ...test,
+      expected: expected ? expected[index] ?? null : test.expected,
+      ...(test.label ? { label: fill(test.label) } : {})
+    }))
+  }
+}
+
+export function expandDrill(file: DrillFile): Drill {
+  const { parameters = {}, variations = [], ...drill } = file;
+  const original = renderVariation(file, "", parameters);
+  const others = variations.map((entry) => renderVariation(file, Object.keys(parameters).map((name) => entry.parameters[name]).join(","), entry.parameters, entry.expected));
+  return { ...drill, ...original, variations: others.length > 0 ? [original, ...others] : [] }
+}
+
+export function withVariation(drill: Drill, variation: string): Drill {
+  return { ...drill, ...(drill.variations.find((entry) => entry.variation === variation) ?? drill.variations[0]) }
+}
+
+export function variationNumber(drill: Pick<Drill, "variation" | "variations">) {
+  return drill.variations.findIndex((entry) => entry.variation === drill.variation) + 1;
+}
+
+export function nextVariation(drill: Pick<Drill, "variation" | "variations">) {
+  return drill.variations[variationNumber(drill) % drill.variations.length]?.variation ?? drill.variation;
 }
 
 export function topicLabel(topic: DrillTopic) {

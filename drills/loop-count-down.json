@@ -1,26 +1,35 @@
 {
   "id": "loop-count-down",
   "title": "Loop backwards",
-  "prompt": "Return a list counting down from n to 1. Return an empty list when n is 0. Use a negative step in Python and i-- in TypeScript.",
+  "prompt": "Return a list counting down from n in steps of {{step}}, without going below {{last}}. Return an empty list when n is less than {{last}}. Use a negative step in Python and i -= {{step}} in TypeScript.",
   "difficulty": "easy",
   "topic": "loops",
   "step": 3,
   "tags": ["loops", "ranges"],
+  "parameters": { "last": 1, "step": 1, "stop": 0 },
   "languages": {
     "python": {
       "functionName": "count_down",
       "starter": "def count_down(n):\n    pass\n",
-      "solution": "def count_down(n):\n    result = []\n    for i in range(n, 0, -1):\n        result.append(i)\n    return result\n"
+      "solution": "def count_down(n):\n    result = []\n    for i in range(n, {{stop}}, -{{step}}):\n        result.append(i)\n    return result\n"
     },
     "typescript": {
       "functionName": "countDown",
       "starter": "function countDown(n: number): number[] {\n  return [];\n}\n",
-      "solution": "function countDown(n: number): number[] {\n  const result: number[] = [];\n  for (let i = n; i > 0; i--) {\n    result.push(i);\n  }\n  return result;\n}\n"
+      "solution": "function countDown(n: number): number[] {\n  const result: number[] = [];\n  for (let i = n; i >= {{last}}; i -= {{step}}) {\n    result.push(i);\n  }\n  return result;\n}\n"
     }
   },
   "tests": [
     { "args": [5], "expected": [5, 4, 3, 2, 1] },
     { "args": [1], "expected": [1] },
-    { "args": [0], "expected": [] }
+    { "args": [0], "expected": [] },
+    { "args": [12], "expected": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] }
+  ],
+  "variations": [
+    { "parameters": { "last": 1, "step": 2, "stop": 0 }, "expected": [[5, 3, 1], [1], [], [12, 10, 8, 6, 4, 2]] },
+    { "parameters": { "last": 0, "step": 1, "stop": -1 }, "expected": [[5, 4, 3, 2, 1, 0], [1, 0], [0], [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]] },
+    { "parameters": { "last": 3, "step": 2, "stop": 2 }, "expected": [[5, 3], [], [], [12, 10, 8, 6, 4]] },
+    { "parameters": { "last": 0, "step": 3, "stop": -1 }, "expected": [[5, 2], [1], [0], [12, 9, 6, 3, 0]] },
+    { "parameters": { "last": 2, "step": 5, "stop": 1 }, "expected": [[5], [], [], [12, 7, 2]] }
   ]
 }

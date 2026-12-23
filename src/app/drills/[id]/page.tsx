@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { Suspense } from "react";
 import { DrillHeaderStatus } from "@/components/drill-header-status";
+import { DrillPrompt } from "@/components/drill-prompt";
 import { DrillWorkspace } from "@/components/drill-workspace";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -31,7 +32,7 @@ async function DrillDetails({ params }: Pick<PageProps<"/drills/[id]">, "params"
             <DrillHeaderStatus drillId={drill.id}/>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-balance">{drill.title}</h1>
-          <p className="max-w-prose leading-relaxed text-muted-foreground">{drill.prompt}</p>
+          <DrillPrompt drill={drill}/>
           {badges.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {badges.map((badge) => <Badge key={badge} variant="outline" className="text-muted-foreground">{badge}</Badge>)}

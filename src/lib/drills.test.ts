@@ -4,11 +4,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { drillsDir, loadDrills, parseDrill, pathErrors } from "@/lib/drills";
+import type { DrillFile } from "@/types/drill.types";
 
 const sample = fs.readFileSync(path.join(drillsDir, "for-loop-range.json"), "utf8");
+const varied = fs.readFileSync(path.join(drillsDir, "loop-count-down.json"), "utf8");
 
-function withChange(change: (drill: Record<string, unknown>) => void): string {
-  const drill = JSON.parse(sample) as Record<string, unknown>;
+function withChange(change: (drill: Record<string, unknown>) => void, raw = sample): string {
+  const drill = JSON.parse(raw) as Record<string, unknown>;
   change(drill);
   return JSON.stringify(drill);
 }
@@ -44,6 +46,41 @@ describe("parseDrill", () => {
 
   it("rejects a file name that doesn't match the id", () => {
     expect(() => parseDrill("other.json", sample)).toThrow(/must match the drill id/);
+  });
+});
+
+describe("parseDrill with variations", () => {
+  const parse = (change: (drill: DrillFile) => void) => () => parseDrill("loop-count-down.json", withChange((drill) => change(drill as DrillFile), varied));
+
+  it("fills in the original and every variation", () => {
+    const drill = parseDrill("loop-count-down.json", varied);
+    expect(drill.variations).toHaveLength(6);
+    expect(drill.variations[0]).toMatchObject({ variation: "", prompt: drill.prompt, tests: drill.tests });
+    expect(JSON.stringify(drill)).not.toContain("{{");
+  });
+
+  it("rejects variations without parameters, and parameters without variations", () => {
+    expect(parse((drill) => delete drill.parameters)).toThrow(/declared together/);
+    expect(parse((drill) => delete drill.variations)).toThrow(/declared together/);
+  });
+
+  it("rejects a placeholder that isn't declared", () => {
+    expect(parse((drill) => (drill.prompt += " {{size}}"))).toThrow(/\{\{size\}\} isn't a declared parameter/);
+  });
+
+  it("rejects a variation with the wrong parameters or number of results", () => {
+    expect(parse((drill) => (drill.variations = [{ parameters: { last: 0 }, expected: [1, 2, 3, 4] }]))).toThrow(/variation 1: parameters must be last, step, stop \(found last\)/);
+    expect(parse((drill) => (drill.variations = [{ parameters: { last: 0, step: 1, stop: -1 }, expected: [1] }]))).toThrow(/1 for 4/);
+  });
+
+  it("rejects variations the user or the tests can't tell apart", () => {
+    const original = { last: 1, step: 1, stop: 0 }
+    expect(parse((drill) => (drill.variations = [{ parameters: original, expected: [1, 2, 3, 4] }]))).toThrow(/same prompt/);
+    expect(parse((drill) => (drill.variations = [{ parameters: { ...original, step: 2 }, expected: drill.tests.map((test) => test.expected) }]))).toThrow(/same results/);
+  });
+
+  it("rejects a function name that isn't valid once filled in", () => {
+    expect(parse((drill) => (drill.languages.python.functionName = "count_{{stop}}"))).toThrow(/"count_-1" isn't a valid name/);
   });
 });
 
