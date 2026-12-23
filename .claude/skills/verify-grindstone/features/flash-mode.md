@@ -47,8 +47,8 @@ once per test, and saved progress is read back with `parseProgress()`.
   live region), then to 0:00. It expects "Time's up. This drill comes back for review tomorrow." to have
   focus, "Run tests" disabled, a paste to change nothing, and the solution to open. Ten minutes later the
   same drill is still shown. Progress holds a review but no attempt or activity.
-- **Last second.** `pnpm verify --grep flash-last-second` pastes a solution that spins for 3 seconds,
-  pauses the clock, runs it at 0:02, moves the clock past zero, and expects "Time's up. Finishing your
+- **Last second.** `pnpm verify --grep flash-last-second` pastes a solution that spins for 4 seconds,
+  pauses the clock, runs it with 2 or 3 seconds left, moves the clock past zero, and expects "Time's up. Finishing your
   last run…" and then "Solved in N seconds".
 - **Order.** `pnpm verify --grep flash-order` seeds two due reviews and a solved drill, and lets each
   drill run out to see the titles in order.
@@ -71,6 +71,8 @@ once per test, and saved progress is read back with `parseProgress()`.
   really spins, while the page's 5-second run limit follows the faked clock.
 - Jumping the clock while a run is in flight can trigger that 5-second limit. Wait for the result first,
   or jump less than 5 seconds.
+- With the clock paused, use `fastForward()`, not `runFor()`: each tick schedules the next after React
+  renders, so `runFor()` can finish before the last tick exists and the countdown stays stuck.
 - The clock bar takes a real second to shrink after a jump, so journeys ask for reduced motion to get
   screenshots with the right width.
 - Next keeps visited pages mounted. The page resets an unfinished session when it is hidden, and is keyed
