@@ -1,8 +1,13 @@
+import Link from "next/link";
+
+import { ZapIcon } from "lucide-react";
+
 import { Suspense } from "react";
 
 import { BrandMark } from "@/components/home/brand-mark";
 import { HomeDashboard, UrlHomeDashboard } from "@/components/home/home-dashboard";
 import { RandomDrillButton, UrlRandomDrillButton } from "@/components/home/random-drill-button";
+import { buttonVariants } from "@/components/ui/button";
 import { loadDrills } from "@/lib/drills";
 import { problemSummary } from "@/lib/helpers";
 import { loadProblems } from "@/lib/problems";
@@ -21,9 +26,15 @@ export default function Home() {
             <p className="text-muted-foreground">Daily reps for coding muscle memory.</p>
           </div>
         </div>
-        <Suspense fallback={<RandomDrillButton drills={drills}/>}>
-          <UrlRandomDrillButton drills={drills}/>
-        </Suspense>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/flash" className={buttonVariants({ variant: "outline" })}>
+            <ZapIcon data-icon="inline-start" aria-hidden className="text-brand"/>
+            Flash mode
+          </Link>
+          <Suspense fallback={<RandomDrillButton drills={drills}/>}>
+            <UrlRandomDrillButton drills={drills}/>
+          </Suspense>
+        </div>
       </header>
       <Suspense fallback={<HomeDashboard drills={drills} problems={problems}/>}>
         <UrlHomeDashboard drills={drills} problems={problems}/>

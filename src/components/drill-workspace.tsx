@@ -6,22 +6,22 @@ import { CalendarClockIcon, CheckIcon, Loader2Icon, RefreshCwIcon } from "lucide
 
 import { useSearchParams } from "next/navigation";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { CSSProperties } from "react";
 
 import { DrillResults } from "@/components/drill-results";
+import { DrillSolution } from "@/components/drill-solution";
 import { DrillStatusMarks } from "@/components/home/drill-status-marks";
 import { LanguageSelect } from "@/components/language-select";
+import { RunTestsButton } from "@/components/run-tests-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
 import { useDraft, useDrillVariation } from "@/hooks/use-draft";
-import { useDrillRunner, usePythonStatus } from "@/hooks/use-drill-runner";
-import { useModifierKey } from "@/hooks/use-modifier-key";
+import { useCheckedDrillRunner, usePythonStatus } from "@/hooks/use-drill-runner";
 import { useProgress, useToday } from "@/hooks/use-progress";
-import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
 import { restoreDraft, startFresh } from "@/lib/drafts";
 import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isReviewDue, isSyntaxError, languageInfo, languageLabel, parseLanguage, reviewNote, variationNumber } from "@/lib/helpers";
 import { readProgress, recordRun } from "@/lib/progress";
@@ -39,13 +39,11 @@ export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: Dr
   const starter = drill.languages[language].starter;
   const [code, setCode] = useDraft(drill.id, language, starter, drill.variation);
   const [undo, setUndo] = useState<DraftUndo | null>(null);
-  const [blockedCode, setBlockedCode] = useState<string | null>(null);
   const editorRef = useRef<CodeEditorHandle>(null);
   const countedRef = useRef<string | null>(null);
   const recordedRef = useRef<object | null>(null);
-  const { state, run } = useDrillRunner(drill);
+  const { state, runTests, issues, blocked, busy } = useCheckedDrillRunner(drill, language, code, editorRef);
   const pythonStatus = usePythonStatus();
-  const modifierKey = useModifierKey();
   const progress = useProgress();
   const today = useToday();
   const review = progress.reviews[drill.id]?.[language];
@@ -55,11 +53,6 @@ export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: Dr
   const offerSolution = attempts >= 2 && !status[language];
   const passedHere = state.status === "done" && state.result.passed && state.result.language === language;
   const note = today && state.status === "done" && state.result.language === language ? reviewNote(review, state.result.passed, today) : null;
-  const syntaxCheck = usePythonSyntaxCheck(code, language === "python");
-  const syntaxIssue = syntaxCheck.issue;
-  const issues = useMemo(() => (syntaxIssue ? [syntaxIssue] : []), [syntaxIssue]);
-  const busy = state.status === "loading" || state.status === "running";
-  const blocked = blockedCode === code ? syntaxIssue : null;
   const canUndo = undo?.language === language && undo.shownIn === drill.variation && code === starter;
   const undoesVariation = undo?.variation !== undo?.shownIn;
 
@@ -91,16 +84,6 @@ export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: Dr
     if (counted) countedRef.current = fingerprint;
     recordRun({ drillId: drill.id, language: result.language, passed: result.passed, counted, at: new Date() });
   }, [drill, state]);
-
-  const runTests = () => {
-    if (syntaxIssue && syntaxCheck.checked) {
-      setBlockedCode(code);
-      editorRef.current?.focusLine(syntaxIssue.line);
-      return;
-    }
-    setBlockedCode(null);
-    run(language, code);
-  }
 
   const resetCode = () => {
     if (code === starter) return;
@@ -157,11 +140,7 @@ export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: Dr
       />
 
       <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-2 border-t bg-background/95 px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
-        <Button disabled={busy} onClick={runTests} aria-keyshortcuts="Control+Enter Meta+Enter">
-          {busy && <Loader2Icon aria-hidden className="animate-spin motion-reduce:animate-none"/>}
-          Run tests
-          <kbd aria-hidden className="ml-1 hidden rounded border border-primary-foreground/25 px-1 font-sans text-[0.7rem] opacity-80 sm:inline">{`${modifierKey} ↵`}</kbd>
-        </Button>
+        <RunTestsButton busy={busy} onRun={runTests}/>
         {canUndo
           ? (
             <Button variant="outline" onClick={() => {
@@ -228,10 +207,7 @@ export function DrillWorkspace({ drill: source, next }: { drill: Drill; next: Dr
               </div>
             )}
             {offerSolution && !passedHere && (
-              <details key={drill.variation} className="rounded-lg border px-3 py-2 text-sm">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Stuck? Show a reference solution</summary>
-                <pre className="mt-2 overflow-auto rounded-md bg-background/60 p-3 font-mono text-xs leading-relaxed">{drill.languages[language].solution}</pre>
-              </details>
+              <DrillSolution key={drill.variation} summary="Stuck? Show a reference solution" solution={drill.languages[language].solution}/>
             )}
           </CardContent>
         </Card>

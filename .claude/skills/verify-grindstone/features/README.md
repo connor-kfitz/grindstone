@@ -44,4 +44,5 @@ behavior, then exactly four H2 sections in this order:
 - [Solve a drill](./solve-drill.md): the drill page, where code runs against the tests.
 - [Drill variations](./drill-variations.md): the same drill with different numbers or words, from "New variation" or a due review.
 - [Review missed drills](./review-drills.md): missed drills coming back on a schedule, on the home and drill pages.
+- [Flash mode](./flash-mode.md): five drills against a 60-second clock, then a summary.
 - [Solve a problem](./solve-problem.md): the problem page, where one class grows across levels.

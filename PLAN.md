@@ -32,7 +32,9 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
       text and code, and list `variations` with the results each one expects. "New variation" steps
       through them, and a due review opens on the next one. Every variation's reference solution
       must pass in every language, and no two may expect the same results. Seven drills use it
-- [ ] **Timed flash mode**: 60 seconds per drill
+- [x] **Timed flash mode**: 60 seconds per drill. `/flash` runs five drills in one language: due
+      reviews, then solved drills, then new ones (`flashDrills` in `src/lib/helpers.ts`). Each drill
+      records one result, a pass or a miss that schedules a review, and drafts aren't touched
 - [ ] **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)
 - [ ] **Mistake journal**: logs errors automatically and turns them into flashcards
 - [ ] Accounts + progress tracking (Postgres via Neon or Supabase)
