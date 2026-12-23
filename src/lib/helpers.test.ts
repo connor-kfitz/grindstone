@@ -17,16 +17,22 @@ import {
   formatValue,
   inPathOrder,
   isJsonEqual,
+  isReviewDue,
   isStarted,
   isSyntaxError,
   languageIds,
   languageInfo,
+  nextReview,
   parseLanguage,
   pixelArtLayers,
   pixelArtRgba,
   pixelArtSvg,
   pythonErrorSummary,
+  relativeDay,
   resultSummary,
+  reviewIntervals,
+  reviewNote,
+  scheduledReviews,
   solvedCounts,
   suggestDrill,
   topicSummaries,
@@ -175,6 +181,88 @@ describe("withRun", () => {
     const progress = withRun(emptyProgress(), { drillId: "loop-a", language: "python", passed: false, counted: false, at: day("2026-12-16") });
     expect(progress.drills["loop-a"]?.python?.attempts).toBe(1);
     expect(progress.days).toEqual({});
+  });
+});
+
+describe("nextReview", () => {
+  const missed = nextReview(undefined, false, day("2026-12-30"));
+
+  it("schedules a miss for tomorrow and leaves a first pass alone", () => {
+    expect(missed).toEqual({ step: 0, due: "2026-12-31", reviewedOn: "2026-12-30" });
+    expect(nextReview(undefined, true, day("2026-12-30"))).toBeUndefined();
+  });
+
+  it("climbs the ladder on each due pass, then graduates", () => {
+    let review = missed;
+    const gaps: number[] = [];
+    while (review?.due) {
+      const passedOn = day(review.due);
+      review = nextReview(review, true, passedOn);
+      if (review?.due) gaps.push(Math.round((day(review.due).getTime() - passedOn.getTime()) / 86_400_000));
+    }
+    expect(gaps).toEqual(reviewIntervals.slice(1));
+    expect(review).toMatchObject({ step: reviewIntervals.length, due: null });
+    expect(nextReview(review, true, day("2027-06-01"))).toBe(review);
+    expect(nextReview(review, false, day("2027-06-01"))).toMatchObject({ step: 0, due: "2027-06-02" });
+  });
+
+  it("ignores a pass before the due date and counts a late one from the day it happened", () => {
+    expect(nextReview(missed, true, day("2026-12-30"))).toBe(missed);
+    expect(nextReview(missed, true, day("2027-01-10"))).toEqual({ step: 1, due: "2027-01-13", reviewedOn: "2027-01-10" });
+  });
+
+  it("starts over on a miss, due or not", () => {
+    const later = { step: 3, due: "2027-01-20", reviewedOn: "2027-01-06" }
+    expect(nextReview(later, false, day("2027-01-08"))).toEqual({ step: 0, due: "2027-01-09", reviewedOn: "2027-01-08" });
+  });
+
+  it("uses local calendar days, whatever the time of day", () => {
+    expect(nextReview(undefined, false, new Date(2026, 11, 30, 23, 59))?.due).toBe("2026-12-31");
+    expect(isReviewDue(missed, new Date(2026, 11, 30, 23, 59))).toBe(false);
+    expect(isReviewDue(missed, new Date(2026, 11, 31, 0, 1))).toBe(true);
+  });
+});
+
+describe("reviews in progress", () => {
+  const miss = { drillId: "loop-b", language: "typescript" as const, passed: false, counted: true, at: day("2026-12-16") }
+
+  it("schedules counted misses only, one language at a time", () => {
+    expect(withRun(emptyProgress(), { ...miss, counted: false }).reviews).toEqual({});
+    expect(withRun(emptyProgress(), { ...miss, passed: true }).reviews).toEqual({});
+    const once = withRun(emptyProgress(), miss);
+    expect(Object.keys(once.reviews["loop-b"] ?? {})).toEqual(["typescript"]);
+    expect(Object.keys(withRun(once, { ...miss, language: "python" }).reviews["loop-b"] ?? {}).sort()).toEqual(["python", "typescript"]);
+    expect(withRun(once, { ...miss, passed: true, counted: false, at: day("2026-12-17") }).reviews).toEqual(once.reviews);
+  });
+
+  it("lists scheduled drills oldest first and skips drills that no longer exist", () => {
+    let progress = withRun(emptyProgress(), { ...miss, drillId: "gone" });
+    progress = withRun(progress, miss);
+    progress = withRun(progress, { ...miss, drillId: "loop-a", at: day("2026-12-17") });
+    expect(scheduledReviews(drills, progress).map(({ drill, language, due }) => [drill.id, language, due])).toEqual([
+      ["loop-b", "typescript", "2026-12-17"],
+      ["loop-a", "typescript", "2026-12-18"]
+    ]);
+  });
+});
+
+describe("relativeDay and reviewNote", () => {
+  const today = day("2026-12-30");
+
+  it("names the day relative to today", () => {
+    expect(["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-02"].map((date) => relativeDay(date, today))).toEqual(["today", "today", "tomorrow", "in 3 days"]);
+  });
+
+  it("says what a run did to the schedule", () => {
+    const missed = nextReview(undefined, false, today);
+    const advanced = nextReview({ step: 0, due: "2026-12-30", reviewedOn: "2026-12-29" }, true, today);
+    expect(reviewNote(undefined, true, today)).toBeNull();
+    expect(reviewNote(missed, false, today)).toBe("Missed. This drill comes back for review tomorrow.");
+    expect(reviewNote(missed, true, today)).toBe("This drill comes back for review tomorrow.");
+    expect(reviewNote(advanced, true, today)).toBe("Review passed. This drill comes back in 3 days.");
+    expect(reviewNote({ step: 5, due: null, reviewedOn: "2026-12-30" }, true, today)).toBe("Review passed. That was the last one for this drill.");
+    expect(reviewNote({ step: 5, due: null, reviewedOn: "2026-12-01" }, true, today)).toBeNull();
+    expect(reviewNote({ step: 1, due: "2026-12-30", reviewedOn: "2026-12-27" }, false, today)).toBeNull();
   });
 });
 

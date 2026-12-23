@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { CheckIcon, Loader2Icon } from "lucide-react";
+import { CalendarClockIcon, CheckIcon, Loader2Icon } from "lucide-react";
 
 import { useSearchParams } from "next/navigation";
 
@@ -13,16 +13,18 @@ import type { CSSProperties } from "react";
 import { DrillResults } from "@/components/drill-results";
 import { DrillStatusMarks } from "@/components/home/drill-status-marks";
 import { LanguageSelect } from "@/components/language-select";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "@/components/ui/code-editor";
 import { useDraft } from "@/hooks/use-draft";
 import { useDrillRunner, usePythonStatus } from "@/hooks/use-drill-runner";
 import { useModifierKey } from "@/hooks/use-modifier-key";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress, useToday } from "@/hooks/use-progress";
 import { usePythonSyntaxCheck } from "@/hooks/use-python-syntax-check";
-import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isSyntaxError, languageInfo, languageLabel, parseLanguage } from "@/lib/helpers";
-import { recordRun } from "@/lib/progress";
+import { readDraft, writeDraft } from "@/lib/drafts";
+import { drillStatus, everyLanguagePhrase, firstUnsolvedLanguage, isReviewDue, isSyntaxError, languageInfo, languageLabel, parseLanguage, reviewNote } from "@/lib/helpers";
+import { readProgress, recordRun } from "@/lib/progress";
 import { warmPython } from "@/lib/runner-worker";
 import type { Drill, DrillSummary } from "@/types/drill.types";
 import type { CodeEditorHandle, DrillLanguageId } from "@/types/runner.types";
@@ -38,15 +40,19 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   const [blockedCode, setBlockedCode] = useState<string | null>(null);
   const editorRef = useRef<CodeEditorHandle>(null);
   const countedRef = useRef<string | null>(null);
+  const recordedRef = useRef<object | null>(null);
   const { state, run } = useDrillRunner(drill);
   const pythonStatus = usePythonStatus();
   const modifierKey = useModifierKey();
   const progress = useProgress();
+  const today = useToday();
+  const review = progress.reviews[drill.id]?.[language];
   const status = drillStatus(progress, drill.id);
   const nextLanguage = firstUnsolvedLanguage(status, language);
   const attempts = progress.drills[drill.id]?.[language]?.attempts ?? 0;
   const offerSolution = attempts >= 2 && !status[language];
   const passedHere = state.status === "done" && state.result.passed && state.result.language === language;
+  const note = today && state.status === "done" && state.result.language === language ? reviewNote(review, state.result.passed, today) : null;
   const syntaxCheck = usePythonSyntaxCheck(code, language === "python");
   const syntaxIssue = syntaxCheck.issue;
   const issues = useMemo(() => (syntaxIssue ? [syntaxIssue] : []), [syntaxIssue]);
@@ -61,7 +67,24 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   }, [language]);
 
   useEffect(() => {
-    if (state.status !== "done" || isSyntaxError(state.result.loadError)) return;
+    if (!searchParams.has("review")) return;
+    const requested = parseLanguage(searchParams.get("lang")) ?? "python";
+    const timer = setTimeout(() => {
+      window.history.replaceState(null, "", `?lang=${requested}`);
+      setLanguage(requested);
+      if (!isReviewDue(readProgress().reviews[drill.id]?.[requested], new Date())) return;
+      countedRef.current = null;
+      const draft = readDraft(drill.id, requested);
+      if (draft === null) return;
+      setUndo({ language: requested, code: draft });
+      writeDraft(drill.id, requested, null);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [drill.id, searchParams]);
+
+  useEffect(() => {
+    if (state.status !== "done" || recordedRef.current === state || isSyntaxError(state.result.loadError)) return;
+    recordedRef.current = state;
     const { result } = state;
     const fingerprint = `${result.language}\n${state.code}`;
     const counted = state.code.trim() !== drill.languages[result.language].starter.trim() && countedRef.current !== fingerprint;
@@ -88,7 +111,15 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <LanguageSelect value={language} onChange={setLanguage}/>
+        <div className="flex flex-wrap items-center gap-2">
+          <LanguageSelect value={language} onChange={setLanguage}/>
+          {today && isReviewDue(review, today) && (
+            <Badge variant="outline" className="border-brand/40 bg-brand/10 text-brand">
+              <CalendarClockIcon aria-hidden/>
+              Due for review
+            </Badge>
+          )}
+        </div>
         {language === "python" && (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {pythonStatus === "ready"
@@ -153,6 +184,10 @@ export function DrillWorkspace({ drill, next }: { drill: Drill; next: DrillSumma
               blocked={blocked}
               onFocusLine={(line) => editorRef.current?.focusLine(line)}
             />
+            <p aria-live="polite" className="flex items-center gap-1.5 text-sm text-muted-foreground empty:-mt-3">
+              {note && <CalendarClockIcon aria-hidden className="size-4 shrink-0 text-brand"/>}
+              {note}
+            </p>
             {passedHere && (
               <div className="flex flex-col gap-3 rounded-lg border border-success/30 bg-success/8 p-3">
                 <div className="flex items-center gap-3">

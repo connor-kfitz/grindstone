@@ -9,6 +9,12 @@ const changeEvent = "grindstone:progress-change";
 
 const languageIdSchema = z.enum(["python", "typescript"]);
 
+export const reviewSchema = z.object({
+  step: z.number().int().nonnegative(),
+  due: z.string().nullable(),
+  reviewedOn: z.string()
+});
+
 export const progressSchema = z.object({
   version: z.literal(1),
   drills: z.record(z.string(), z.partialRecord(languageIdSchema, z.object({
@@ -21,6 +27,7 @@ export const progressSchema = z.object({
     level: z.number().int().nonnegative(),
     lastRunAt: z.string()
   }))).default({}),
+  reviews: z.record(z.string(), z.partialRecord(languageIdSchema, reviewSchema)).default({}),
   days: z.record(z.string(), z.number().int().nonnegative()),
   last: z.object({ drillId: z.string(), language: languageIdSchema }).nullable()
 });

@@ -6,8 +6,9 @@ import { ActivityCard } from "@/components/home/activity-card";
 import { ContinueCard } from "@/components/home/continue-card";
 import { DrillList } from "@/components/home/drill-list";
 import { ProblemList } from "@/components/home/problem-list";
+import { ReviewCard } from "@/components/home/review-card";
 import { useProgress, useToday } from "@/hooks/use-progress";
-import { defaultFilters, drillStatus, filterDrills, filtersFromParams, filtersToQuery, solvedCounts, suggestDrill, topicSummaries } from "@/lib/helpers";
+import { defaultFilters, drillStatus, filterDrills, filtersFromParams, filtersToQuery, scheduledReviews, solvedCounts, suggestDrill, topicSummaries } from "@/lib/helpers";
 import type { DrillSummary } from "@/types/drill.types";
 import type { ProblemSummary } from "@/types/problem.types";
 import type { DrillFilters } from "@/types/progress.types";
@@ -25,6 +26,7 @@ export function HomeDashboard({ drills, problems, filters = defaultFilters, onFi
         <ContinueCard suggestion={suggestDrill(drills, progress)} drills={drills} progress={progress} ready={today !== null}/>
         <ActivityCard progress={progress} today={today} solved={solved} total={drills.length}/>
       </div>
+      <ReviewCard reviews={scheduledReviews(drills, progress)} today={today}/>
       <ProblemList problems={problems} progress={progress}/>
       <DrillList
         drills={visible}
