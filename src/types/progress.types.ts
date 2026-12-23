@@ -1,10 +1,18 @@
 import type { z } from "zod";
 
-import type { progressSchema } from "@/lib/progress";
+import type { progressSchema, reviewSchema } from "@/lib/progress";
 import type { DrillDifficulty, DrillSummary, DrillTopic } from "@/types/drill.types";
 import type { DrillLanguageId } from "@/types/runner.types";
 
 export type ProgressData = z.infer<typeof progressSchema>;
+
+export type ReviewState = z.infer<typeof reviewSchema>;
+
+export interface ScheduledReview {
+  drill: DrillSummary;
+  language: DrillLanguageId;
+  due: string;
+}
 
 export interface RunRecord {
   drillId: string;

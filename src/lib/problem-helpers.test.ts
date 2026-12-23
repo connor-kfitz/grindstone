@@ -67,7 +67,7 @@ describe("withProblemRun", () => {
 describe("parseProgress", () => {
   it("keeps progress saved before problems existed", () => {
     const saved = { version: 1, drills: { "loop-a": { python: { attempts: 1, passed: true, lastRunAt: at.toISOString() } } }, days: {}, last: null }
-    expect(parseProgress(JSON.stringify(saved))).toEqual({ ...saved, problems: {} });
+    expect(parseProgress(JSON.stringify(saved))).toEqual({ ...saved, problems: {}, reviews: {} });
   });
 });
 

@@ -24,7 +24,10 @@ TypeScript first, then multi-level OOP problems, then a community problem librar
 
 ### Phase 2: Learning features
 
-- [ ] **Spaced repetition**: drills you miss come back on an Anki-style schedule
+- [x] **Spaced repetition**: drills you miss come back on an Anki-style schedule, per language,
+      after 1, 3, 7, 14 and 30 days (`nextReview` in `src/lib/helpers.ts`, saved under `reviews`
+      in progress). A due pass moves to the next interval, a miss starts over, and an early pass
+      changes nothing. The home page's Reviews card lists what's due
 - [ ] **Parameterized drills**: templates like "loop from {a} to {b} by {step}" generate variations
 - [ ] **Timed flash mode**: 60 seconds per drill
 - [ ] **Hint ladder**: nudge → concept name → syntax skeleton → full solution (each hint lowers the score)

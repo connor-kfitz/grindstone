@@ -1,6 +1,6 @@
 import type { DrillPath, DrillSummary, DrillTopic } from "@/types/drill.types";
 import type { LeveledProblem, LeveledTest, LevelOutcomes, Problem, ProblemFiles, ProblemMethod, ProblemSummary, SourceFiles } from "@/types/problem.types";
-import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, RunRecord, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
+import type { ActivityDay, DrillFilters, DrillStatus, ProblemLevelState, ProblemRunRecord, ProgressData, ReviewState, RunRecord, ScheduledReview, SolvedCounts, SuggestedDrill, TopicSummary } from "@/types/progress.types";
 import type { DrillLanguageId, JsonValue, LanguageInfo, RunError, RunResult } from "@/types/runner.types";
 
 function pythonString(text: string) {
@@ -220,7 +220,7 @@ export function drillPath(drills: DrillSummary[], drill: Pick<DrillSummary, "top
 }
 
 export function emptyProgress(): ProgressData {
-  return { version: 1, drills: {}, problems: {}, days: {}, last: null }
+  return { version: 1, drills: {}, problems: {}, reviews: {}, days: {}, last: null }
 }
 
 export function dateKey(date: Date) {
@@ -235,9 +235,52 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
+function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+export function relativeDay(date: string, today: Date) {
+  const days = daysBetween(dateKey(today), date);
+  if (days <= 0) return "today";
+  return days === 1 ? "tomorrow" : `in ${days} days`;
+}
+
+export const reviewIntervals = [1, 3, 7, 14, 30];
+
+export function isReviewDue(review: Pick<ReviewState, "due"> | undefined, today: Date) {
+  return Boolean(review?.due && review.due <= dateKey(today));
+}
+
+export function nextReview(review: ReviewState | undefined, passed: boolean, at: Date): ReviewState | undefined {
+  if (passed && !isReviewDue(review, at)) return review;
+  const step = passed && review ? review.step + 1 : 0;
+  const interval = reviewIntervals[step];
+  return { step, due: interval === undefined ? null : dateKey(addDays(at, interval)), reviewedOn: dateKey(at) }
+}
+
+export function scheduledReviews(drills: DrillSummary[], progress: ProgressData): ScheduledReview[] {
+  return inPathOrder(drills)
+    .flatMap((drill) => languageIds.flatMap((language) => {
+      const due = progress.reviews[drill.id]?.[language]?.due;
+      return due ? [{ drill, language, due }] : [];
+    }))
+    .sort((left, right) => left.due.localeCompare(right.due));
+}
+
+export function reviewNote(review: ReviewState | undefined, passed: boolean, today: Date) {
+  if (!review || isReviewDue(review, today)) return null;
+  const changedToday = review.reviewedOn === dateKey(today);
+  if (!review.due) return passed && changedToday ? "Review passed. That was the last one for this drill." : null;
+  const when = relativeDay(review.due, today);
+  if (changedToday && passed && review.step > 0) return `Review passed. This drill comes back ${when}.`;
+  if (changedToday && !passed && review.step === 0) return `Missed. This drill comes back for review ${when}.`;
+  return `This drill comes back for review ${when}.`;
+}
+
 export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
   const drill = progress.drills[run.drillId] ?? {}
   const previous = drill[run.language];
+  const review = run.counted ? nextReview(progress.reviews[run.drillId]?.[run.language], run.passed, run.at) : undefined;
   const day = dateKey(run.at);
   return {
     ...progress,
@@ -253,6 +296,7 @@ export function withRun(progress: ProgressData, run: RunRecord): ProgressData {
       }
     },
     days: run.counted ? { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 } : progress.days,
+    reviews: review ? { ...progress.reviews, [run.drillId]: { ...progress.reviews[run.drillId], [run.language]: review } } : progress.reviews,
     last: { drillId: run.drillId, language: run.language }
   }
 }

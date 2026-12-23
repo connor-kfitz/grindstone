@@ -42,4 +42,5 @@ behavior, then exactly four H2 sections in this order:
 
 - [Home](./home.md): the dashboard: Continue card, activity, topic filters and the drill list.
 - [Solve a drill](./solve-drill.md): the drill page, where code runs against the tests.
+- [Review missed drills](./review-drills.md): missed drills coming back on a schedule, on the home and drill pages.
 - [Solve a problem](./solve-problem.md): the problem page, where one class grows across levels.
